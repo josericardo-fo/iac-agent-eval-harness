@@ -118,7 +118,7 @@ def test_skill_step_has_own_caption_and_only_merges_with_skill(tmp_path):
     lines = [_tool("Skill", skill="a"), _tool("Skill", skill="b"), _bash("aws ec2 describe-vpcs")]
     steps = build_timeline(_make(tmp_path, lines))["steps"]
     assert [(s["kind"], s["caption"]) for s in steps[:-1]] == [
-        ("think", "consultou a skill"), ("read", "leu a conta")]  # fmt: skip
+        ("think", "consulta a skill"), ("read", "lê os arquivos")]  # fmt: skip
 
 
 def test_last_judge_verdict_wins(tmp_path):
@@ -183,3 +183,184 @@ def test_cli_missing_dir_is_error(tmp_path):
 
     with pytest.raises(SystemExit, match="erro"):
         main(["demo-timeline", str(tmp_path / "nope")])
+
+
+def _writes(steps):
+    return [s for s in steps if s["kind"] == "write"]
+
+
+def test_write_then_edit_snapshots_with_changed_lines(tmp_path):
+    lines = [
+        _tool("Write", file_path="/work/main.tf", content="a\nb\nc\n"),
+        _bash("terraform plan"),
+        _tool("Edit", file_path="/work/main.tf", old_string="b", new_string="B\nB2"),
+    ]
+    first, second = _writes(build_timeline(_make(tmp_path, lines))["steps"])
+    assert first["file"] == "main.tf" and first["code"] == "a\nb\nc\n"
+    assert first["changed"] == [1, 2, 3]
+    assert second["code"] == "a\nB\nB2\nc\n" and second["changed"] == [2, 3]
+
+
+def test_collapsed_writes_keep_last_snapshot_and_union_changed(tmp_path):
+    lines = [
+        _tool("Write", file_path="/work/main.tf", content="a\nb\nc\n"),
+        _bash("terraform plan"),
+        _tool("Edit", file_path="/work/main.tf", old_string="a", new_string="A"),
+        _tool("Edit", file_path="/work/main.tf", old_string="c", new_string="C"),
+    ]
+    steps = _writes(build_timeline(_make(tmp_path, lines))["steps"])
+    assert len(steps) == 2
+    assert steps[1]["code"] == "A\nb\nC\n" and steps[1]["changed"] == [1, 3]
+
+
+def test_top_level_code_from_final_main_tf(tmp_path):
+    unit = _make(tmp_path, [])
+    assert "code" not in build_timeline(unit)
+    (unit / "work" / "main.tf").write_text("resource {}\n")
+    assert build_timeline(unit)["code"] == {"file": "main.tf", "text": "resource {}\n"}
+
+
+def test_captions_are_fixed_per_kind(tmp_path):
+    lines = [_tool("Write", file_path="/work/main.tf", content="x"), _bash("terraform plan")]
+    steps = build_timeline(_make(tmp_path, lines))["steps"]
+    assert [s["caption"] for s in steps] == [
+        "escreve o Terraform", "simula a mudança (plan)", "concluiu"]  # fmt: skip
+
+
+def test_hcl_secrets_masked_but_booleans_and_account_ids_handled(tmp_path):
+    hcl = (
+        'password = "hunter2hunter2"\n'
+        "manage_master_user_password = true\n"
+        "secret_key = <<EOT\nsupersecretvalue\nEOT\n"
+        f'arn = "arn:aws:iam::{ACCOUNT}:root"\n'
+    )
+    out = tmp_path / "o.json"
+    unit = _make(tmp_path, [_tool("Write", file_path="/work/main.tf", content=hcl)])
+    (unit / "work" / "main.tf").write_text(hcl)
+    assert main(["demo-timeline", str(unit), "-o", str(out)]) == 0
+    text = out.read_text()
+    assert "hunter2hunter2" not in text and "supersecretvalue" not in text
+    assert 'password = \\"***\\"' in text
+    assert "manage_master_user_password = true" in text
+    assert not re.search(r"\b\d{12}\b", text)
+
+
+def test_prompt_strips_heading_and_is_omitted_without_task_dir(tmp_path, monkeypatch):
+    tasks = tmp_path / "tasks"
+    monkeypatch.setattr("iac_harness.modalities.loader.TASKS_DIR", tasks)
+    unit = _make(tmp_path, [])
+    assert "prompt" not in build_timeline(unit)
+    (tasks / "task-1").mkdir(parents=True)
+    (tasks / "task-1" / "prompt.md").write_text("# Title\n\nCreate a VPC.\n")
+    assert build_timeline(unit)["prompt"] == "Create a VPC."
+
+
+def _call(cid, name, **inp):
+    block = {"type": "tool_use", "id": cid, "name": name, "input": inp}
+    return {"type": "assistant", "message": {"content": [block]}}
+
+
+def _result(cid, content, is_error=False):
+    block = {"type": "tool_result", "tool_use_id": cid, "content": content}
+    if is_error:
+        block["is_error"] = True
+    return {"type": "user", "message": {"content": [block]}}
+
+
+def _script(cid, script, output, extra=""):
+    cmd = f'python3 "/opt/conditions/own-tools/scripts/{script}.py"{extra}'
+    return [_call(cid, "Bash", command=cmd), _result(cid, output)]
+
+
+def _steps_of(tmp_path, lines, **kw):
+    return build_timeline(_make(tmp_path, lines, **kw))["steps"]
+
+
+def test_whoami_summary_never_has_account_id(tmp_path):
+    out = json.dumps({"account": ACCOUNT, "arn": f"arn:aws:iam::{ACCOUNT}:root",
+                      "region": "us-east-1", "endpoint": "http://floci:4566"})  # fmt: skip
+    step = _steps_of(tmp_path, _script("a", "whoami", out))[0]
+    assert step["summary"] == ["região us-east-1 · ambiente simulado"]
+    assert step["command"] == "whoami" and step["caption"] == "confere conta e região"
+    assert ACCOUNT not in json.dumps(step)
+
+
+def test_inventory_counts_summary_and_counts_win_when_collapsed(tmp_path):
+    counts = {"ec2.vpc": 1, "ec2.subnet": 3, "ec2.security_group": 1}
+    full = {"resources": [{"type": "s3.bucket"}, {"type": "s3.bucket"}]}
+    lines = [
+        *_script("a", "inventory", json.dumps({"counts": counts}), " --save /tmp/b.json"),
+        *_script("b", "inventory", json.dumps(full)),
+    ]
+    steps = _steps_of(tmp_path, lines)
+    assert steps[0]["summary"] == ["já existia: 1 VPC, 3 sub-redes, 1 grupo de segurança"]
+    solo = _steps_of(tmp_path / "x", _script("a", "inventory", json.dumps(full)))
+    assert solo[0]["summary"] == ["já existia: 2 buckets S3"]
+
+
+def test_diff_baseline_summary(tmp_path):
+    doc = {"added": [{"id": f"r{i}"} for i in range(3)], "removed": []}
+    lines = [
+        _bash("terraform apply -auto-approve"),
+        *_script("a", "diff_baseline", json.dumps(doc), " /tmp/b.json"),
+    ]
+    step = _steps_of(tmp_path, lines)[1]
+    assert step["kind"] == "verify" and step["summary"] == ["+3 recursos, nada removido"]
+    assert step["caption"] == "compara com o estado inicial"
+
+
+def test_failed_init_becomes_error_step_and_next_read_investigates(tmp_path):
+    err = (
+        "\x1b[31m\u2577\x1b[0m\n\x1b[31m\u2502\x1b[0m Error: Failed to query available "
+        "provider packages\n\u2502 no available releases match the given constraints ~> 5.0\n"
+    )
+    lines = [
+        _tool("Write", file_path="/work/main.tf", content="a\n"),
+        _call("i", "Bash", command="terraform init 2>&1 | tail"), _result("i", err),
+        _tool("Read", file_path="/work/main.tf"),
+        _tool("Edit", file_path="/work/main.tf", old_string="a", new_string="b"),
+    ]  # fmt: skip
+    steps = _steps_of(tmp_path, lines)
+    assert [s["kind"] for s in steps] == ["write", "error", "read", "write", "done"]
+    assert steps[1]["caption"] == "terraform init falhou"
+    assert steps[1]["summary"][0] == "versão do provedor indisponível"
+    assert steps[2]["caption"] == "investiga o erro"
+    assert steps[3]["caption"] == "corrige o Terraform"
+
+
+def test_successful_init_still_emits_no_step(tmp_path):
+    lines = [_call("i", "Bash", command="terraform init"), _result("i", "Terraform initialized")]
+    assert [s["kind"] for s in _steps_of(tmp_path, lines)] == ["done"]
+
+
+def test_malformed_output_gives_no_summary_and_does_not_crash(tmp_path):
+    lines = [
+        *_script("a", "whoami", "{not json"),
+        *_script("b", "inventory", '{"counts": '),
+        *_script("c", "verify", "[1, 2"),
+        _bash("python3 /plugin/scripts/diff_baseline.py x"),  # sem resultado
+    ]
+    steps = _steps_of(tmp_path, lines)
+    assert all("summary" not in s for s in steps[:-1])
+    assert [s["command"] for s in steps[:-1]] == ["whoami", "inventory", "verify", "diff_baseline"]
+
+
+def test_describe_state_summary_and_dump_masks_ids_in_results(tmp_path):
+    db = json.dumps({"Status": "available", "Arn": f"arn:aws:rds::{ACCOUNT}:db"})
+    lines = [
+        _bash("terraform apply -auto-approve"),
+        _call("d", "Bash", command="aws rds describe-db-instances --query x"), _result("d", db),
+        *_script("w", "whoami", json.dumps({"account": ACCOUNT, "region": "us-east-1"})),
+    ]  # fmt: skip
+    out = tmp_path / "o.json"
+    unit = _make(tmp_path, lines)
+    assert main(["demo-timeline", str(unit), "-o", str(out)]) == 0
+    text = out.read_text()
+    assert "banco: available" in text and not re.search(r"\b\d{12}\b", text)
+
+
+def test_truncated_diff_baseline_does_not_invent_a_count(tmp_path):
+    cut = '  "added": [\n    {"id": "a"}\n  ],\n  "removed": [],\n  "errors": []\n}'
+    lines = [_bash("terraform apply -auto-approve"), *_script("a", "diff_baseline", cut)]
+    step = _steps_of(tmp_path, lines)[1]
+    assert step["summary"] == ["recursos novos, nada removido"]

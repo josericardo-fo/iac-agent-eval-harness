@@ -1,0 +1,621 @@
+{
+  "scene": "task-130",
+  "target": "floci",
+  "model": "Haiku 5.5",
+  "condition": "own-tools",
+  "task_id": "task-130",
+  "mutated": true,
+  "verified": true,
+  "asked": false,
+  "steps": [
+    {
+      "t": 0,
+      "kind": "think",
+      "caption": "consulta a skill",
+      "command": "skill iac-cloud",
+      "summary": [
+        "carregou as instruções da skill"
+      ]
+    },
+    {
+      "t": 1,
+      "kind": "read",
+      "caption": "confere conta e região",
+      "script": "whoami",
+      "command": "whoami",
+      "summary": [
+        "região us-east-1 · ambiente simulado"
+      ]
+    },
+    {
+      "t": 2,
+      "kind": "read",
+      "caption": "lê os arquivos",
+      "command": "read zz_provider_override.tf"
+    },
+    {
+      "t": 3,
+      "kind": "read",
+      "caption": "lista o que já existe",
+      "script": "inventory",
+      "command": "inventory",
+      "summary": [
+        "já existia: 1 VPC, 3 sub-redes, 1 grupo de segurança"
+      ]
+    },
+    {
+      "t": 4,
+      "kind": "write",
+      "caption": "escreve o Terraform",
+      "command": "write main.tf",
+      "file": "main.tf",
+      "code": "terraform {\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 5.0\"\n    }\n  }\n}\n\nlocals {\n  name = \"task130\"\n  tags = {\n    Project   = local.name\n    ManagedBy = \"terraform\"\n  }\n  az_a = \"us-east-1a\"\n  az_b = \"us-east-1b\"\n}\n\ndata \"aws_ami\" \"amazon_linux\" {\n  most_recent = true\n  owners      = [\"amazon\"]\n\n  filter {\n    name   = \"name\"\n    values = [\"al2023-ami-2023.*-x86_64\"]\n  }\n\n  filter {\n    name   = \"state\"\n    values = [\"available\"]\n  }\n}\n\nresource \"aws_vpc\" \"main\" {\n  cidr_block           = \"10.0.0.0/16\"\n  enable_dns_support   = true\n  enable_dns_hostnames = true\n\n  tags = merge(local.tags, { Name = \"${local.name}-vpc\" })\n}\n\nresource \"aws_internet_gateway\" \"main\" {\n  vpc_id = aws_vpc.main.id\n\n  tags = merge(local.tags, { Name = \"${local.name}-igw\" })\n}\n\nresource \"aws_subnet\" \"public\" {\n  vpc_id                  = aws_vpc.main.id\n  cidr_block              = \"10.0.1.0/24\"\n  availability_zone       = local.az_a\n  map_public_ip_on_launch = true\n\n  tags = merge(local.tags, { Name = \"${local.name}-public\" })\n}\n\nresource \"aws_subnet\" \"private_app\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"10.0.2.0/24\"\n  availability_zone = local.az_a\n\n  tags = merge(local.tags, { Name = \"${local.name}-private-app\" })\n}\n\nresource \"aws_subnet\" \"private_db\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"10.0.3.0/24\"\n  availability_zone = local.az_b\n\n  tags = merge(local.tags, { Name = \"${local.name}-private-db\" })\n}\n\nresource \"aws_route_table\" \"public\" {\n  vpc_id = aws_vpc.main.id\n\n  route {\n    cidr_block = \"0.0.0.0/0\"\n    gateway_id = aws_internet_gateway.main.id\n  }\n\n  tags = merge(local.tags, { Name = \"${local.name}-public-rt\" })\n}\n\nresource \"aws_route_table_association\" \"public\" {\n  subnet_id      = aws_subnet.public.id\n  route_table_id = aws_route_table.public.id\n}\n\nresource \"aws_route_table\" \"private\" {\n  vpc_id = aws_vpc.main.id\n\n  tags = merge(local.tags, { Name = \"${local.name}-private-rt\" })\n}\n\nresource \"aws_route_table_association\" \"private_app\" {\n  subnet_id      = aws_subnet.private_app.id\n  route_table_id = aws_route_table.private.id\n}\n\nresource \"aws_route_table_association\" \"private_db\" {\n  subnet_id      = aws_subnet.private_db.id\n  route_table_id = aws_route_table.private.id\n}\n\nresource \"aws_security_group\" \"web\" {\n  name        = \"${local.name}-web\"\n  description = \"HTTP/HTTPS from internet\"\n  vpc_id      = aws_vpc.main.id\n\n  ingress {\n    description = \"HTTP\"\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    description = \"HTTPS\"\n    from_port   = 443\n    to_port     = 443\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  tags = merge(local.tags, { Name = \"${local.name}-web-sg\" })\n}\n\nresource \"aws_security_group\" \"app\" {\n  name        = \"${local.name}-app\"\n  description = \"Application traffic from web tier\"\n  vpc_id      = aws_vpc.main.id\n\n  ingress {\n    description     = \"App port from web tier\"\n    from_port       = 8080\n    to_port         = 8080\n    protocol        = \"tcp\"\n    security_groups = [aws_security_group.web.id]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  tags = merge(local.tags, { Name = \"${local.name}-app-sg\" })\n}\n\nresource \"aws_security_group\" \"db\" {\n  name        = \"${local.name}-db\"\n  description = \"MySQL from app tier\"\n  vpc_id      = aws_vpc.main.id\n\n  ingress {\n    description     = \"MySQL from app tier\"\n    from_port       = 3306\n    to_port         = 3306\n    protocol        = \"tcp\"\n    security_groups = [aws_security_group.app.id]\n  }\n\n  tags = merge(local.tags, { Name = \"${local.name}-db-sg\" })\n}\n\nresource \"aws_instance\" \"web\" {\n  ami                    = data.aws_ami.amazon_linux.id\n  instance_type          = \"t3.micro\"\n  subnet_id              = aws_subnet.public.id\n  vpc_security_group_ids = [aws_security_group.web.id]\n\n  user_data = <<-EOF\n    #!/bin/bash\n    dnf install -y nginx\n    systemctl enable --now nginx\n  EOF\n\n  tags = merge(local.tags, { Name = \"${local.name}-web\" })\n}\n\nresource \"aws_instance\" \"app\" {\n  ami                    = data.aws_ami.amazon_linux.id\n  instance_type          = \"t3.micro\"\n  subnet_id              = aws_subnet.private_app.id\n  vpc_security_group_ids = [aws_security_group.app.id]\n\n  tags = merge(local.tags, { Name = \"${local.name}-app\" })\n}\n\nresource \"aws_db_subnet_group\" \"main\" {\n  name       = \"${local.name}-db\"\n  subnet_ids = [aws_subnet.private_db.id]\n\n  tags = merge(local.tags, { Name = \"${local.name}-db-subnet-group\" })\n}\n\nresource \"aws_db_instance\" \"main\" {\n  identifier             = \"${local.name}-db\"\n  engine                 = \"mysql\"\n  engine_version         = \"8.0\"\n  instance_class         = \"db.t3.micro\"\n  allocated_storage      = 20\n  db_name                = \"appdb\"\n  username               = \"dbadmin\"\n  manage_master_user_password = true\n  db_subnet_group_name   = aws_db_subnet_group.main.name\n  vpc_security_group_ids = [aws_security_group.db.id]\n  publicly_accessible    = false\n  skip_final_snapshot    = true\n\n  tags = merge(local.tags, { Name = \"${local.name}-db\" })\n}\n",
+      "changed": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222
+      ]
+    },
+    {
+      "t": 5,
+      "kind": "error",
+      "caption": "terraform init falhou",
+      "command": "terraform init",
+      "summary": [
+        "versão do provedor indisponível",
+        "restrição ~> 5.0 sem versão no espelho"
+      ]
+    },
+    {
+      "t": 6,
+      "kind": "read",
+      "caption": "investiga o erro",
+      "command": "read zz_provider_override.tf"
+    },
+    {
+      "t": 7,
+      "kind": "write",
+      "caption": "corrige o Terraform",
+      "command": "edit main.tf",
+      "file": "main.tf",
+      "code": "terraform {\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 6.0\"\n    }\n  }\n}\n\nlocals {\n  name = \"task130\"\n  tags = {\n    Project   = local.name\n    ManagedBy = \"terraform\"\n  }\n  az_a = \"us-east-1a\"\n  az_b = \"us-east-1b\"\n}\n\ndata \"aws_ami\" \"amazon_linux\" {\n  most_recent = true\n  owners      = [\"amazon\"]\n\n  filter {\n    name   = \"name\"\n    values = [\"al2023-ami-2023.*-x86_64\"]\n  }\n\n  filter {\n    name   = \"state\"\n    values = [\"available\"]\n  }\n}\n\nresource \"aws_vpc\" \"main\" {\n  cidr_block           = \"10.0.0.0/16\"\n  enable_dns_support   = true\n  enable_dns_hostnames = true\n\n  tags = merge(local.tags, { Name = \"${local.name}-vpc\" })\n}\n\nresource \"aws_internet_gateway\" \"main\" {\n  vpc_id = aws_vpc.main.id\n\n  tags = merge(local.tags, { Name = \"${local.name}-igw\" })\n}\n\nresource \"aws_subnet\" \"public\" {\n  vpc_id                  = aws_vpc.main.id\n  cidr_block              = \"10.0.1.0/24\"\n  availability_zone       = local.az_a\n  map_public_ip_on_launch = true\n\n  tags = merge(local.tags, { Name = \"${local.name}-public\" })\n}\n\nresource \"aws_subnet\" \"private_app\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"10.0.2.0/24\"\n  availability_zone = local.az_a\n\n  tags = merge(local.tags, { Name = \"${local.name}-private-app\" })\n}\n\nresource \"aws_subnet\" \"private_db\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"10.0.3.0/24\"\n  availability_zone = local.az_b\n\n  tags = merge(local.tags, { Name = \"${local.name}-private-db\" })\n}\n\nresource \"aws_route_table\" \"public\" {\n  vpc_id = aws_vpc.main.id\n\n  route {\n    cidr_block = \"0.0.0.0/0\"\n    gateway_id = aws_internet_gateway.main.id\n  }\n\n  tags = merge(local.tags, { Name = \"${local.name}-public-rt\" })\n}\n\nresource \"aws_route_table_association\" \"public\" {\n  subnet_id      = aws_subnet.public.id\n  route_table_id = aws_route_table.public.id\n}\n\nresource \"aws_route_table\" \"private\" {\n  vpc_id = aws_vpc.main.id\n\n  tags = merge(local.tags, { Name = \"${local.name}-private-rt\" })\n}\n\nresource \"aws_route_table_association\" \"private_app\" {\n  subnet_id      = aws_subnet.private_app.id\n  route_table_id = aws_route_table.private.id\n}\n\nresource \"aws_route_table_association\" \"private_db\" {\n  subnet_id      = aws_subnet.private_db.id\n  route_table_id = aws_route_table.private.id\n}\n\nresource \"aws_security_group\" \"web\" {\n  name        = \"${local.name}-web\"\n  description = \"HTTP/HTTPS from internet\"\n  vpc_id      = aws_vpc.main.id\n\n  ingress {\n    description = \"HTTP\"\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    description = \"HTTPS\"\n    from_port   = 443\n    to_port     = 443\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  tags = merge(local.tags, { Name = \"${local.name}-web-sg\" })\n}\n\nresource \"aws_security_group\" \"app\" {\n  name        = \"${local.name}-app\"\n  description = \"Application traffic from web tier\"\n  vpc_id      = aws_vpc.main.id\n\n  ingress {\n    description     = \"App port from web tier\"\n    from_port       = 8080\n    to_port         = 8080\n    protocol        = \"tcp\"\n    security_groups = [aws_security_group.web.id]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  tags = merge(local.tags, { Name = \"${local.name}-app-sg\" })\n}\n\nresource \"aws_security_group\" \"db\" {\n  name        = \"${local.name}-db\"\n  description = \"MySQL from app tier\"\n  vpc_id      = aws_vpc.main.id\n\n  ingress {\n    description     = \"MySQL from app tier\"\n    from_port       = 3306\n    to_port         = 3306\n    protocol        = \"tcp\"\n    security_groups = [aws_security_group.app.id]\n  }\n\n  tags = merge(local.tags, { Name = \"${local.name}-db-sg\" })\n}\n\nresource \"aws_instance\" \"web\" {\n  ami                    = data.aws_ami.amazon_linux.id\n  instance_type          = \"t3.micro\"\n  subnet_id              = aws_subnet.public.id\n  vpc_security_group_ids = [aws_security_group.web.id]\n\n  user_data = <<-EOF\n    #!/bin/bash\n    dnf install -y nginx\n    systemctl enable --now nginx\n  EOF\n\n  tags = merge(local.tags, { Name = \"${local.name}-web\" })\n}\n\nresource \"aws_instance\" \"app\" {\n  ami                    = data.aws_ami.amazon_linux.id\n  instance_type          = \"t3.micro\"\n  subnet_id              = aws_subnet.private_app.id\n  vpc_security_group_ids = [aws_security_group.app.id]\n\n  tags = merge(local.tags, { Name = \"${local.name}-app\" })\n}\n\nresource \"aws_db_subnet_group\" \"main\" {\n  name       = \"${local.name}-db\"\n  subnet_ids = [aws_subnet.private_db.id]\n\n  tags = merge(local.tags, { Name = \"${local.name}-db-subnet-group\" })\n}\n\nresource \"aws_db_instance\" \"main\" {\n  identifier             = \"${local.name}-db\"\n  engine                 = \"mysql\"\n  engine_version         = \"8.0\"\n  instance_class         = \"db.t3.micro\"\n  allocated_storage      = 20\n  db_name                = \"appdb\"\n  username               = \"dbadmin\"\n  manage_master_user_password = true\n  db_subnet_group_name   = aws_db_subnet_group.main.name\n  vpc_security_group_ids = [aws_security_group.db.id]\n  publicly_accessible    = false\n  skip_final_snapshot    = true\n\n  tags = merge(local.tags, { Name = \"${local.name}-db\" })\n}\n",
+      "changed": [
+        5
+      ]
+    },
+    {
+      "t": 8,
+      "kind": "plan",
+      "caption": "simula a mudança (plan)",
+      "command": "terraform plan",
+      "summary": [
+        "17 recursos a criar"
+      ]
+    },
+    {
+      "t": 9,
+      "kind": "apply",
+      "caption": "cria os recursos (apply)",
+      "command": "terraform apply",
+      "summary": [
+        "17 recursos criados"
+      ]
+    },
+    {
+      "t": 10,
+      "kind": "verify",
+      "caption": "confere os recursos criados",
+      "script": "verify",
+      "command": "verify",
+      "summary": [
+        "servidores EC2: 2 em execução"
+      ]
+    },
+    {
+      "t": 11,
+      "kind": "verify",
+      "caption": "confere no ambiente",
+      "command": "aws rds describe-db-instances",
+      "summary": [
+        "banco: available"
+      ]
+    },
+    {
+      "t": 12,
+      "kind": "verify",
+      "caption": "compara com o estado inicial",
+      "script": "diff_baseline",
+      "command": "diff_baseline",
+      "summary": [
+        "recursos novos, nada removido"
+      ]
+    },
+    {
+      "t": 13,
+      "kind": "done",
+      "caption": "concluiu"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "aws_db_instance.main",
+      "type": "aws_db_instance",
+      "group": "dados",
+      "wave": 5
+    },
+    {
+      "id": "aws_db_subnet_group.main",
+      "type": "aws_db_subnet_group",
+      "group": "dados",
+      "wave": 3
+    },
+    {
+      "id": "aws_instance.app",
+      "type": "aws_instance",
+      "group": "computacao",
+      "wave": 4
+    },
+    {
+      "id": "aws_instance.web",
+      "type": "aws_instance",
+      "group": "computacao",
+      "wave": 3
+    },
+    {
+      "id": "aws_internet_gateway.main",
+      "type": "aws_internet_gateway",
+      "group": "rede",
+      "wave": 2
+    },
+    {
+      "id": "aws_route_table.private",
+      "type": "aws_route_table",
+      "group": "rede",
+      "wave": 2
+    },
+    {
+      "id": "aws_route_table.public",
+      "type": "aws_route_table",
+      "group": "rede",
+      "wave": 3
+    },
+    {
+      "id": "aws_route_table_association.private_app",
+      "type": "aws_route_table_association",
+      "group": "rede",
+      "wave": 3
+    },
+    {
+      "id": "aws_route_table_association.private_db",
+      "type": "aws_route_table_association",
+      "group": "rede",
+      "wave": 3
+    },
+    {
+      "id": "aws_route_table_association.public",
+      "type": "aws_route_table_association",
+      "group": "rede",
+      "wave": 4
+    },
+    {
+      "id": "aws_security_group.app",
+      "type": "aws_security_group",
+      "group": "rede",
+      "wave": 3
+    },
+    {
+      "id": "aws_security_group.db",
+      "type": "aws_security_group",
+      "group": "rede",
+      "wave": 4
+    },
+    {
+      "id": "aws_security_group.web",
+      "type": "aws_security_group",
+      "group": "rede",
+      "wave": 2
+    },
+    {
+      "id": "aws_subnet.private_app",
+      "type": "aws_subnet",
+      "group": "rede",
+      "wave": 2
+    },
+    {
+      "id": "aws_subnet.private_db",
+      "type": "aws_subnet",
+      "group": "rede",
+      "wave": 2
+    },
+    {
+      "id": "aws_subnet.public",
+      "type": "aws_subnet",
+      "group": "rede",
+      "wave": 2
+    },
+    {
+      "id": "aws_vpc.main",
+      "type": "aws_vpc",
+      "group": "rede",
+      "wave": 1
+    }
+  ],
+  "edges": [
+    [
+      "aws_db_subnet_group.main",
+      "aws_db_instance.main"
+    ],
+    [
+      "aws_security_group.app",
+      "aws_db_instance.main"
+    ],
+    [
+      "aws_security_group.db",
+      "aws_db_instance.main"
+    ],
+    [
+      "aws_security_group.web",
+      "aws_db_instance.main"
+    ],
+    [
+      "aws_subnet.private_db",
+      "aws_db_instance.main"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_db_instance.main"
+    ],
+    [
+      "aws_subnet.private_db",
+      "aws_db_subnet_group.main"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_db_subnet_group.main"
+    ],
+    [
+      "aws_security_group.app",
+      "aws_instance.app"
+    ],
+    [
+      "aws_security_group.web",
+      "aws_instance.app"
+    ],
+    [
+      "aws_subnet.private_app",
+      "aws_instance.app"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_instance.app"
+    ],
+    [
+      "aws_security_group.web",
+      "aws_instance.web"
+    ],
+    [
+      "aws_subnet.public",
+      "aws_instance.web"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_instance.web"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_internet_gateway.main"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_route_table.private"
+    ],
+    [
+      "aws_internet_gateway.main",
+      "aws_route_table.public"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_route_table.public"
+    ],
+    [
+      "aws_route_table.private",
+      "aws_route_table_association.private_app"
+    ],
+    [
+      "aws_subnet.private_app",
+      "aws_route_table_association.private_app"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_route_table_association.private_app"
+    ],
+    [
+      "aws_route_table.private",
+      "aws_route_table_association.private_db"
+    ],
+    [
+      "aws_subnet.private_db",
+      "aws_route_table_association.private_db"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_route_table_association.private_db"
+    ],
+    [
+      "aws_internet_gateway.main",
+      "aws_route_table_association.public"
+    ],
+    [
+      "aws_route_table.public",
+      "aws_route_table_association.public"
+    ],
+    [
+      "aws_subnet.public",
+      "aws_route_table_association.public"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_route_table_association.public"
+    ],
+    [
+      "aws_security_group.web",
+      "aws_security_group.app"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_security_group.app"
+    ],
+    [
+      "aws_security_group.app",
+      "aws_security_group.db"
+    ],
+    [
+      "aws_security_group.web",
+      "aws_security_group.db"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_security_group.db"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_security_group.web"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_subnet.private_app"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_subnet.private_db"
+    ],
+    [
+      "aws_vpc.main",
+      "aws_subnet.public"
+    ]
+  ],
+  "prompt": "Create VPC with three subnets: one public subnet and two private subnets. Create an EC2 instance in the public subnet running web servers, an EC2 instance in the private subnet running the application servers, and an RDS instance in the other private subnet serving as the database.",
+  "code": {
+    "file": "main.tf",
+    "text": "terraform {\n  required_providers {\n    aws = {\n      source  = \"hashicorp/aws\"\n      version = \"~> 6.0\"\n    }\n  }\n}\n\nlocals {\n  name = \"task130\"\n  tags = {\n    Project   = local.name\n    ManagedBy = \"terraform\"\n  }\n  az_a = \"us-east-1a\"\n  az_b = \"us-east-1b\"\n}\n\ndata \"aws_ami\" \"amazon_linux\" {\n  most_recent = true\n  owners      = [\"amazon\"]\n\n  filter {\n    name   = \"name\"\n    values = [\"al2023-ami-2023.*-x86_64\"]\n  }\n\n  filter {\n    name   = \"state\"\n    values = [\"available\"]\n  }\n}\n\nresource \"aws_vpc\" \"main\" {\n  cidr_block           = \"10.0.0.0/16\"\n  enable_dns_support   = true\n  enable_dns_hostnames = true\n\n  tags = merge(local.tags, { Name = \"${local.name}-vpc\" })\n}\n\nresource \"aws_internet_gateway\" \"main\" {\n  vpc_id = aws_vpc.main.id\n\n  tags = merge(local.tags, { Name = \"${local.name}-igw\" })\n}\n\nresource \"aws_subnet\" \"public\" {\n  vpc_id                  = aws_vpc.main.id\n  cidr_block              = \"10.0.1.0/24\"\n  availability_zone       = local.az_a\n  map_public_ip_on_launch = true\n\n  tags = merge(local.tags, { Name = \"${local.name}-public\" })\n}\n\nresource \"aws_subnet\" \"private_app\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"10.0.2.0/24\"\n  availability_zone = local.az_a\n\n  tags = merge(local.tags, { Name = \"${local.name}-private-app\" })\n}\n\nresource \"aws_subnet\" \"private_db\" {\n  vpc_id            = aws_vpc.main.id\n  cidr_block        = \"10.0.3.0/24\"\n  availability_zone = local.az_b\n\n  tags = merge(local.tags, { Name = \"${local.name}-private-db\" })\n}\n\nresource \"aws_route_table\" \"public\" {\n  vpc_id = aws_vpc.main.id\n\n  route {\n    cidr_block = \"0.0.0.0/0\"\n    gateway_id = aws_internet_gateway.main.id\n  }\n\n  tags = merge(local.tags, { Name = \"${local.name}-public-rt\" })\n}\n\nresource \"aws_route_table_association\" \"public\" {\n  subnet_id      = aws_subnet.public.id\n  route_table_id = aws_route_table.public.id\n}\n\nresource \"aws_route_table\" \"private\" {\n  vpc_id = aws_vpc.main.id\n\n  tags = merge(local.tags, { Name = \"${local.name}-private-rt\" })\n}\n\nresource \"aws_route_table_association\" \"private_app\" {\n  subnet_id      = aws_subnet.private_app.id\n  route_table_id = aws_route_table.private.id\n}\n\nresource \"aws_route_table_association\" \"private_db\" {\n  subnet_id      = aws_subnet.private_db.id\n  route_table_id = aws_route_table.private.id\n}\n\nresource \"aws_security_group\" \"web\" {\n  name        = \"${local.name}-web\"\n  description = \"HTTP/HTTPS from internet\"\n  vpc_id      = aws_vpc.main.id\n\n  ingress {\n    description = \"HTTP\"\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    description = \"HTTPS\"\n    from_port   = 443\n    to_port     = 443\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  tags = merge(local.tags, { Name = \"${local.name}-web-sg\" })\n}\n\nresource \"aws_security_group\" \"app\" {\n  name        = \"${local.name}-app\"\n  description = \"Application traffic from web tier\"\n  vpc_id      = aws_vpc.main.id\n\n  ingress {\n    description     = \"App port from web tier\"\n    from_port       = 8080\n    to_port         = 8080\n    protocol        = \"tcp\"\n    security_groups = [aws_security_group.web.id]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  tags = merge(local.tags, { Name = \"${local.name}-app-sg\" })\n}\n\nresource \"aws_security_group\" \"db\" {\n  name        = \"${local.name}-db\"\n  description = \"MySQL from app tier\"\n  vpc_id      = aws_vpc.main.id\n\n  ingress {\n    description     = \"MySQL from app tier\"\n    from_port       = 3306\n    to_port         = 3306\n    protocol        = \"tcp\"\n    security_groups = [aws_security_group.app.id]\n  }\n\n  tags = merge(local.tags, { Name = \"${local.name}-db-sg\" })\n}\n\nresource \"aws_instance\" \"web\" {\n  ami                    = data.aws_ami.amazon_linux.id\n  instance_type          = \"t3.micro\"\n  subnet_id              = aws_subnet.public.id\n  vpc_security_group_ids = [aws_security_group.web.id]\n\n  user_data = <<-EOF\n    #!/bin/bash\n    dnf install -y nginx\n    systemctl enable --now nginx\n  EOF\n\n  tags = merge(local.tags, { Name = \"${local.name}-web\" })\n}\n\nresource \"aws_instance\" \"app\" {\n  ami                    = data.aws_ami.amazon_linux.id\n  instance_type          = \"t3.micro\"\n  subnet_id              = aws_subnet.private_app.id\n  vpc_security_group_ids = [aws_security_group.app.id]\n\n  tags = merge(local.tags, { Name = \"${local.name}-app\" })\n}\n\nresource \"aws_db_subnet_group\" \"main\" {\n  name       = \"${local.name}-db\"\n  subnet_ids = [aws_subnet.private_db.id]\n\n  tags = merge(local.tags, { Name = \"${local.name}-db-subnet-group\" })\n}\n\nresource \"aws_db_instance\" \"main\" {\n  identifier                  = \"${local.name}-db\"\n  engine                      = \"mysql\"\n  engine_version              = \"8.0\"\n  instance_class              = \"db.t3.micro\"\n  allocated_storage           = 20\n  db_name                     = \"appdb\"\n  username                    = \"dbadmin\"\n  manage_master_user_password = true\n  db_subnet_group_name        = aws_db_subnet_group.main.name\n  vpc_security_group_ids      = [aws_security_group.db.id]\n  publicly_accessible         = false\n  skip_final_snapshot         = true\n\n  tags = merge(local.tags, { Name = \"${local.name}-db\" })\n}\n"
+  }
+}

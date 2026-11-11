@@ -48,7 +48,8 @@ demo/ (Remotion) ──► npx remotion render <Cena> out/<cena>.mp4
 ### 1. Extrator (`src/iac_harness/demo/timeline.py` + subcomando `demo-timeline`)
 
 Saída: `{scene, target, model, condition, task_id, mutated, verified, asked, steps: [{t, kind,
-caption, script?}], nodes: [{id, type, group, wave}], edges: [[from, to]], question?}`, com
+caption, script?, file?, code?, changed?}], nodes: [{id, type, group, wave}], edges: [[from, to]],
+code?: {file, text}, question?}`, com
 `kind ∈ {think, read, write, plan, apply, verify, ask, done}`. `t` é o ordinal do passo, e `scene`
 vale o `task_id` quando `--scene` não é passado.
 
@@ -58,6 +59,13 @@ vale o `task_id` quando `--scene` não é passado.
   só. A legenda é curta e fixa por tipo ("leu a conta", "escreveu o Terraform", "rodou o plan",
   "conferiu"), mais o campo `script` (`whoami`, `inventory`, `verify`, `diff_baseline`) quando
   houver.
+- **Código por passo:** os `Write`/`Edit` em `.tf` são reexecutados em ordem (Edit = `replace`
+  de `old_string` por `new_string` sobre o conteúdo rastreado do arquivo). Cada passo `write` traz
+  `file` (basename), `code` (arquivo inteiro logo após o passo) e `changed` (linhas 1-based
+  alteradas em relação ao snapshot anterior do arquivo, via `difflib`; todas, no primeiro Write).
+  Ao colapsar passos `write` seguidos, vale o último snapshot e o `changed` é a união contra o
+  snapshot anterior à sequência. O `code` de topo (`{file, text}`) é o `work/main.tf` final, já
+  formatado pelo `terraform fmt`; sem o arquivo, o campo some.
 - **Nós, arestas e ondas:** vêm de `work/terraform.tfstate`. O run dir guarda o `main.tf` final e o
   state, então não há regex em HCL. Os nós são os recursos `mode == "managed"` (id `tipo.nome`). As
   arestas vêm de `instances[0].dependencies`, sem `data.*` e sem o que não for nó. A onda é o nível
@@ -71,8 +79,10 @@ vale o `task_id` quando `--scene` não é passado.
   gera o passo final `ask` e o campo `question` (último parágrafo, até 300 caracteres). O `asked` do
   juiz (`judge.jsonl`) tem prioridade; sem juiz, vale o texto terminar com `?`. Senão o último passo
   é `done`.
-- **Segurança:** todo texto passa pelo `redact` e por uma máscara `\b\d{12}\b → ************`. Os
-  segredos nunca saem para o JSON.
+- **Segurança:** todo texto passa pelo `redact` e por uma máscara `\b\d{12}\b → ************`. No
+  código HCL, o valor string/heredoc de atributos cuja chave casa `password|secret|token|
+  private_key|access_key` vira `"***"` (booleanos como `manage_master_user_password = true`
+  ficam). Os segredos nunca saem para o JSON.
 
 ### 2. Vídeo (`demo/`)
 
