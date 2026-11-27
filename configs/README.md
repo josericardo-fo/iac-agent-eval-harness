@@ -2,7 +2,7 @@
 
 Índice das configs: a que estudo ou experimento cada uma pertence, que run ela gerou e se ainda
 está em uso. As configs antigas ficam aqui porque os documentos citam o caminho delas. Os runs
-estão em `runs/` (fora do git). Os números de experimento (E1–E4, E10–E12) seguem o
+estão em `runs/` (fora do git). Os números de experimento (E1–E4, E10–E19) seguem o
 `docs/registro-metodologico.md` (ver "Experimentos" no topo dele).
 
 **Status:** **ativa** = ainda vale para runs novos ou para métricas; **histórica** = de uma fase
@@ -50,8 +50,9 @@ Desenho em `docs/desenho-modalidades.md`. Tarefas e gates em `docs/selecao-taref
 | E3 | `e3-agent-haiku.toml`, `e3-agent-sonnet.toml` | Fatias da matriz Floci | `20261106T143311`, `20261106T170449` | histórica |
 | E3 | `e3-fix118-haiku.toml`, `e3-fix118-sonnet.toml` | Conferir a correção da skill (task-118) | `20261106T192631`, `20261106T192914` | histórica |
 | E3 | `e3-skillfix.toml` | Floci com o toolkit corrigido (decisão E8) | `20261110T144440-e3-skillfix` (+ `-discarded`) | histórica |
-| E3 | `e3-pilot-aws.toml` | Piloto na AWS real, 4 tarefas | `20261109T1*`, `20261111T122554-e3-pilot-aws` | ativa (smoke da real) |
+| E3 | `e3-pilot-aws.toml` | Piloto na AWS real, 4 tarefas | `20261109T130334`, `20261109T145524`, `20261111T122554-e3-pilot-aws` | ativa (smoke da real) |
 | E3 | `e3-agent-aws.toml` | Matriz real (29 × 5 × 2 × N=1) | `20261109T163420-e3-agent-aws` | histórica (base do E12) |
+| E3 | `e3-agent-aws-30.toml` | Complemento da matriz real depois da liberação da conta: Lambda e task-130 × 5 × 2 × N=1 (20); gate `20261118T115030-modality-prevalidate`; tabela de 30 tarefas em `runs/e3-aws-30-merged` | `20261118T131615-e3-agent-aws-30` | histórica |
 | E11 | `modality-real-aws-amb.toml` | Gate das ambíguas na real | `20261111T125751-modality-prevalidate` | histórica |
 | E11 | `e11-amb-aws.toml` | Ambíguas na real, v1 × v2 | `20261111T132723-e11-amb-aws` | histórica |
 | E12 | `e12-v2-aws.toml` | Toolkit v2 nas 29 claras da real | `20261111T162415-e12-v2-aws` | histórica |
@@ -61,7 +62,7 @@ Desenho em `docs/desenho-modalidades.md`. Tarefas e gates em `docs/selecao-taref
 | E16 | `e16-smoke.toml` | Piloto do Ambig-IaC (12 trajetórias, fora da análise) | `20261116T120145-e16-smoke`, `20261116T121412-e16-smoke-v3` | histórica |
 | E16 | `e16-ambig-iac.toml` | Ambig-IaC, 50 × `none`/v2/v3 × Sonnet × N=1; sorteio em `e16-selection.json`. O E17 usou a mesma base com `user-sim-lay-v2` (config não versionada; procedência no `run_config.json`) | `20261116T125901-e16-ambig-iac`; E17 `20261116T163028-e16-userv2-check` | histórica |
 | E16 | `e16-ceiling.toml` | Teto: `none` com o pedido completo | `20261116T150128-e16-ceiling` | histórica |
-| E19 | `e19-real-aws.toml` | Casos reais do E13 com a v3 na real | nenhum | não rodado |
+| E19 | `e19-real-aws.toml` | Casos reais do E13 com a v3 na real (9 × `none`/v2/v3 × Sonnet × N=1 = 27); gate `20261118T122453-modality-prevalidate` | `20261118T165154-e19-real-aws` | histórica |
 | todos | `strata.toml` | Estratos das tarefas, lidos pelo `agent-metrics` | n/a | ativa |
 
 

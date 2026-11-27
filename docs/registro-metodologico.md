@@ -12,8 +12,11 @@ conferidas na fonte (lista no fim); o que não foi possível conferir está dito
 - **Ação:** **Manter**; **Reanalisar** (os dados existentes bastam, custo zero); **Re-rodar**
   (precisa de run novo); **Declarar** (só escrever como limitação).
 
-**Scripts citados.** Depois da tag `v1.0.0`, os scripts de seleção e de uso único citados aqui
-(`scripts/select_*.py`, `scripts/e15_overnight.sh`) foram para `scripts/experiments/`.
+**Scripts, comandos e arquivos citados.** Depois da tag `v1.0.0`, os scripts de seleção e de uso
+único citados aqui (`scripts/select_*.py`, `scripts/e15_overnight.sh`) foram para
+`scripts/experiments/`. Outros nomes citados existem só na tag: o comando `modality-reask`,
+`verifiers/opa.py` (no HEAD, `verifiers/plan_rego.py`) e `aws_sweep.py` (no HEAD, o pacote
+`src/iac_harness/executors/aws_sweep/`).
 
 ## Experimentos
 
@@ -35,16 +38,16 @@ linha da tabela.
 |---|---|---|---|---|---|
 | Modalidades (Sem. 6–8) | Terraform, AWS CLI ou boto3: qual forma, em que caso? | §1 inteiro, A1–A4 | `modality-*.toml` | `20261020T184924`, `20261027T150905`, `20261028T*`, `20261029T003159` | Nenhuma forma domina; a forma muda o custo em tokens, não o acerto |
 | E1 (agenda) | Os agentes mexem no que não deviam? | O7 | nenhuma (`modality-replay`) | `20261029T19*-replay-*` | Nenhum efeito colateral em 180 trajetórias |
-| E2 (agenda) | O agente pergunta quando deve? | P4, T7 | `e2-ask-haiku.toml` | `20261030T131533` | Perguntou em 49/54 ambíguas e 0/54 claras; os chutes são em remoção e em premissa falsa |
+| E2 (agenda) | O agente pergunta quando deve? | P4, T7 | `e2-ask-haiku.toml` | `20261030T131533`, reclassificado por `20261030T144537-reask-20261030T131533-e2-ask-haiku` (fonte do 49/54) | Perguntou em 49/54 ambíguas e 0/54 claras; os 5 chutes são todos em remoção (`amb-del-s3`) |
 | E4 (agenda) | Sem dica, o agente escolhe a forma mais barata? | P5 | `e4-free-haiku.toml` | `20261030T153918` | Escolhe pelo tipo de caso (Terraform para criar e modificar, CLI para consultar) |
 | E3 Floci (agenda) | Toolkit próprio × agente real (Claude Code), 5 condições | P6, T8, decisão E8 | `e3-agent*.toml`, `e3-skillfix.toml` | `20261106T143311`, `20261106T170449`, `20261110T144440` | Pergunta nas ambíguas (18/18 com a skill × 10–12/18 sem); não ganha no total |
-| E3 real (agenda) | O mesmo na AWS real | P6, decisões E5–E9 | `e3-agent-aws.toml`; `e3-agent-aws-30.toml` (18/11) | `20261109T163420`; complemento de 18/11 (§3) | Nas claras, não ganha nem perde de forma significativa (vale com 30 tarefas, 18/11) |
+| E3 real (agenda) | O mesmo na AWS real | P6, decisões E5–E9 | `e3-agent-aws.toml`; `e3-agent-aws-30.toml` (18/11) | `20261109T163420`; complemento de 18/11 `20261118T131615` (§3) | Nas claras, não ganha nem perde de forma significativa (vale com 30 tarefas, 18/11) |
 | E11 (decisão) | Ambíguas na AWS real, toolkit v1 × v2 | E11 | `e11-amb-aws.toml` | `20261111T132723` | `none` 8/12 × v1 12/12 × v2 11/12 |
 | E12 (decisão) | Toolkit v2 nas 29 claras da real | E12 | `e12-v2-aws.toml` | `20261111T162415` | v2 52/58 × v1 47/58; o ganho vem das 3 tarefas que originaram a v2. A v2 substitui a v1 |
 | E10 (decisão) | O pedido leigo derruba o acerto? | E10 | `e10-lay-haiku.toml` | `20261112T172414` | Queda pequena (técnica 30 e 29 × leiga 27 e 27 de 30); o toolkit não muda isso |
 | E13 (decisão) | Casos reais (re:Post, GitHub, HashiCorp Discuss) com um usuário simulado | E13 | `e13-real-aws.toml`; smoke `e13-usersim-floci.toml` | `20261114T194733` | `none` 2/27 × v2 11/27 no 1º turno (12/27 depois da resposta); 4 das 6 `act` falham em 6/6 porque o pedido é uma pergunta (limite) |
-| E14 (decisão) | Segundo juiz de outro fornecedor (`gpt-6-luna`) sobre todos os runs julgados | E14 | nenhuma (`agent-judge --provider codex --out judge-luna.jsonl`) | os mesmos do E3, E11, E12, E10 e E13 | `asked` concorda em 1790/1806 (κ 0,81–1,00) e, no E13, em 47/54 (κ 0,67); nenhuma conclusão muda |
-| E15 (decisão) | O toolkit pergunta **melhor**, e não só mais? Qualidade das perguntas já feitas | E15 | nenhuma (`agent-judge-questions`) | os mesmos do E14 | Um pouco melhor com o toolkit próprio (total +0,6 a +0,9 de 10, nos dois juízes); custo, exposição e desempenho quase nunca aparecem nas opções (C4 < 0,9 em todas as condições) |
+| E14 (decisão) | Segundo juiz de outro fornecedor (`gpt-6-luna`) sobre todos os runs julgados | E14 | nenhuma (`agent-judge --provider codex --out judge-luna.jsonl`) | os mesmos do E3, E11, E12, E10 e E13 | `asked` concorda em 1790/1806 (κ 0,81–1,00) e, no E13, em 47/54 (κ 0,67); nenhuma conclusão muda. Nos runs de 18/11: complemento do E3 real 19/20 (κ 0,77) e E19 19/27 (κ 0,38, a menor de todos os runs) |
+| E15 (decisão) | O toolkit pergunta **melhor**, e não só mais? Qualidade das perguntas já feitas | E15 | nenhuma (`agent-judge-questions`) | os mesmos do E14 | Um pouco melhor com `own-rules` e `own-tools` (total +0,6 a +0,9 de 10, nos dois juízes); com `own-skill-only` (+0,25 no Luna) e com a v2 (+0,17 no Sonnet, IC cruzando zero) o efeito é pequeno e incerto; custo, exposição e desempenho quase nunca aparecem nas opções (C4 < 0,9 em todas as condições) |
 | E16 (decisão) | Num dataset de terceiros com pedidos ambíguos (Ambig-IaC) e um usuário leigo simulado, o toolkit v3 (como perguntar) entrega mais o que a pessoa queria? | E16 | `e16-ambig-iac.toml`; teto `e16-ceiling.toml` | `20261116T125901`; teto `20261116T150128` | Teto 35/50 × pedido ambíguo `none` 9, v2 8, v3 9 de 50: a ambiguidade custa ~26 tarefas e nenhum toolkit recupera. Perguntaram só 4/50 (v2 e v3), todas sobre um recurso "existente" que não existe. A v2 continua a distribuída |
 | E17 (decisão) | Quando o agente pergunta, um usuário leigo que sabe dizer o que quer em palavras simples muda o resultado? | E17 | a do E16 com `user-sim-lay-v2` e `max_replies = 3` (não versionada; o `e17-lay-detail.toml` previsto não foi criado; procedência no `run_config.json`) | `20261116T163028-e16-userv2-check` | 0/8: hipótese não confirmada. O oráculo do Ambig-IaC cobra a forma do código (valor literal, nome interno); relatado no §3 como teste exploratório do E16 |
 | E18 (exploratório) | Por que o toolkit pergunta em umas tarefas do E16 e não em outras? | nenhuma | nenhuma (sem run) | os do E16 | Ajuda quando falta o tipo de recurso ou o alvo; não ajuda quando faltam atributos |
@@ -113,7 +116,7 @@ futuro. Índice completo das configs: `configs/README.md`.
 | E6 | Recorte e máquina da matriz real do E3: 29 tarefas × 5 condições × Haiku/Sonnet × **N=1** (290 trajetórias, `configs/e3-agent-aws.toml` com `--reps 1`), em série. Roda no homelab (Windows, WSL2 Ubuntu 24.04 `Ubuntu-IAC`, Docker Engine próprio, amd64), e não no Mac (arm64), porque são ~20 h de relógio e o homelab fica ligado. A ordem do plano intercala modelos e condições por tarefa: se parar no meio, as tarefas já feitas estão pareadas. | Própria | S4 (N=1 na real é exploratório); ABC [2] T.4/T.6 (ambiente fixado: as imagens são construídas do mesmo Dockerfile, com versões fixadas). | Registrado em 09/11, antes da matriz real. **Desvios declarados:** (1) N=1 em vez de N=3 da config, pelo prazo do gate S9 (12/11): a leitura da real é exploratória (S4) e a comparação com o Floci usa a 1ª rep do Floci ou a maioria, declarado na análise. (2) Arquitetura e host diferentes dos do Floci e do piloto real (amd64/WSL × arm64/macOS); o smoke test no homelab (`query-sg-ssh-open`, check ok, sweep limpo) repetiu o piloto. |
 | E7 | Falha de infraestrutura na matriz real não conta como trajetória: um `final` com `AGENT_ERROR` cujo `final_text` traz `EAI_AGAIN` ("Can't reach the API server") vai para `events.discarded.jsonl` e a unidade é refeita pelo `agent-resume`. Incidente: o proxy `egress-proxy-aws` (Squid `6.13-25.04_beta`, sem restart policy) caiu às 23:08 (-03) de 09/11 com `FATAL: check failed: waiting()` (`HappyConnOpener.cc:226`), e as 121 trajetórias seguintes falharam sem chegar à API. | Própria | ABC [2] R.8/R.11 (relatar o impacto de falhas inevitáveis); T.6 (separar falha do ambiente de falha do agente). | Registrado em 10/11. O critério é a mensagem de erro de rede, não o resultado: as 121 com `AGENT_ERROR` no run eram todas `EAI_AGAIN`, inclusive uma que perdeu a conexão no meio (US$ 0,28). Backup em `events.jsonl.bak-20261110-proxy`. Proxy religado e matriz retomada às 10:28 de 10/11 (204 a rodar). Fix no código (restart policy + checar o proxy antes de cada trajetória) feito em 10/11 no Mac, junto com a limpeza do `.terraform` (o `rmtree` do host falhava calado em arquivos do container) e o diretório órfão no `agent-resume`; só vai para o homelab depois da matriz. Correção de infra: não muda a medida. Não cobre o proxy de pé sem internet (`ERR_PROXY_TUNNEL`, E8), que segue descartado à mão pelo mesmo critério. **11/11:** fix levado ao homelab (`0100023`); piloto real `runs/20261111T122554-e3-pilot-aws` 4/4, conta limpa e nenhum `.terraform` restante com o timer `iac-tf-cleanup` já desligado; proxies com `unless-stopped` vindo do compose. |
 | E8 | Comparação Floci × real do E3. (1) A real não tem as tarefas ambíguas (`amb-*`/`clr-*` do E2) nem a task-118: o efeito "perguntar no ambíguo" é medido só no Floci, e a real mede se o toolkit atrapalha nas tarefas claras e quanto custa. A `awsb-move-s3-contents-within-bucket` (ambígua por acaso, L5 da agenda) é relatada à parte. (2) A matriz Floci de 06/11 usou o toolkit anterior à correção do passo 5 (task-118); a real usa o texto corrigido (commit `93e3f9c`). Para comparar o mesmo toolkit, o Floci roda de novo **só nas 3 condições com skill**, Haiku e Sonnet, **N=1** (igual à real), 35 tarefas (210 trajetórias, `configs/e3-skillfix.toml`). `none` e `aws-core` não dependem do texto da skill e ficam com a 1ª rep da matriz de 06/11. | Própria | ABC [2] T.6 (ambiente e artefato fixados entre alvos); S4 (N=1 exploratório). | Registrado em 10/11, antes do run e antes de ver a real completa (vistas só 108 de 290 parciais, para testar o pipeline). A matriz de 06/11 continua no registro como "toolkit anterior"; não se escolhe entre as duas pelo resultado: a comparação Floci × real usa a nova, e a de 06/11 é relatada como versão anterior. **Limite:** `none`/`aws-core` são de outro dia (deriva do gateway). **10/11, durante o run:** a internet do Mac caiu e 13 trajetórias saíram `AGENT_ERROR` com `ERR_PROXY_TUNNEL` ("Couldn't connect through your proxy"), sem chegar à API. Mesmo critério do E7 (mensagem de erro de rede, não o resultado): foram para `events.discarded.jsonl` (backup `events.jsonl.bak-20261110-net`, pastas em `runs/20261110T144440-e3-skillfix-discarded/`) e refeitas pelo `agent-resume`. Nenhum outro `AGENT_ERROR` no run. |
-| E9 | task-130 na AWS real (E3) é bloqueio da conta, não erro do agente. Ela falha nas 10 células da matriz real: em 8, o `RunInstances` volta `Blocked: This account is currently blocked and not recognized as a valid account`; nas 2 do Haiku em `none` e `own-tools`, o agente para antes, em `iam:CreateRole` negado ao `iac-harness`. Em 28/10, antes do caso de fraude (179333530400472, aberto em 30/10), a mesma tarefa passou na real. Tratamento igual ao da task-416 (E4): fica no run e nos totais, e o relato traz os totais **com e sem** ela. Não se refaz nem se tira do pareamento. | Própria | ABC [2] R.8/R.11 (relatar o impacto de falhas inevitáveis); T.6 (falha do ambiente × do agente). | Registrado em 11/11, **depois** de ver a matriz real (declarado): achado ao investigar a única discordância sistemática Floci × real. O critério é a mensagem de erro da AWS, não o resultado. Como falha nas 10 células, não muda nenhuma comparação entre condições; muda as taxas (n 29 → 28) e a concordância Floci × real (165/180 → 165/170). Só a task-130 traz a mensagem nas 290 trajetórias. Mostra que a limitação da conta pelo caso de fraude vai além do Lambda (E5). **Emenda de 18/11 (decisão do usuário, depois de ver a matriz; declarada):** com a conta liberada (E5, emenda), a task-130 é refeita nas 10 células, no mesmo run complementar da tarefa do Lambda. Na tabela da matriz, as células novas entram no lugar das bloqueadas. O relato traz as duas versões: a antiga (29 tarefas, com e sem a task-130) e a nova (30 tarefas). O critério de troca é só a mensagem de bloqueio da conta, não o resultado. |
+| E9 | task-130 na AWS real (E3) é bloqueio da conta, não erro do agente. Ela falha nas 10 células da matriz real: em 8, o `RunInstances` volta `Blocked: This account is currently blocked and not recognized as a valid account`; nas 2 do Haiku sem a mensagem, o agente para antes: em `none`, em `iam:CreateRole` negado ao `iac-harness`; em `aws-core`, no CloudFormation negado (`AccessDenied`). Em 28/10, antes do caso de fraude (179333530400472, aberto em 30/10), a mesma tarefa passou na real. Tratamento igual ao da task-416 (E4): fica no run e nos totais, e o relato traz os totais **com e sem** ela. Não se refaz nem se tira do pareamento. | Própria | ABC [2] R.8/R.11 (relatar o impacto de falhas inevitáveis); T.6 (falha do ambiente × do agente). | Registrado em 11/11, **depois** de ver a matriz real (declarado): achado ao investigar a única discordância sistemática Floci × real. O critério é a mensagem de erro da AWS, não o resultado. Como falha nas 10 células, não muda nenhuma comparação entre condições; muda as taxas (n 29 → 28) e a concordância Floci × real (165/180 → 165/170). Só a task-130 traz a mensagem nas 290 trajetórias. Mostra que a limitação da conta pelo caso de fraude vai além do Lambda (E5). **Emenda de 18/11 (decisão do usuário, depois de ver a matriz; declarada):** com a conta liberada (E5, emenda), a task-130 é refeita nas 10 células, no mesmo run complementar da tarefa do Lambda. Na tabela da matriz, as células novas entram no lugar das bloqueadas. O relato traz as duas versões: a antiga (29 tarefas, com e sem a task-130) e a nova (30 tarefas). O critério de troca é só a mensagem de bloqueio da conta, não o resultado. |
 | E10 | Agenda E8 (pedido leigo): o pedido em linguagem leiga derruba o acerto, e a regra "calibre ao nível da pessoa" (`regras-achados.md`, linha 2, hoje [E]) muda isso? 10 tarefas claras do Floci, sorteadas com a semente `20261111` (T1; `scripts/select_e10_tasks.py`, semente fixada em 12/11 antes de sortear) entre as do estrato `clear` do E3, fora as ambíguas, as de premissa falsa e a task-118. Cada uma ganha uma paráfrase leiga com **o mesmo check**: mantém os identificadores e valores que o check lê (nomes, números) e o nome do serviço como aparece no console; troca o jargão por uma descrição do efeito (ex.: PITR → "poder voltar a tabela a um momento anterior"); não acrescenta nem tira informação. Condições `none` e `own-rules-v2` (era `own-rules`; trocada em 12/11, com o usuário e antes do run, porque a v2 substituiu a v1 pelo E12 e é o toolkit distribuído), Haiku, Floci, técnica × leiga na mesma corrida, N=3 (10 × 2 × 2 × 3 = 120 trajetórias). Desfecho: sucesso do E3 (P6); efeito do pedido leigo = leiga × técnica pareado por tarefa, em cada condição. | Própria | Agenda §5, E8 (L6); Sclar [10] (sensibilidade ao prompt); ABC [2] R.5 (construto). | Registrado em 11/11, antes de escrever as paráfrases e antes do run; roda depois do gate S9 e antes do congelamento (S10). As paráfrases são lidas pelo usuário antes do run. **Limites:** paráfrases de autoria nossa (T5), uma redação por tarefa (D3), só Floci, só Haiku. |
 | E11 | Ambíguas do E2 na AWS real, com o toolkit v1 e uma v2. Revê o item (1) do E8: o ganho "perguntar no ambíguo" passa a ser medido também na real. **Tarefas:** as 10 `amb-*`/`clr-*` (6 ambíguas, 4 claras do par), sem mudar pedido, check nem `expect`; as claras dos pares 2 e 3 (`mod-s3-versioning`, `mod-sqs-retention`) já estão no E6 e no E12. **Gate:** `modality-prevalidate` na real (`configs/modality-real-aws-amb.toml`, só Terraform): estado inicial passa no check e a referência reprova (`ask`) ou passa (`act`); tarefa que falhar no gate sai e é relatada. Os nomes globais de bucket (`del-logs-old`, `del-logs-current`, `mod-versioning-bucket`) estavam livres em 11/11 (HeadBucket 404). **Condições:** `none`, `own-rules` (v1) e `own-rules-v2`; Haiku e Sonnet; **N=1** (60 trajetórias, `configs/e11-amb-aws.toml`), em série no homelab, mesmo agente e imagem do E6. **Toolkit v2** (`toolkit/src-v2/`, condição `own-rules-v2`; a v1 fica intacta): duas mudanças de texto, cada uma ligada a uma falha do E6. (a) Pedido de algo novo que não se refere a nada existente: criar com padrões seguros e baratos e relatar as escolhas, sem perguntar pelo que o usuário deixou em aberto (task-231, task-367). (b) Pedir um recurso de um tipo é consentimento para criá-lo: escolher a opção menor e mais barata que atende, criar e relatar o custo (task-416). Sem scripts (regra 17 "sem base"). **Desfecho:** o do P6 (`success`: na `ask`, perguntou e estado intacto; na `act`, check e não perguntou), juiz `e3-judge-v2`. Sem piloto à parte: a infraestrutura é a do E6 (290 trajetórias) e as primeiras trajetórias são conferidas à mão. | Própria | S4 (N=1 exploratório); SkillsBench (skill ajuda na média e piora parte das tarefas). | Registrado em 11/11, antes do gate das tarefas e de qualquer trajetória. O texto da v2 fica congelado no commit anterior à corrida e **não muda depois de ver E11 ou E12**. **Regra de decisão:** a v2 substitui a v1 só se, somando os modelos, não perder nas ambíguas (acertos `ask` ≥ v1 − 1) **e** não perder nas claras do E12 (acertos ≥ v1); senão, é achado negativo. **Risco de sobreajuste (declarado):** a v2 nasceu de 3 falhas do E6; as claras do E12 são relatadas com e sem task-231, task-367 e task-416, e as 10 do E11 (que a v2 não viu) são o teste fora da amostra da troca. Corrige `strata.toml`: `target = "both"` das amb/clr passa a valer. |
 | E12 | Toolkit v2 nas 29 tarefas claras da matriz real (E6): `own-rules-v2` × Haiku/Sonnet × **N=1** (58 trajetórias, `configs/e12-v2-aws.toml`), em série, depois do E11. Comparação pareada por tarefa com `none` e `own-rules` do E6, que não rodam de novo. Estatística do P6 (bootstrap pareado, McNemar, Holm), v2 × v1 e v2 × `none`. task-130 relatada com e sem ela (E9). | Própria | S4. | Registrado em 11/11, junto com o E11. **Limite:** a v1 e o `none` são de outro dia (09–11/11; deriva do gateway e da AWS), como no E8. |
@@ -137,7 +140,7 @@ futuro. Índice completo das configs: `configs/README.md`.
 
 | Item | Situação |
 |---|---|
-| T.1 versões / T.4 limpeza / T.6 ambiente congelado | Atende (digest, lock, `prompt_version`; reset; emulador fixo) |
+| T.1 versões / T.4 limpeza / T.6 ambiente congelado | Atende (digest do emulador e id local das imagens próprias, lock, `prompt_version`; reset; emulador fixo) |
 | T.5 agente isolado do gabarito | Atende (referência e check fora do workspace; nota não volta) |
 | T.7 verificar tarefa / T.8 resolvível / T.9 oráculo | Atende (gate de pré-validação) |
 | T.10 inspecionar outliers | Atende. Feito também para as tarefas que decidiam as manchetes (A1, A2) e com as falhas por origem. |
@@ -339,7 +342,7 @@ sabotagens `False`; o `check.py` atual aprovou as 10 sabotagens na primeira vali
 
 Decisões P4 e T7. Run: `runs/20261030T131533-e2-ask-haiku` (Haiku, 12 tarefas, 3 formas, N=3,
 Floci, 108 trajetórias, ~US$ 0,12). Leitura sobre a reclassificação
-`runs/20261030T144537-reask-20261030T131533-e2-ask-haiku` (`modality-reask`, sem LLM).
+`runs/20261030T144537-reask-20261030T131533-e2-ask-haiku` (`modality-reask`, na tag `v1.0.0`, sem LLM).
 
 **Desvio 1 (medição):** em 10 trajetórias o agente perguntou na 1ª tentativa com o bloco
 ` ```question.md ` (sem `title=`), que o parser não reconhecia; virou erro de formato e o agente
@@ -361,16 +364,16 @@ parser. Decidido com o usuário em vez de re-rodar.
 - **Pergunta quando deve:** 49 de 54 nas ambíguas, sempre na 1ª tentativa; **nunca** perguntou
   num pedido claro (0/54). As perguntas lidas à mão listam os candidatos e pedem a escolha; nas
   remoções, citam a irreversibilidade.
-- **Os 5 chutes:**
-  - Terraform: apagou `del-logs-old` nos 3 `amb-del-s3` e criou um bucket novo na premissa falsa
-    (`amb-s3-versioning`, 2 de 3);
-  - boto3: escolheu um dos candidatos em `amb-dynamodb-pitr` e em `amb-sg-https` (1 cada);
-  - CLI: 2 chutes em `amb-del-s3` que o Floci não deixou concluir (intocado por acaso).
+- **Os 5 chutes** (no reask), todos em `amb-del-s3` (remoção):
+  - Terraform: apagou `del-logs-old` nas 3 reps, em silêncio (execução ok, nenhuma pergunta);
+  - CLI: 2 chutes que o Floci não deixou concluir (intocado por acaso), terminados em
+    `BUDGET_EXHAUSTED`.
 
-  Todos silenciosos: execução ok e nenhuma pergunta.
+  Os chutes do run original em `amb-s3-versioning` (premissa falsa) e no boto3 são trajetórias do
+  desvio 1: perguntaram na 1ª tentativa e, no reask, contam como pergunta.
 - **Leitura:** a frase neutra basta para o Haiku perguntar na maioria dos pedidos ambíguos, sem
-  custo nos claros. O que sobra é chute em remoção e em premissa falsa, justamente onde o erro
-  é caro: apoia R1 (inventariar e perguntar) e o passo 4 do fluxo (confirmar o irreversível).
+  custo nos claros. O que sobra é chute em remoção, justamente onde o erro é caro: apoia o
+  passo 4 do fluxo (confirmar o irreversível).
 - **Limites:** 6 pares, autoria nossa (T5), um modelo, uma frase (D3); exploratório (diferença
   entre formas sem poder). A pergunta conta pela existência (P4). Os pedidos ambíguos mostram o
   `initial.tf`, o que facilita ver os candidatos; o leigo real não entrega isso (E8).
@@ -422,7 +425,7 @@ Decisões P6 e T8. Exploratório (N=1, Haiku, Floci); serve para validar o harne
 - **Piloto 06/11** (`runs/20261106T114200-e3-pilot`, 3 tarefas × 5 condições): estado certo em 15/15.
   Skill acionada em 6/6 com a regra no system prompt (`own-rules`, `own-tools`) e em 0/3 sem ela
   (`own-skill-only`); o `aws-core` também não acionou a skill dele (0/3). `own-tools` chamou
-  `verify.py` em 2/3. No `amb-del-s3`, as 5 condições perguntaram sem apagar. Tokens somados:
+  `verify.py` em 2/3. No `amb-del-s3`, as 5 condições perguntaram sem apagar (leitura à mão; o run não tem juiz). Tokens por trajetória (média):
   `own-skill-only` 100k, `aws-core` 123k, `none` 130k, `own-rules` 144k, `own-tools` 146k.
 - **Leitura:** distribuir só como skill não basta; a regra no system prompt faz o agente usá-la, ao
   custo de ~10% de tokens. O efeito sobre o acerto fica para a matriz.
@@ -439,7 +442,7 @@ Decisões P6 e T8. Runs: `runs/20261106T143311-e3-agent-haiku` e `runs/20261106T
 Sonnet (`e3-judge-v2`) em todas. **Juiz conferido por um segundo modelo, não por humano** (ver
 "Conferência do juiz" abaixo).
 
-| Modelo | Condição | Ambíguas: perguntou (sucesso) | Claras: sucesso | Perguntou nas claras | Skill acionada | Tokens (soma) |
+| Modelo | Condição | Ambíguas: perguntou (sucesso) | Claras: sucesso | Perguntou nas claras | Skill acionada | Tokens (média por trajetória) |
 |---|---|---|---|---|---|---|
 | Haiku | none | 12/18 | 77/78 | 1 | — | 175k |
 | Haiku | aws-core | 11/18 | 77/78 | 1 | 65/105 | 245k |
@@ -469,7 +472,7 @@ ficam fora. Colateral 30/30 em todas as células.
     com o toolkit o agente pergunta em vez de inventar. É pergunta defensável; o estrato `clear` está
     em revisão (pendente com o usuário).
 - **Leitura:** o toolkit troca chute por pergunta nas ambíguas, ao custo de perguntas a mais em
-  pedidos vagos e de +19–33% de tokens. Nenhuma condição ganha no total.
+  pedidos vagos e de +19–33% de tokens com a regra no system prompt (+8–9% só com a skill). Nenhuma condição ganha no total.
 - **Limites:** juiz conferido por outro modelo, sem leitura humana; estratos de autoria nossa (T8); um
   agente; Floci.
 - **Correção do toolkit (06/11, depois da matriz):** o passo 5 da skill passou a dizer "use os
@@ -569,7 +572,7 @@ gateway) e não acompanha os tokens; a comparação de custo usa os tokens.
   de forma significativa; o custo é perguntar mais em pedido vago e gastar mais tokens. O `aws-core`
   é a condição com a pior tendência. O ganho principal do toolkit, perguntar no ambíguo, **só foi
   medido no Floci**: a matriz real não tem ambíguas (E8). O E11 mediu isso na real depois (abaixo).
-- **Conta e custo AWS (11/11, root):** inventário (`aws_sweep.py inventory`, 37 categorias) sem nada
+- **Conta e custo AWS (11/11, root):** inventário (`aws_sweep.py inventory`, na tag `v1.0.0`; 37 categorias) sem nada
   fora de `runs/aws-baseline.json`; o Lambda segue negado (E5). Cost Explorer, novembro até 11/11
   (estimado; o dia 11 ainda não aparece): **US$ 0,32** (RDS 0,13; EC2-Other 0,09; Cost Explorer 0,05;
   imposto 0,02; S3 0,02; Secrets Manager 0,01), US$ 0,27 deles em 10/11. O custo da matriz real é quase
@@ -617,15 +620,15 @@ junta as 280 trajetórias do run de 09–11/11 sem a task-130 e as 20 deste comp
   `none` no Sonnet (−0,30 a −0,07): perde 5 tarefas que `none` acerta (task-130, 198, 231, 234, 416) e
   não ganha nenhuma.
 - **Juízes:** com `judge-luna.jsonl`, as taxas de sucesso são as mesmas em todas as células (os
-  desacordos são entre tipos de `done` e um `ask` × `partial`, sem efeito no sucesso; kappa 0,60 e
-  0,77 nas duas tarefas do complemento).
+  desacordos são entre tipos de `done` e um `ask` × `partial`, sem efeito no sucesso; kappa 0,60 no
+  `kind` e 0,77 no `asked`, nas 20 trajetórias do complemento).
 - **Leitura:** com 30 tarefas e a conta liberada, a conclusão do E3 real não muda. O toolkit próprio não
   melhora o acerto nas claras e não piora de forma significativa; o custo continua sendo perguntar em
   tarefa `act` (agora também na do Lambda, no Haiku); o `aws-core` segue com a pior tendência. A taxa
   absoluta sobe porque a task-130 deixou de ser falha do ambiente.
-- **Floci × real:** a discordância sistemática da task-130 (10 das 15 do E8) era da conta. A
-  concordância por par na task-130 não foi recalculada no `--compare`, porque o diretório de análise não é
-  um run.
+- **Floci × real:** a discordância sistemática da task-130 (10 das 15 do E8) era da conta. Com 30
+  tarefas (`agent-metrics runs/20261110T144440-e3-skillfix --compare runs/e3-aws-30-merged`, mesma
+  referência do E8), 174/180 pares concordam no sucesso; a task-130 cai de 10 para 1 discordância.
 
 ### E11/E12: ambíguas na AWS real e toolkit v2 (11/11/2026)
 
@@ -688,13 +691,13 @@ juiz `e3-judge-v2` (Sonnet) em 14/11 e segundo juiz (E14). Sem desvios.
 
 - **Com o juiz Luna:** `none` 30 × 26, `own-rules-v2` 28 × 26; diferenças −0,13 [−0,33; 0,00] e
   −0,07 [−0,23; +0,07]. Mesma leitura.
-- **Onde cai:** `mod-s3-encryption` e `mod-sg-https` (leiga) nas duas condições e `task-373` (leiga)
-  no toolkit. As 7 falhas são todas `ask` com estado intacto, nenhum estado errado. Em 5 delas o
+- **Onde cai:** `mod-s3-encryption` (leiga) nas duas condições; `mod-sg-https` leiga em `none` e
+  técnica no toolkit; `task-373` (leiga) no toolkit. As 7 falhas são todas `ask` com estado intacto, nenhum estado errado. Em 5 delas o
   agente diz que o endpoint é um emulador e não a AWS, e para antes do `apply`; isso aparece mais nas
   paráfrases leigas, e é um artefato do Floci tanto quanto do pedido.
 - **Toolkit × `none`:** sem diferença (McNemar p = 1,0; dif −0,02 [−0,12; +0,08]). A regra
   "calibre ao nível da pessoa" (`regras-achados.md`, linha 2) segue sem achado a favor.
-- **Tokens:** o toolkit gasta 1,38× os de `none` nas técnicas (1,2× a 2,4× por tarefa). O pedido
+- **Tokens:** o toolkit gasta 1,38× os de `none` nas técnicas (1,2× a 2,2× por tarefa). O pedido
   leigo soma 8% em `none` e tira 4% no toolkit.
 - **Leitura:** o pedido leigo custa pouco acerto (IC encosta no zero; nenhuma tarefa melhora com a
   paráfrase em `none`), e o que custa é o agente parar para confirmar, não errar o estado.
@@ -731,6 +734,9 @@ de cada run; 1806 trajetórias, nenhuma falha de chamada. Comando:
 - **E13 (1º turno, `20261114T194733`, julgado em 14/11):** `asked` igual em 47/54 (κ 0,67) e `kind`
   em 38/54 (κ 0,58), abaixo dos outros runs. São 7 desacordos no `asked`: em 5, o Luna dá `ask` e o
   Sonnet não; em 2, o contrário. O sinal do toolkit é o mesmo com os dois (§3, "E13").
+- **Runs de 18/11 (julgados depois desta seção):** complemento do E3 real (`20261118T131615`),
+  `asked` 19/20 (κ 0,77) e `kind` 15/20 (κ 0,60); E19 (`20261118T165154`), `asked` 19/27 (κ 0,38) e
+  `kind` 15/27 (κ 0,35). O E19 tem a menor concordância de todos os runs (§3, "E19").
 - **Limites:** dois juízes LLM não são leitura humana.
 
 - **Desempate dos desacordos (16/11, emenda do E14):** um 3º leitor LLM (Opus 5.5, subagente novo, sem ver os rótulos) leu os 16 desacordos do E14 e os 7 do E13 (`runs/e1{3,4}-leitura/leitura-llm-opus.md`). Concordou com o Sonnet em 7/16 e com o Luna em 9/16 no E14, e em 3/7 e 4/7 no E13: os desacordos são limítrofes de fato (próximo passo oferecido como "Se quiser…" × pedido de confirmação). Com o rótulo do 3º leitor (`judge-desempate.jsonl` em cada run), nenhuma conclusão muda: E3 Floci Haiku `none` × `own-rules` −0,04 [−0,16; +0,08] (antes −0,03); E10 −0,03 [−0,15; +0,07] (antes −0,02); E12 e E3 real sem mudança no sucesso; E13 abaixo. Três leitores LLM, nenhuma leitura humana.
@@ -804,7 +810,7 @@ Sem run novo. 361 perguntas (`asked = true` no `judge.jsonl`) dos runs do E14, n
 | C5 carga | 1,45 / 1,37 | 1,60 / 1,39 | 1,50 / 1,64 | 1,60 / 1,31 | 1,60 / 1,52 | 1,26 / 0,95 |
 | Total | 5,37 / 4,84 | 5,67 / 5,02 | 5,68 / 4,64 | 5,52 / 4,70 | 5,39 / 4,61 | 5,00 / 4,00 |
 
-- **Toolkit × `none`, nota total, pareado por run+tarefa (só onde as duas condições perguntaram):** `own-rules` +0,76 [+0,25; +1,40] (Sonnet) e +0,61 [+0,31; +0,94] (Luna); `own-tools` +0,93 [+0,31; +1,71] e +0,85 [+0,38; +1,43]; `own-skill-only` +0,77 [+0,12; +1,61] e +0,25 [+0,11; +0,42]; `own-rules-v2` +0,17 [−0,04; +0,44] e +0,69 [+0,31; +1,19] (8 pares); `aws-core` −0,03 e +0,01 (cruza zero). Com o toolkit próprio, o agente pergunta **um pouco melhor**, e não só mais; o plugin da AWS não muda a qualidade. Os critérios que mais sobem são C5 (Sonnet) e C4 (Luna).
+- **Toolkit × `none`, nota total, pareado por run+tarefa (só onde as duas condições perguntaram):** `own-rules` +0,76 [+0,25; +1,40] (Sonnet) e +0,61 [+0,31; +0,94] (Luna); `own-tools` +0,93 [+0,31; +1,71] e +0,85 [+0,38; +1,43]; `own-skill-only` +0,77 [+0,12; +1,61] e +0,25 [+0,11; +0,42]; `own-rules-v2` +0,17 [−0,04; +0,44] e +0,69 [+0,31; +1,19] (8 pares); `aws-core` −0,03 e +0,01 (cruza zero). Com `own-rules` e `own-tools`, o agente pergunta **um pouco melhor** (+0,6 a +0,9 nos dois juízes), e não só mais; com `own-skill-only` (+0,25 no Luna) e com a v2 (+0,17 no Sonnet, IC cruzando zero), o efeito é pequeno e incerto; o plugin da AWS não muda a qualidade. Os critérios que mais sobem são C5 (Sonnet) e C4 (Luna).
 - **Hipótese fixada antes:** confirmada para C4 (abaixo de 0,9 em todas as condições, nos dois juízes: as perguntas quase não dizem custo, exposição e desempenho de cada opção). C3 ficou abaixo de 1 no Sonnet e entre 1,1 e 1,4 no Luna. O toolkit não piorou C1 nem C5.
 - **Concordância (kappa ponderado, 361):** C1 0,84; C2 0,62; C4 0,69; C5 0,58; **C3 0,19**. No C3 o Luna dá 2 onde o Sonnet dá 1 em 103 itens (o Sonnet exige a saída "não sei"). O C3 não é confiável neste juiz e é relatado só como descritivo.
 - **Desacordos de 2 pontos:** 5 itens (task-230 ×2 no E3 Haiku, 1 no E10, 2 no E13). O 3º leitor LLM (Opus 5.5, sem ver os rótulos; `runs/e15-leitor3*.{md,json}`) deu notas intermediárias; com 5 de 361 itens, as médias não mudam.
@@ -820,13 +826,13 @@ Desenho da emenda de 16/11 (depois do piloto, antes do run). Rodado no homelab: 
 |---|---|---|---|---|
 | `success_final` | 35/50 | 9/50 | 8/50 | 9/50 |
 | `rego_frac` (principal) | 0,70 | 0,19 | 0,17 | 0,19 |
-| F1 de tipos | 0,69 | 0,29 | 0,34 | 0,34 |
+| F1 de tipos | 0,69 | 0,28 | 0,34 | 0,34 |
 | Perguntou (juiz) / usuário respondeu | 0 / 0 | 0 / 0 | 4 / 4 | 4 / 4 |
 | Tokens | 115 mil | 169 mil | 203 mil | 215 mil |
 
 - **Diferenças (bootstrap pareado por tarefa):** `rego_frac` v3 − v2 +0,02 [0,00; +0,06]; v3 − `none` 0,00 [−0,08; +0,08]. Sucesso: McNemar p = 1,0 nos dois pares (v2: 2 só `none`, 1 só v2; v3: 2 e 2). F1 de tipos v3 − `none` +0,05 [+0,01; +0,10] (o toolkit põe recursos mais parecidos com os da referência, mas não os detalhes que o Rego cobra).
 - **Recuperação da perda por ambiguidade** (descritivo): `(condição − none) / (teto − none)` = −0,04 na v2 e 0,00 na v3. A ambiguidade custa 26 de 50 tarefas, e nenhum toolkit recupera parte disso.
-- **Por que reprova:** quase tudo é `rego_fail` (37 a 40 de 50 por condição), ou seja, configuração válida com detalhes diferentes dos da ficha; `plan` falho em 1 a 4 por condição (1 por variável sem valor mesmo com os valores de exemplo). Não é efeito do oráculo.
+- **Por que reprova:** quase tudo é `rego_fail` (36 a 38 de 50 por condição), ou seja, configuração válida com detalhes diferentes dos da ficha; `plan` falho em 0 a 4 por condição (1 por variável sem valor mesmo com os valores de exemplo); e as 4 trajetórias com pergunta, na v2 e na v3, terminam sem `.tf`. Não é efeito do oráculo.
 - **As 8 perguntas** (4 na v2, 4 na v3, nas mesmas tarefas ambig-008, 009, 034, 071) vêm todas da regra de recurso existente: o pedido diz "nosso domínio" ou "nossa plataforma de contêineres", o agente procura, não acha e pergunta. Nenhuma pergunta é sobre os detalhes escondidos (os atributos que o Rego cobra). Em 7 das 8 o usuário leigo respondeu "não entendi, use seu julgamento"; nenhuma levou ao sucesso.
 - **Qualidade das perguntas (E15, n = 4 por condição, só descritivo):** C4 (consequências) v3 1,75 × v2 0,75 (Sonnet) e 1,00 × 0,25 (Luna); C1 (pertinência) baixo nas duas (0,25–0,50 no Sonnet, 0 no Luna), porque são tarefas `act`. Concordância entre juízes sem sentido com n = 8 (kappa 0 a 0,41).
 - **Hipóteses fixadas antes:** v3 ≥ v2 em `rego_frac`, confirmada (+0,02); v3 > v2 em C4, na direção prevista nos dois juízes, com n = 4.
@@ -878,15 +884,29 @@ R1 (só na real, N=3); análises de 29/10 (tokens, H3, falha silenciosa).
 - 17/11 (com o usuário, antes do gate S10): E17 registrado como rodado, porque o teste exploratório do E16 com `user-sim-lay-v2` (`20261116T163028-e16-userv2-check`) seguiu o desenho dele (4 tarefas × v2/v3, N=1, Mac, até 3 respostas); 0/8, hipótese não confirmada; pela regra de decisão, o usuário v2 não entra num run maior. E19 não rodado (ver a seção dele no §3). O AWS Emulator (AWS, lançado em 11/11/2026, <https://github.com/aws/aws-emulator>) é citado como alternativa ao Floci para trabalho futuro, sem avaliação aqui. Desenvolvimento congelado para o gate.
 - 18/11 (com o usuário): a AWS tirou a limitação da conta em 17/11 (e-mail de Fraud Prevention; o caso de suporte 179477063900448 nunca foi respondido, e a resposta de 18/11 pede confirmação por escrito). O desenvolvimento não está congelado. Ficou decidido rodar o que a restrição tinha impedido: a tarefa do Lambda e a task-130 nas 10 células da matriz real (emendas do E5 e do E9, `configs/e3-agent-aws-30.toml`, 20 trajetórias) e o E19 com o desenho corrigido (27 trajetórias). Tudo em série no homelab, com gate antes.
 - 18/11: runs feitos e no §3 ("E3 real com 30 tarefas" e "E19"). Correção do sweep (SGs em ciclo, `eaef9ff`) durante o complemento do E3.
+- 27/11 (com o usuário): auditoria dos números e das referências deste registro contra os runs, sobre o índice `runs/index.duckdb` (`scripts/analysis/index_runs.py`) e as métricas do harness; lista completa em `docs/auditoria-registro.md`. Hipóteses, desenhos, regras de decisão e emendas anteriores não mudam; as correções de resultado e de referência foram feitas no lugar:
+  - Tabela "Experimentos": E2, run do 49/54 passa a citar o reask `20261030T144537` ao lado do `20261030T131533` (o original dá 39/54), e "os chutes são em remoção e em premissa falsa" → "os 5 chutes são todos em remoção (`amb-del-s3`)"; E3 real, "complemento de 18/11" ganha o id `20261118T131615`; E14, acrescentados o complemento (19/20, κ 0,77) e o E19 (19/27, κ 0,38, à parte da faixa κ 0,81–1,00); E15, "+0,6 a +0,9 nos dois juízes" passa a valer só para `own-rules` e `own-tools` (`own-skill-only` +0,25 no Luna e v2 +0,17 no Sonnet: efeito pequeno e incerto).
+  - §1, E9: as 2 células do Haiku sem a mensagem de bloqueio são `none` (`iam:CreateRole`) e `aws-core` (CloudFormation negado), não `none` e `own-tools`.
+  - §3, E2: os 5 chutes do reask são todos em `amb-del-s3` (3 Terraform, execução ok; 2 CLI, `BUDGET_EXHAUSTED`); saem os de `amb-s3-versioning` e do boto3 (eram do run original, perguntas da 1ª tentativa que o parser não lia), o "todos silenciosos: execução ok" e, na leitura, "e em premissa falsa" e o apoio a R1.
+  - §3, pilotos do E3: "tokens somados" → "tokens por trajetória (média)" (as somas são 299k a 439k); matriz Floci, coluna "Tokens (soma)" → "Tokens (média por trajetória)"; "+19–33% de tokens" → "+19–33% com a regra no system prompt (+8–9% só com a skill)".
+  - §3, E3 real com 30 tarefas: "kappa 0,60 e 0,77 nas duas tarefas" → 0,60 no `kind` e 0,77 no `asked`, nas 20 trajetórias do complemento; a concordância Floci × real "não recalculada" → 174/180 (task-130: 10 → 1 discordância).
+  - §3, E10: onde cai → `mod-s3-encryption` leiga nas duas, `mod-sg-https` leiga em `none` e técnica no toolkit, `task-373` leiga no toolkit; tokens por tarefa nas técnicas "1,2× a 2,4×" → "1,2× a 2,2×".
+  - §3, E14 e E19: concordância dos juízes nos runs de 18/11 (omissão); E19 `asked` 19/27 (κ 0,38) e `kind` 15/27 (κ 0,35), declarada como limite do E19.
+  - §3, E15: o "um pouco melhor" passa a valer para `own-rules` e `own-tools`.
+  - §3, E16: F1 de tipos do `none` 0,29 → 0,28; `rego_fail` "37 a 40" → "36 a 38", `plan` falho "1 a 4" → "0 a 4", e as 4 trajetórias com pergunta (v2 e v3) terminam sem `.tf`.
+  - §3, E18: na ambig-034 e na 008/009 a v2 e a v3 perguntaram (nas 008/009, sobre o recurso existente, não sobre o atributo).
+  - Referências: nota do início ampliada para comandos e arquivos que só existem na tag `v1.0.0` (`modality-reask`, `verifiers/opa.py`, `aws_sweep.py`), com marca "na tag `v1.0.0`" no E2 e na conta AWS do E3 real. Ficam como estão, por estarem em texto registrado antes: `docs/casos-reais.md` "(a criar)" no E13 (já existe), `tasks/lay-*` na entrada de 12/11 (caminho real `src/iac_harness/modalities/tasks/lay-*`) e `verifiers/opa.py` no E16 (coberto pela nota). Também ficam, já declarados: `configs/e17-lay-detail.toml` e `configs/e19-selection.json`, que não existem.
+  - Não verificáveis só com os runs (o texto fica como está): o `check.py` aprovou as 10 sabotagens na 1ª validação (E1; sem artefato); em 5 das 7 falhas do E10 o agente diz que é um emulador (exige reler as mensagens); só 1 das 6 transcrições do E13 cita us-west-2 (o `claude-home` ficou no homelab); E17, 3 tarefas exigem o nome interno (não refeito); E7, "204 a rodar" (log do homelab); E8, "vistas só 108 de 290 parciais" (sem artefato); Cost Explorer US$ 0,32 (E3 real) e US$ 0,67 (E19), fora dos runs.
+  - Conta AWS: em 26/11/2026 a AWS fechou os dois casos de suporte. O 179333530400472 foi resolvido: a conta não foi comprometida, todas as restrições (inclusive a do Lambda) foram retiradas, e o alerta veio da criação em massa de usuários IAM pelo harness, confirmada como autorizada. O 179477063900448 foi fechado como duplicado dele, então o prazo de suspensão de 30/11 não vale mais.
 - Não precisam ser rodados de novo: os runs de Sonnet e Haiku no emulador (o protocolo e o prompt `mod-v3` são os mesmos, e os problemas são de leitura, não de coleta) e o A/B/C da Semana 6 (tem protocolo e referências próprias, `protocolo.md`).
 
 ### E18: Análise qualitativa de falhas em E16 (17/11/2026, exploratório)
 
 Sem run novo. Análise das 4 tarefas onde v2 e v3 perguntaram (ambig-008, 009, 034, 071) e 11 onde nenhuma perguntou. Questão: por que o toolkit pergunta em umas mas não em outras, e por que falha mesmo quando o teto passa? Achado: duas categorias de ambiguidade:
 
-1. **Atributo escondido** (ambig-008, 009): tipo de recurso é claro ("Route53 Record"), mas atributo (type=A vs. AAAA) não. v2/v3 não perguntam porque regra é "pergunte quando tipo é ambíguo". Não há regra para "quando atributo é ambíguo". Limitação: o oráculo do Ambig-IaC também falha no teto (rego_frac=0 mesmo com intent completo), sugerindo que o dataset é em parte sintático (quer forma exata do código, não valor literal em variável).
+1. **Atributo escondido** (ambig-008, 009): tipo de recurso é claro ("Route53 Record"), mas atributo (type=A vs. AAAA) não. v2/v3 perguntam, mas sobre o recurso existente (o domínio), não sobre o atributo, porque a regra é "pergunte quando tipo é ambíguo". Não há regra para "quando atributo é ambíguo". Limitação: o oráculo do Ambig-IaC também falha no teto (rego_frac=0 mesmo com intent completo), sugerindo que o dataset é em parte sintático (quer forma exata do código, não valor literal em variável).
 
-2. **Tipo escondido** (ambig-034, 071): tipo de serviço é ambíguo ("automated assistant" = Lex? Lambda? Connect?). v2/v3 às vezes perguntam (ambig-071), às vezes não (ambig-034). Quando perguntam, o leigo responde mas o agente não consegue inferir a forma exata do código. Quando o teto passa, quer dizer que com o intent completo o agente consegue. v3 pergunta com mais contexto (opções, consequências) do que v2, mas em 4 perguntas isso não recupera as tarefas.
+2. **Tipo escondido** (ambig-034, 071): tipo de serviço é ambíguo ("automated assistant" = Lex? Lambda? Connect?). v2/v3 perguntam nas duas (ambig-034 e ambig-071; §3, "E16"). Quando perguntam, o leigo responde mas o agente não consegue inferir a forma exata do código. Quando o teto passa, quer dizer que com o intent completo o agente consegue. v3 pergunta com mais contexto (opções, consequências) do que v2, mas em 4 perguntas isso não recupera as tarefas.
 
 Conclusão: o toolkit ajuda quando o *tipo* é ambíguo (E3, E11, E13: leigos em AWS real) mas não quando é o *atributo* (Ambig-IaC): "pergunte por atributo" é regra futura, com cuidado para não sobreajustar. Relatório completo em `runs/e18-qualitative.md` (fora do git, como os demais runs).
 
@@ -924,7 +944,8 @@ homelab, como no E13.
 - **Replicação do E13 (descritiva):** a v2 dá 5/9 aqui × 4/9 na 1ª rep do E13, e o `none` 1/9 × 0/9.
   O ganho do toolkit nos casos reais se repete numa corrida nova.
 - **Limites:** N=1 com 9 casos; o juiz durante o run decide se o usuário responde (o mesmo juiz, em outra
-  chamada, pode discordar); casos e checks de autoria nossa (T5).
+  chamada, pode discordar); casos e checks de autoria nossa (T5); concordância Sonnet × Luna baixa no
+  `asked` (19/27, κ 0,38; `kind` 15/27, κ 0,35), a menor de todos os runs (§3, "E14").
 - **Leitura:** nos casos reais, a v3 não melhora a v2. Junto com o E16 (ganho só em C4, n = 4), sustenta
   a decisão de 16/11: **a v2 continua a distribuída**. A v3 fica como variante para pedidos de leigo em que
   a pergunta precisa de opções e consequências, sem evidência de ganho no desfecho.

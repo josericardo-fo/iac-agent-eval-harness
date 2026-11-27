@@ -26,16 +26,18 @@ Docker, procedência registrada em cada run):
    gera Terraform (IaC-Eval v2, condições A/B/C). Protocolo em [protocolo.md](protocolo.md).
 2. **Modalidades (Semanas 6–8):** a mesma tarefa em Terraform, CLI e boto3, no Floci e na AWS
    real. Nenhuma forma domina; a forma muda o custo em tokens, não o acerto.
-3. **Toolkit (Semanas 8–10):** experimentos E1–E4 e E10–E18, incluindo o Claude Code de verdade
+3. **Toolkit (Semanas 8–10):** experimentos E1–E4 e E10–E19, incluindo o Claude Code de verdade
    com 5 condições de toolkit. O toolkit troca chute por pergunta nos pedidos ambíguos e não perde
    nas claras; a v2 (`toolkit/src-v2/`) substitui a v1 e é a distribuída. Nos casos reais com
    usuário simulado (E13), `none` acerta 2/27 e a v2 11/27 no 1º turno (12/27 depois da
-   resposta); com o toolkit, as perguntas saem um pouco melhores (E15). No Ambig-IaC (E16–E18),
+   resposta); com o toolkit, as perguntas saem um pouco melhores com `own-rules` e `own-tools` (E15; com a v2 o
+   efeito é pequeno e incerto). No Ambig-IaC (E16–E18),
    nenhum toolkit recupera o que a ambiguidade custa: o toolkit ajuda quando falta o tipo de
-   recurso ou o alvo, não quando faltam atributos. A v3 (`toolkit/src-v3/`) fica como achado. O
-   E19 não foi rodado.
+   recurso ou o alvo, não quando faltam atributos. A v3 (`toolkit/src-v3/`) fica como achado; nos
+   casos reais (E19, 18/11) ela não melhora a v2.
 
-O desenvolvimento congela no gate da Semana 10 (19/11/2026).
+O desenvolvimento não ficou congelado no gate da Semana 10: com a conta AWS liberada, rodaram o
+complemento do E3 real e o E19 (registro, entrada de 18/11).
 
 Onde ler:
 

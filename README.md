@@ -25,7 +25,7 @@ when the request is ambiguous, and does not touch what it should not.
 | Simulated user for ambiguous cloud requests (hidden `user.md`) | `agentic/user_sim.py` |
 | Validated LLM judges (human sample, second judge, kappa) | `agentic/judge.py`, `agentic/question_judge.py`, `agent-judge --agreement/--compare-with` |
 | Real AWS reset by inventory (baseline + sweep) | `executors/aws_sweep/` |
-| Provenance in every run (git commit, image ids and digests, tool versions, prompt versions) | `cli/provenance.py` (`_git_provenance`, `_sandbox_provenance`), `cli/agent.py` (`_agent_run_config`) |
+| Provenance in every run (git commit, image ids, emulator digest, tool versions, prompt versions) | `cli/provenance.py` (`_git_provenance`, `_sandbox_provenance`), `cli/agent.py` (`_agent_run_config`) |
 
 Paths are relative to `src/iac_harness/`.
 
@@ -127,6 +127,8 @@ The commands, configs and run ids cited in
 [docs/registro-metodologico.md](docs/registro-metodologico.md) are valid for tag **`v1.0.0`**,
 not for `HEAD`: after the tag the code may be refactored (without changing recorded values). To
 reproduce a registered run, `git checkout v1.0.0`. Runs live in `runs/` (outside git); each one
-records its config, git commit, image digests and prompt versions in `run_config.json`.
+records its config, git commit, image references (registry digest for the Floci emulator; tag plus
+local image id for the harness's own agent and toolchain images, which are not published) and
+prompt versions in `run_config.json`.
 
 Third-party code under `third_party/` keeps its own LICENSE and NOTICE.
