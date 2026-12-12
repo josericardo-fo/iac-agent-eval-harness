@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite version v1.0.0, the reference for the results recorded
+  in docs/registro-metodologico.md.
+title: iac-agent-eval-harness
+abstract: >-
+  A framework for evaluating coding agents that operate a cloud account (AWS): a real agent in a
+  container, an emulator (Floci) or a real account, a deterministic verifier of the final cloud
+  state, LLM judges, and a simulated user for ambiguous requests.
+type: software
+authors:
+  - given-names: José Ricardo
+    family-names: Fleury Oliveira
+    orcid: "https://orcid.org/0009-0002-0799-4004"
+license: Apache-2.0
+repository-code: "https://github.com/josericardo-fo/iac-agent-eval-harness"
+version: 1.0.0
+date-released: "2026-11-18"
+keywords:
+  - coding agents
+  - infrastructure as code
+  - AWS
+  - evaluation
+  - LLM-as-a-judge

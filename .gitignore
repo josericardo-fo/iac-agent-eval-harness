@@ -11,3 +11,4 @@ __pycache__/
 *.tfstate.*
 .DS_Store
 demo/
+.claude/settings.local.json
