@@ -1,22 +1,33 @@
 # Plano de refatoração: framework × experimentos
 
-Criado em 11/12/2026. Continua o `docs/plano-framework.md` (fases 0–4 feitas em 18–19/11) e
-substitui as fases 5 e 6 dele. É um documento de trabalho: marque os itens feitos (`[x]`) e
-registre as decisões na seção 7.
+Criado em 11/12/2026 e revisto em 12/12/2026. Continua o `docs/plano-framework.md` (fases 0–4
+feitas em 18–19/11) e substitui as fases 5 e 6 dele. É um documento de trabalho: marque os itens
+feitos (`[x]`) e registre as decisões na seção 7.
 
 ## 1. Objetivo
 
 Separar o **framework** (código reutilizável, sem saber de nenhum experimento) dos
-**experimentos** (config, sorteio, hipótese e resultado de cada E*n*) e do **dataset** (as tasks).
+**experimentos** (config, sorteio, hipótese e resultado de cada um) e do **dataset** (as tasks).
 É o padrão do Inspect (`inspect_ai` × `inspect_evals`), do Harbor (datasets × agents ×
 environments × jobs) e dos guias de código de pesquisa (Good Research Code, Cookiecutter Data
 Science). A regra: o experimento importa o framework, e o framework nunca conhece o experimento.
 
-Junto, três mudanças decididas em 11/12/2026:
+Mudanças decididas em 11/12/2026:
 
 - o pipeline single-shot (`modality-*`) é congelado: sai do `HEAD` e fica na tag `v1.0.0`;
-- o Harbor entra no plano (fase 5);
+- o Harbor entra no plano;
 - o texto do artigo fica fora do repo por enquanto.
+
+Revisão de 12/12/2026 (ver `docs/triagem-experimentos.md`, `docs/pesquisa-direcoes-2026-12.md`
+e `docs/cloudopsbench-aws-emulator.md`):
+
+- **novo foco:** como melhorar agentes que operam nuvem, para leigos e para agentes autônomos,
+  com tasks de terceiros. Primeiro experimento: D1, toolkit de hábitos no **CloudOpsBench**;
+- **novo backend:** **AWS Emulator** (oficial, CC0), que roda 33 das 45 tasks contra 13 do
+  Floci. O Floci fica para os runs antigos e como segunda opinião;
+- **experimentos antigos não migram:** ficam no registro, na triagem e na tag `v1.0.0`. A pasta
+  `experiments/` nasce com os experimentos novos;
+- a integração do CloudOpsBench vem antes da reorganização, porque é ela que destrava a pesquisa.
 
 ## 2. Restrições (valem para todas as fases)
 
@@ -25,28 +36,30 @@ Junto, três mudanças decididas em 11/12/2026:
   `e3-judge-v2`, `e15-question-v1`) e campos dos eventos. Pode renomear a constante Python, não o
   valor. Os leitores (`agent-metrics`, `agent-questions-report`, `demo-timeline`) continuam lendo
   os runs antigos.
-- **`check.py` congelados** (`registro-metodologico.md:316`).
+- **`check.py` congelados**, os nossos (`registro-metodologico.md:316`) e os de terceiros: as
+  tasks do CloudOpsBench rodam sem alteração (é a regra do próprio benchmark).
 - **Reprodução pela tag.** Os runs registrados se reproduzem em `v1.0.0`. Mover arquivo é
   permitido, mas cada movimento atualiza os caminhos citados nos docs no mesmo commit, ou deixa
   nota no registro.
-- **Refatoração sem mudar comportamento.** Feature nova (fases 4–5) em commit separado.
-- **Sem dependência nova sem justificativa.** AWS real só com confirmação.
+- **Refatoração sem mudar comportamento.** Feature nova em commit separado.
+- **Sem dependência nova sem justificativa.** AWS real só com confirmação. AWS Emulator sempre
+  com telemetria desligada e porta só em `127.0.0.1`.
+- **Pré-registro.** Experimento novo tem hipótese, desfecho e critério escritos antes do
+  primeiro trial que conta.
 
 ## 3. Estrutura-alvo
 
 ```
 src/iac_harness/   framework + CLI; não conhece nenhum experimento
-tasks/             o dataset: uma pasta por task, AWS-BENCH-NOTICE.md, README (datasheet)
-experiments/       uma pasta por experimento
+tasks/             tasks próprias: uma pasta por task, AWS-BENCH-NOTICE.md, README (datasheet)
+experiments/       uma pasta por experimento novo
   _template/       README (hipótese, desenho, pré-registro), config.toml
-  e13-real-aws/    config.toml, selection.json, select.py, README (hipótese, runs, resultado)
-  ...
-configs/           só templates reutilizáveis (quickstart-floci, strata) e README de mapeamento
+  d1-habitos-cloudopsbench/
+configs/           só templates reutilizáveis (quickstart-floci, quickstart-aws-emulator, strata)
 analysis/          index_runs.py, experiments.csv, notebooks e figuras
-docs/              design/ (framework, componentes, tarefas, datasets), registro/ (registro,
-                   protocolo, literatura, critérios), arquivo/ (planos e rascunhos encerrados)
-toolkit/           fica aqui até a fase 6
-runs/ data/        fora do git, como hoje
+docs/              design/, registro/, arquivo/ (planos, experimentos e rascunhos encerrados)
+toolkit/           fica aqui até a fase 8
+runs/ data/        fora do git, como hoje (o clone do CloudOpsBench fica em data/, fixado por commit)
 ```
 
 ## 4. Como verificar
@@ -57,22 +70,24 @@ Toda fase:
 2. Ouro: `scripts/golden.sh check` (local, depende de `runs/`). A fase 1 tira os casos
    `modality-metrics-*` e recaptura o snapshot; os casos `agent-*` e `demo-timeline` continuam
    byte a byte.
-3. Grep de experimento no framework, que a fase 2 zera e as seguintes mantêm vazio:
+3. Grep de experimento no framework, que a fase 4 zera e as seguintes mantêm vazio:
    `grep -rnE '\b[eE](1[0-9]|[1-9])\b' src/iac_harness --include='*.py' --exclude-dir=tasks`
    (os valores gravados da seção 2 ficam numa lista de exceções documentada no próprio teste).
 
 Quando tocar agente, backend ou toolchain: `uv run pytest -m "integration and not collateral"` e
-um trial no Floci (`agent-run --config configs/quickstart-floci.toml`). Quando tocar checks,
-execução ou tasks: também `-m collateral`.
+um trial em cada backend (`configs/quickstart-floci.toml`, `configs/quickstart-aws-emulator.toml`
+a partir da fase 2). Quando tocar checks, execução ou tasks: também `-m collateral`. Quando tocar
+o backend AWS Emulator ou o formato CloudOpsBench: a cadeia sem agente
+(`scripts/experiments/cloudopsbench_survey.py --backend aws-emulator`) continua em 33/45.
 
 ## 5. Fases
 
 ### Fase 0: preparação para publicação (sem tocar código)
 
 - [x] `CITATION.cff` citando a tag `v1.0.0`; `CHANGELOG.md` com `v1.0.0` e o que veio depois.
-- [x] Alinhar versões: `pyproject.toml` (`0.1.0`), `toolkit/build.py` (`0.2.0`) e a tag
-  (`v1.0.0`). Proposta: pacote em `1.1.0.dev0`; o plugin mantém versão própria (é outro produto).
-- [x] `docs/iam/README.md`: qual política cada run usou (v1, v2, v2.1, v2.2).
+- [x] Alinhar versões: pacote em `1.1.0.dev0`; o plugin mantém versão própria.
+- [x] `docs/iam/README.md` com as políticas (o mapa run → política foi descartado: inferido só
+  pela data e de pouco valor com a triagem).
 - [x] `.claude/settings.local.json` no `.gitignore`.
 - [ ] Snapshot do ouro: documentar como recriá-lo em outra máquina (hoje só existe em `runs/golden/`).
 
@@ -90,7 +105,7 @@ gravados nos eventos.
   (`test_modality_runner.py`, `test_dataset.py`, partes de `test_resume.py`).
 - [ ] **Fica, porque o agente usa:** carga de task (`loader.py`), checks e snapshot
   (`checks.py`), execução de artefato (`execute.py`, aplica o `initial.tf`), `spec.py` e
-  `prevalidate_pair` (`replay.py`), que é o gate de validação de task usado pelos E13, E16 e E19.
+  `prevalidate_pair` (`replay.py`), que é o gate de validação de task.
   O comando `modality-prevalidate` vira `task-prevalidate` (o nome antigo fica como alias).
   `ambig-prevalidate` fica.
 - [ ] Helpers que o agente importa de `modalities/metrics.py` (`_block`, `_per_task`,
@@ -101,20 +116,49 @@ gravados nos eventos.
 - [ ] `configs/README.md`, `docs/framework.md`, README e mapa da CLI: marcar como "removido;
   está na tag `v1.0.0`".
 
-### Fase 2: separar framework, dataset e experimentos
+### Fase 2: backend AWS Emulator (feature)
+
+O levantamento sem agente já roda o emulador (`docs/cloudopsbench-aws-emulator.md`); esta fase
+leva isso para o harness, ao lado do Floci, pelo contrato `Backend`.
+
+- [ ] Imagem do emulador construída do RPM oficial com assinatura conferida (como em
+  `data/cloudopsbench-survey/aws-emulator-build/`), versão fixada; Dockerfile em `docker/`.
+- [ ] Executor `aws-emulator`: alvo do agente, credenciais e CA geradas pelo emulador
+  (`AWS_CA_BUNDLE` e `SSL_CERT_FILE`), reset por container novo por trial (o emulador não tem
+  reset), procedência (versão e digest da imagem local) no `run_config.json`.
+- [ ] Serviço no `docker/compose.yaml` na rede interna, sem internet, telemetria desligada.
+- [ ] `configs/quickstart-aws-emulator.toml` e um trial com uma task própria (`mod-sqs-retention`).
+- [ ] Teste de integração equivalente ao do Floci.
+
+### Fase 3: tasks no formato CloudOpsBench (feature)
+
+As tasks do CloudOpsBench usam o layout Harbor (`instruction.md`, `task.toml`,
+`environment/lifecycle/setup.sh`, `tests/check.py` com `checkkit`, `solution/solve.sh`).
+
+- [ ] `TaskSource` novo (o registro já existe) que lê esse layout de um clone fixado por commit
+  em `data/`, sem copiar as tasks para o repo.
+- [ ] Ciclo de vida: `setup.sh` com `TASK_STATE_DIR` privado antes do agente; `check.py`
+  inalterado depois, no mesmo diretório; o agente não vê o estado do setup. Tudo dentro da
+  toolchain (Linux, bash 5, Terraform da imagem), o que deve resolver a task do `readarray`.
+- [ ] `checkkit`: shim com a API documentada (`region`, `account_id`, `client`, `resource`,
+  `seed`, `as_list`, `check`, `require`, `fail`, `ok`), com teste contra o `fake_checkkit.py`
+  deles. Registrar que o `checkkit` real não é publicado.
+- [ ] Gate de task: a cadeia sem agente (setup → check reprova → solução → check passa) vira um
+  subcomando (`task-prevalidate` ou equivalente), e o script do levantamento passa a chamá-lo.
+- [ ] Colateral: diff do inventário do emulador antes e depois, fora do escopo da task.
+- [ ] Smoke com o Claude Code em 2 ou 3 tasks no AWS Emulator.
+
+### Fase 4: separar framework, dataset e experimentos (reduzida)
 
 - [ ] `src/iac_harness/modalities/tasks/` → `tasks/` na raiz. `TASKS_DIR` passa a ser resolvido
   pela config (`[modality] tasks_dir`, já existe) com padrão `tasks/`; atualizar `pyproject.toml`
   (exclusão do ruff), `docs/tarefas.md`, `docs/datasets.md`, `docs/casos-reais.md`, README.
 - [ ] Código restante de `modalities/` → `iac_harness/task/` (modelo, carga, checks, execução,
   validação). `agentic/` mantém o nome até a decisão 7.2.
-- [ ] `experiments/eNN-*/`: cada experimento ganha uma pasta com `config.toml`, a seleção JSON,
-  o script de sorteio (de `scripts/experiments/`) e um README curto (hipótese, desenho, runs,
-  resultado, link para a seção do registro). Mapeamento antigo → novo no `configs/README.md` e
-  nota no registro. As `selection*.json` saem de `src/`.
-- [ ] Os quatro `select_*.py` passam a usar um helper comum de sorteio estratificado com semente
-  (`iac_harness.selection` ou `experiments/_lib.py`), mantendo semente e saída idênticas (teste
-  que compara com os JSON gravados).
+- [ ] `experiments/_template/` e `experiments/d1-habitos-cloudopsbench/`. Os experimentos
+  antigos não ganham pasta: suas configs vão para `docs/arquivo/configs/` (ou ficam só na tag),
+  com o mapeamento no `configs/README.md` e nota no registro. As `selection*.json` saem de
+  `src/`.
 - [ ] Tirar conhecimento de experimento do framework:
   `BASELINE_CONDITION`/`PARTIAL_PAIRS` (`agentic/metrics.py:34,381`) viram config
   (`[metrics] baseline`, `pairs`); rótulos `e13`/`E15` em `agentic/question_metrics.py`; caminhos
@@ -127,60 +171,64 @@ gravados nos eventos.
   `desenho-modalidades.md`, `pesquisa.md`, `auditoria-registro.md`, `ideia-demo-animada.md`,
   `plano-demo-animada.md`. O `protocolo.md` ganha aviso de que o MVP (186 tarefas × N=5) não rodou.
 - [ ] `AGENTS.md`: atualizar "Where things live".
-- [ ] Skill de projeto `new-experiment` (`.claude/skills/`): cria `experiments/eNN-*` a partir
+- [ ] Skill de projeto `new-experiment` (`.claude/skills/`): cria `experiments/<id>` a partir
   do `_template`, com hipótese e critério escritos antes de rodar.
 
-### Fase 3: modularizar o que sobrou
+### Fase 5: experimento D1
+
+- [ ] Pré-registro em `experiments/d1-habitos-cloudopsbench/README.md`: hipótese, condições
+  (`none` × toolkit de hábitos), desfechos (reward do benchmark, colateral, ações irreversíveis,
+  custo), tasks (as que passam no gate da fase 3), N (proposta: 5), análise.
+- [ ] Toolkit de hábitos como condição nova, com nome novo (não altera `own-rules*`).
+- [ ] Piloto pequeno, fora da contagem; depois o run completo.
+- [ ] Leitura humana de uma amostra (30 a 50 trajetórias) para validar os juízes e a
+  classificação de ações irreversíveis.
+- [ ] Resultado no README do experimento e entrada no registro.
+
+### Fase 6: modularizar o que sobrou
 
 - [ ] Métricas: com o single-shot fora, um módulo de estatística (`metrics.py`) e um do agente;
   resolver os dois `_tokens` com semânticas diferentes (`metrics.py:88`, `agentic/runner.py:158`).
 - [ ] `cli/agent.py` (544 linhas): separar run/resume, judge, metrics.
-- [ ] Testes por componente, não por experimento (as seções "E2", "E4" somem com a fase 1; o
-  resto segue o módulo testado).
+- [ ] Testes por componente, não por experimento.
 - [ ] Nomes (decisão 7.2): pacote, CLI em grupos (`run`, `judge`, `metrics`, `task prevalidate`)
   com os nomes antigos como alias por uma versão.
 
-### Fase 4: segundo agente
+### Fase 7: Harbor e segundo agente
 
-- [ ] Codex CLI como `CodingAgent` (registro `AGENTS` em `agentic/agents.py`, já existe). Prova
-  que o agente é plugável e abre a comparação entre agentes. Inclui imagem, parser do stream e
-  variáveis secretas próprias.
+O CloudOpsBench já é distribuído no formato Harbor, então o caminho natural é rodar as mesmas
+tasks também pelo Harbor e comparar agentes.
 
-### Fase 5: Harbor
+- [ ] Spike: uma task do CloudOpsBench com `harbor run -a claude-code` e o AWS Emulator como
+  serviço; comparar o reward com o do harness na mesma task.
+- [ ] Decisão 7.3 com base no spike.
+- [ ] Codex CLI como `CodingAgent` (registro `AGENTS` em `agentic/agents.py`, já existe), ou
+  pelo Harbor, conforme a decisão 7.3.
 
-Começa por um spike, porque as tasks dependem de um backend de nuvem (Floci ou AWS) ao lado do
-agente, e o Harbor modela isso como ambiente multi-container.
-
-- [ ] Spike: uma task (`mod-sqs-retention`) no formato Harbor (`task.toml`, `instruction.md`,
-  `environment/` com Floci, `tests/test.sh` chamando o `check.py` e gravando
-  `/logs/verifier/reward.txt`), rodada com `harbor run -a claude-code`. Registrar o que não cabe
-  (usuário simulado, juízes, toolkit como condição, sweep da AWS real).
-- [ ] Decisão 7.3 com base no spike: exportador `tasks/` → Harbor (o dataset roda em qualquer
-  agente do Harbor) ou só adaptador de agente.
-- [ ] Exportador ou adaptador escolhido, com teste.
-
-### Fase 6: toolkit em repo próprio
+### Fase 8: toolkit em repo próprio
 
 - [ ] Novo repo com `plugins/iac-cloud`, `marketplace.json`, versão própria e espaço para as
-  skills, conectores e agentes novos.
+  skills, conectores e agentes novos (inclusive o toolkit de hábitos da D1).
 - [ ] No harness, as condições medidas (`own-rules*`, `own-tools`) ficam como snapshots
   congelados; o teste que exige o mesmo texto entre `iac-cloud` e `own-rules-v2` passa a comparar
-  com o snapshot. O toolkit novo entra como condição nova, com nome novo.
+  com o snapshot.
 
 ## 6. Fora do escopo agora
 
 - Texto do artigo (`paper/`): decidir depois.
+- Vera (comercial, licença presa à máquina): só se o AWS Emulator travar a D1.
+- Refazer experimentos antigos: decidir caso a caso depois da D1 (a triagem sugere só o E10).
 - Hydra, MLflow, W&B: a pasta por run, o `run_config.json`, o índice DuckDB e o registro já
   cobrem configuração e rastreio.
-- Skills `register-result` e `paper-figure`: depois da fase 2, quando a pasta de experimento
-  existir.
+- Skills `register-result` e `paper-figure`: depois da fase 4.
 
 ## 7. Decisões
 
 1. ~~Destino do single-shot~~ *11/12/2026: congelado (sai do `HEAD`, fica na tag `v1.0.0`).*
-2. **Nomes**: pacote e CLI (`iac_harness`/`iac-harness`) e `agentic/`. Trava só a fase 3.
-3. **Harbor**: exportador de tasks × adaptador de agente. Decidir depois do spike.
-4. **Nome do repo do toolkit.** Trava só a fase 6.
+2. **Nomes**: pacote e CLI (`iac_harness`/`iac-harness`) e `agentic/`. Trava só a fase 6.
+3. **Harbor**: rodar as tasks pelo harness, pelo Harbor ou pelos dois. Decidir depois do spike
+   da fase 7.
+4. **Nome do repo do toolkit.** Trava só a fase 8.
 
 | Data | Decisão | Motivo |
 |---|---|---|
@@ -189,3 +237,7 @@ agente, e o Harbor modela isso como ambiente multi-container.
 | 11/12/2026 | Harbor no plano, começando por spike | alcance e comparação entre agentes; risco do backend de nuvem ao lado |
 | 11/12/2026 | Texto do artigo fora do repo por enquanto | ainda não começou |
 | 12/12/2026 | Pacote em `1.1.0.dev0`, alinhado à tag; plugin fica em `0.2.0` (versão própria) | a tag `v1.0.0` já é pública e citada em 18 arquivos como referência de reprodução; voltar para `0.x` quebraria essas referências |
+| 12/12/2026 | Novo foco: agentes de nuvem para leigos e autônomos, com tasks de terceiros; D1 no CloudOpsBench | triagem mostrou que a maior fraqueza eram tasks e checks próprios; CloudOpsBench é Apache-2.0 e nota pelo estado |
+| 12/12/2026 | Leitura humana de amostra nos experimentos novos | toda validação de juiz até aqui foi por modelo |
+| 12/12/2026 | AWS Emulator como backend principal; Floci como segunda opinião; Vera fora | 33/45 contra 13/45 no levantamento sem agente; oficial, CC0, sem licença paga, roda sem internet |
+| 12/12/2026 | Experimentos antigos não migram para `experiments/`; integração do CloudOpsBench antes da reorganização | evita organizar o que pode ser descartado; a integração destrava a pesquisa |
