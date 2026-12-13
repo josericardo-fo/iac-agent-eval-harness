@@ -115,9 +115,10 @@ In the harness the rules enter through `--append-system-prompt-file`; in the plu
   money; read [docs/componentes.md](docs/componentes.md) before using it.
 - The official AWS Emulator was not evaluated. LocalStack (now token-only) was removed; the spike
   that used it is in tag `v1.0.0`.
-- The modality prompts pin Terraform ≥ 1.15 and `hashicorp/aws ~> 6.0`.
-- The feedback-in-the-loop pipeline of the early research (conditions A/B/C) was removed; it is in
-  tag `v1.0.0`.
+- The feedback-in-the-loop pipeline of the early research (conditions A/B/C) and the
+  single-shot modality pipeline (`modality-run`, `modality-replay`, `modality-metrics`) were
+  removed; they are in tag `v1.0.0`. The task gate is `task-prevalidate` (`modality-prevalidate`
+  is kept as an alias).
 - Names still carry research history (experiment ids in configs, `agentic/`, `modalities/`); the
   renaming plan is in [docs/plano-framework.md](docs/plano-framework.md).
 

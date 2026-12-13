@@ -8,7 +8,6 @@ from pathlib import Path
 from iac_harness.types import Artifact
 
 OVERRIDE_FILENAME = "zz_harness_override.tf"
-RESPONSE_FILENAME = "response.txt"  # resposta bruta do modelo, por tentativa
 
 
 @dataclass(frozen=True)

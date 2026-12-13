@@ -22,15 +22,17 @@ from iac_harness.agentic.strata import AXES
 from iac_harness.metrics import (
     BOOTSTRAP_ITERATIONS,
     BOOTSTRAP_SEED,
+    Row,
+    _block,
+    _per_task,
     _rate,
     _success,
+    _task_majority,
     holm,
     mcnemar_exact,
     paired_bootstrap,
 )
-from iac_harness.modalities.metrics import _block, _per_task, _task_majority
 
-Row = dict[str, Any]
 BASELINE_CONDITION = "none"
 TOKEN_FIELDS = (*_EVENT_TOKEN_FIELDS, "total")
 # Chaves do _block que valem para o agente (tentativas, repair e local-exec são das modalidades).

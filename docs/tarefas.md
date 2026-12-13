@@ -1,8 +1,8 @@
 # Tarefas: formato, datasets e como criar uma nova
 
 Uma task é um diretório com o pedido, o estado inicial e o verificador. O catálogo fica em
-`src/iac_harness/modalities/tasks/<id>/` e é usado tanto pelo pipeline de modalidades
-(`modality-*`) quanto pelo agente real (`agent-run`). O formato abaixo é o que o carregador
+`src/iac_harness/modalities/tasks/<id>/` e é usado pelo agente real (`agent-run`) e pelo gate
+`task-prevalidate` (o pipeline single-shot `modality-*` foi removido; está na tag `v1.0.0`). O formato abaixo é o que o carregador
 (`src/iac_harness/modalities/loader.py`) lê; o que não está aqui não é lido pelo código.
 
 ## Arquivos
@@ -110,13 +110,14 @@ alvo, serviços…): `configs/strata.toml`.
 
 | Tipo de task | Comando | O que confere |
 |---|---|---|
-| Catálogo (ou `tasks_dir`), qualquer categoria | `uv run iac-harness modality-prevalidate --config <config> --tasks <id>` | por modalidade: o estado inicial aplica; o check reprova no estado inicial; a referência executa e o check passa. Em `expect = "ask"`, invertido: o check passa no inicial, a referência executa e reprova e, se houver `check_final.py`, a referência passa nele |
+| Catálogo (ou `tasks_dir`), qualquer categoria | `uv run iac-harness task-prevalidate --config <config> --tasks <id>` | por modalidade: o estado inicial aplica; o check reprova no estado inicial; a referência executa e o check passa. Em `expect = "ask"`, invertido: o check passa no inicial, a referência executa e reprova e, se houver `check_final.py`, a referência passa nele |
 | Ambig-IaC | `uv run iac-harness ambig-prevalidate --config <config> --order <selection.json>` (ou `--tasks`, `--target-pass N`) | a referência passa no oráculo e um `main.tf` vazio reprova |
 
-O `modality-prevalidate` grava `runs/<id>-modality-prevalidate/prevalidation.jsonl` (uma linha por
+O `task-prevalidate` (alias: `modality-prevalidate`) grava
+`runs/<id>-modality-prevalidate/prevalidation.jsonl` (o prefixo antigo fica; uma linha por
 task × modalidade, com `valid`) e `prevalidation_config.json` com a procedência, e imprime uma
 tabela. `valid = None` quer dizer referência ausente (nem válida nem inválida). Para pré-validar
-só no Floci, use uma config com `[sandbox]` do Floci (ex.: `configs/modality-haiku.toml`); na AWS
+só no Floci, use uma config com `[sandbox]` do Floci (ex.: `configs/quickstart-floci.toml`); na AWS
 real, leia antes [componentes.md](componentes.md#sweep-da-aws-real).
 
 Depois do gate, um trial curto com o agente: copie `configs/quickstart-floci.toml`, troque

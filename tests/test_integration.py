@@ -64,7 +64,7 @@ resource "aws_db_instance" "main" {
 
 
 def test_reset_clears_state_and_seeds_default_vpc(floci, tmp_path):
-    cfg = load_config(ROOT / "configs" / "modality-spike.toml")
+    cfg = load_config(ROOT / "configs" / "quickstart-floci.toml")
     toolchain = build_toolchain(cfg)
     executor = build_executor(cfg, toolchain)
 
@@ -89,13 +89,13 @@ def test_reset_clears_state_and_seeds_default_vpc(floci, tmp_path):
     assert apply.returncode == 0, apply.stderr
 
 
-def test_modality_prevalidate_one_task(floci, tmp_path):
-    """modality-prevalidate de ponta a ponta numa tarefa de modificação, nas três modalidades."""
-    text = (ROOT / "configs" / "modality-spike.toml").read_text()
-    config = tmp_path / "modality.toml"
+def test_task_prevalidate_one_task(floci, tmp_path):
+    """task-prevalidate de ponta a ponta numa tarefa de modificação, nas três modalidades."""
+    text = (ROOT / "configs" / "quickstart-floci.toml").read_text()
+    config = tmp_path / "task.toml"
     config.write_text(text.replace('runs_dir = "runs"', f'runs_dir = "{tmp_path / "runs"}"'))
 
-    assert main(["modality-prevalidate", "--config", str(config), "--tasks", "mod-sg-https"]) == 0
+    assert main(["task-prevalidate", "--config", str(config), "--tasks", "mod-sg-https"]) == 0
 
     (jsonl,) = (tmp_path / "runs").glob("*-modality-prevalidate/prevalidation.jsonl")
     rows = [json.loads(line) for line in jsonl.read_text().splitlines()]
@@ -190,7 +190,7 @@ COLLATERAL_CASES = [
 
 @pytest.fixture(scope="module")
 def modality_env(floci):
-    cfg = load_config(ROOT / "configs" / "modality-spike.toml")
+    cfg = load_config(ROOT / "configs" / "quickstart-floci.toml")
     toolchain = build_toolchain(cfg)
     return toolchain, build_executor(cfg, toolchain)
 

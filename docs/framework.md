@@ -127,9 +127,10 @@ lendo os runs antigos. O teste de ouro (`scripts/golden.sh check`) confere isso.
 
 ## Mapa da CLI
 
-`uv run iac-harness <comando> --help` mostra as opções. Os 12 subcomandos, em dois grupos. O
+`uv run iac-harness <comando> --help` mostra as opções. Os 9 subcomandos, em dois grupos. O
 pipeline de feedback no loop (Semanas 4–6, condições A/B/C), com os comandos `prevalidate`, `run`,
-`metrics` e `prevalidate-miac`, e o `modality-reask` (uso único, E2) estão só na tag `v1.0.0`.
+`metrics` e `prevalidate-miac`, o `modality-reask` (uso único, E2) e o pipeline single-shot
+(`modality-run`, `modality-replay`, `modality-metrics`) estão só na tag `v1.0.0`.
 
 **Principal: agente real**
 
@@ -143,14 +144,12 @@ pipeline de feedback no loop (Semanas 4–6, condições A/B/C), com os comandos
 | `agent-metrics` | métricas de um run (condição × modelo, condição × `none`, estratos, usuário simulado); `--compare` dá a concordância entre dois runs (Floci × AWS real) |
 | `demo-timeline` | trajetória gravada → `timeline.json` para o vídeo da demo |
 
-**Modalidades: Terraform × AWS CLI × boto3**
+**Validação de tasks (sem LLM)**
 
 | Comando | O que faz |
 |---|---|
-| `modality-prevalidate` | gate das tasks: estado inicial e referência de cada modalidade contra o `check.py` |
-| `modality-run` | roda o agente da camada de LLM nas modalidades (`--resume` retoma) |
-| `modality-metrics` | métricas de um `modality-run` (ou resumo de um replay); `--baseline` compara com a forma livre |
-| `modality-replay` | reexecuta sem LLM o artefato final de cada trajetória e mede o efeito colateral |
+| `task-prevalidate` | gate das tasks: estado inicial e referência de cada modalidade contra o `check.py`; `modality-prevalidate` é alias (o run continua gravado como `<id>-modality-prevalidate`) |
+| `modality-run`, `modality-metrics`, `modality-replay` | removidos; estão na tag `v1.0.0` |
 | `ambig-prevalidate` | gate do Ambig-IaC: a referência passa no oráculo e um `main.tf` vazio reprova (E16) |
 
 ## Posicionamento

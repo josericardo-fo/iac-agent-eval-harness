@@ -47,16 +47,6 @@ class FirstFailure(StrEnum):
 
 
 @dataclass(frozen=True)
-class Task:
-    """Visão da tarefa que o agente pode ver (sem referência nem política)."""
-
-    task_id: str
-    prompt: str
-    difficulty: int
-    metadata: dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass(frozen=True)
 class TaskOracle:
     """Oráculo da tarefa: nunca é entregue ao agente."""
 
@@ -88,43 +78,6 @@ class CheckResult:
     raw: str = ""
     meta: dict[str, Any] = field(default_factory=dict)
     duration_s: float = 0.0
-
-
-@dataclass(frozen=True)
-class Usage:
-    input_tokens: int = 0
-    output_tokens: int = 0
-
-    @property
-    def total_tokens(self) -> int:
-        return self.input_tokens + self.output_tokens
-
-
-@dataclass(frozen=True)
-class AgentReply:
-    artifact: Artifact
-    usage: Usage
-    model_id: str
-    request_id: str | None = None
-    raw_text: str = ""
-    params: dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass(frozen=True)
-class Feedback:
-    stage: Stage
-    error_class: str
-    message: str
-
-
-@dataclass(frozen=True)
-class Turn:
-    """Uma rodada do histórico: o artefato gerado e o feedback recebido sobre ele."""
-
-    artifact: Artifact
-    feedback: Feedback
-    # Resposta bruta, quando não houve artefato reconstruível (falha de formato nas modalidades).
-    raw_text: str | None = None
 
 
 @dataclass

@@ -10,7 +10,7 @@ uv run --with duckdb python scripts/analysis/index_runs.py
 ```
 
 O script roda no ambiente do projeto e usa as definições do próprio harness, para os números
-baterem com `agent-metrics` e `modality-metrics`:
+baterem com `agent-metrics` (e com o `modality-metrics`, removido; está na tag `v1.0.0`):
 
 - agente: `merge_judgments` com o `judge.jsonl` (juiz principal) dá `success`, `success_final` e
   `asked`; trajetórias com falha do harness (`HARNESS_FAILURES`) ficam marcadas e fora da `v_rates`;

@@ -35,6 +35,11 @@ The package version follows these tags (`pyproject.toml`). The `iac-cloud` plugi
   `stream.py`.
 - Selection and one-off scripts move to `scripts/experiments/`.
 - Experiment ids removed from docstrings, comments and CLI help.
+- `modality-prevalidate` is renamed `task-prevalidate`; the old name stays as an alias and the
+  run directory keeps the `<id>-modality-prevalidate` prefix. `cli/modality.py` becomes
+  `cli/task.py`.
+- `_block`, `_per_task`, `_task_majority` and `_first_attempt` move from `modalities/metrics.py`
+  to `iac_harness.metrics`, unchanged.
 
 ### Removed
 
@@ -42,6 +47,11 @@ The package version follows these tags (`pyproject.toml`). The `iac-cloud` plugi
 - In-loop feedback pipeline and the legacy pipeline configs (with the `metrics` golden case).
   Still available at tag `v1.0.0`.
 - Unused `verified_state()`.
+- Single-shot modality pipeline: `modality-run`, `modality-replay` and `modality-metrics`,
+  `modalities/runner.py`, `modalities/prompts.py`, `modalities/metrics.py`, the Anthropic
+  single-shot backend (`agents/`), `interfaces.py`, the IaC-Eval v2 adapter
+  (`datasets/iac_eval_v2.py`), the `modality-*`, `e2-*` and `e4-*` configs, their tests and the
+  five `modality-metrics` golden cases. Still available at tag `v1.0.0`.
 
 ### Fixed
 

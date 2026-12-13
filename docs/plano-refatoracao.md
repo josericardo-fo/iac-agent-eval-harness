@@ -97,23 +97,26 @@ Remover do `HEAD`; a tag `v1.0.0` preserva (mesmo tratamento do pipeline de feed
 Confirmar cada órfão com `grep` antes de apagar; não apagar campos de `types.py` que estão
 gravados nos eventos.
 
-- [ ] **Sai:** `modality-run`, `modality-replay`, `modality-metrics` (CLI e `cli/modality.py`
+- [x] **Sai:** `modality-run`, `modality-replay`, `modality-metrics` (CLI e `cli/modality.py`
   na parte deles), `modalities/runner.py`, `modalities/prompts.py`, `modalities/metrics.py`,
   `agents/` (backend Anthropic e prompts), `interfaces.py`, `datasets/iac_eval_v2.py` (a
   dificuldade já está em `configs/strata.toml`), tabelas `_modality_*`/`_free_table` de
   `cli/tables.py`, configs `modality-*`, `e2-*`, `e4-*` e os testes correspondentes
   (`test_modality_runner.py`, `test_dataset.py`, partes de `test_resume.py`).
-- [ ] **Fica, porque o agente usa:** carga de task (`loader.py`), checks e snapshot
+- [x] **Fica, porque o agente usa:** carga de task (`loader.py`), checks e snapshot
   (`checks.py`), execução de artefato (`execute.py`, aplica o `initial.tf`), `spec.py` e
   `prevalidate_pair` (`replay.py`), que é o gate de validação de task.
   O comando `modality-prevalidate` vira `task-prevalidate` (o nome antigo fica como alias).
   `ambig-prevalidate` fica.
-- [ ] Helpers que o agente importa de `modalities/metrics.py` (`_block`, `_per_task`,
+- [x] Helpers que o agente importa de `modalities/metrics.py` (`_block`, `_per_task`,
   `_task_majority`) vão para o núcleo `metrics.py`; `_first_attempt` vai para
   `analysis/index_runs.py`, que continua indexando os runs antigos.
-- [ ] Remover órfãos que a remoção criar (`types.py`, `workspace.py`, `verifiers/terraform.py`,
+- [x] Remover órfãos que a remoção criar (`types.py`, `workspace.py`, `verifiers/terraform.py`,
   `feedback.py`): conferir com `uvx vulture src --min-confidence 60 --exclude '*/tasks/*'`.
-- [ ] `configs/README.md`, `docs/framework.md`, README e mapa da CLI: marcar como "removido;
+  Saíram também `FREE` e `_allow_question` (forma livre). Fica `replay_pair`
+  (`modalities/replay.py`): sem uso em `src/`, mas a matriz `-m collateral` o usa para validar
+  os `collateral.py` das tarefas.
+- [x] `configs/README.md`, `docs/framework.md`, README e mapa da CLI: marcar como "removido;
   está na tag `v1.0.0`".
 
 ### Fase 2: backend AWS Emulator (feature)
@@ -241,3 +244,4 @@ tasks também pelo Harbor e comparar agentes.
 | 12/12/2026 | Leitura humana de amostra nos experimentos novos | toda validação de juiz até aqui foi por modelo |
 | 12/12/2026 | AWS Emulator como backend principal; Floci como segunda opinião; Vera fora | 33/45 contra 13/45 no levantamento sem agente; oficial, CC0, sem licença paga, roda sem internet |
 | 12/12/2026 | Experimentos antigos não migram para `experiments/`; integração do CloudOpsBench antes da reorganização | evita organizar o que pode ser descartado; a integração destrava a pesquisa |
+| 13/12/2026 | Fase 1: `_first_attempt` foi para o núcleo `metrics.py` (com `_block`), não para `index_runs.py`; o script importa de lá | o `_block` que o agente usa chama `_first_attempt`; copiar a função duplicaria a definição de 1ª tentativa |

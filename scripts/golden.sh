@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Teste de ouro (docs/plano-framework.md §7): roda os leitores (agent-metrics,
-# agent-questions-report, modality-metrics, demo-timeline) sobre runs gravados em runs/
+# agent-questions-report, demo-timeline) sobre runs gravados em runs/
 # e compara a saída com um snapshot. A refatoração não pode mudar nenhum byte.
 #
 # Uso:
@@ -26,11 +26,6 @@ CASES=(
   "agent-metrics-compare|agent-metrics $R/20261106T170449-e3-agent-sonnet --compare $R/20261109T163420-e3-agent-aws --format json"
   "questions-report|agent-questions-report $R/20261106T143311-e3-agent-haiku $R/20261106T170449-e3-agent-sonnet $R/20261112T172414-e10-lay-haiku"
   "questions-report-kappa|agent-questions-report $R/20261114T194733-e13-real-aws --compare judge-questions.jsonl judge-questions-luna.jsonl"
-  "modality-metrics-json|modality-metrics $R/20261027T150905-modality-haiku --format json"
-  "modality-metrics-table|modality-metrics $R/20261027T150905-modality-haiku --format table"
-  "modality-metrics-replay|modality-metrics $R/20261029T191956-replay-20261027T150905-modality-haiku --format json"
-  "modality-metrics-ask|modality-metrics $R/20261030T131533-e2-ask-haiku --format json"
-  "modality-metrics-free|modality-metrics $R/20261030T153918-e4-free-haiku --baseline $R/20261027T150905-modality-haiku --format table"
   "demo-timeline-e13|demo-timeline $R/20261114T194733-e13-real-aws/real-ssh-vpn-ip/2/own-rules-v2/Sonnet-5.5"
 )
 

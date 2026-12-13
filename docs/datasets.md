@@ -11,7 +11,7 @@ com as mesmas funções e nomes (Wilson, McNemar exato + Holm, bootstrap pareado
 
 ### IaC-Eval v2
 - **Fonte:** https://huggingface.co/datasets/iac-eval-v2/iac-eval-v2, revisão
-  `defefc108d437f5659f40be66fc863833e9c96fb` (adaptador `datasets/iac_eval_v2.py`).
+  `defefc108d437f5659f40be66fc863833e9c96fb` (adaptador `datasets/iac_eval_v2.py`, removido; está na tag `v1.0.0`).
 - **Tarefas:** 186 (AWS, só Terraform). A nota original é OPA/Rego sobre o `terraform plan`.
 - **Executáveis no Floci:**
   - **Semana 5:** a pré-validação registrou 93.

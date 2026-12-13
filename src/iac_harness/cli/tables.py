@@ -1,4 +1,4 @@
-"""Formatação das tabelas e resumos que os comandos imprimem (modalidades e agente)."""
+"""Formatação das tabelas e resumos que os comandos imprimem (validação de tarefas e agente)."""
 
 from __future__ import annotations
 
@@ -6,9 +6,6 @@ from typing import Any
 
 from iac_harness.agentic.metrics import (
     by_condition_model,
-)
-from iac_harness.modalities.metrics import (
-    compute_modality_metrics,
 )
 
 
@@ -40,109 +37,10 @@ def _modality_table(rows: list[dict[str, Any]], modalities: list[str]) -> str:
     return "\n".join(lines)
 
 
-def _replay_table(metrics: dict[str, Any]) -> str:
-    """collateral_ok e concordância do check por categoria × modalidade."""
-    header = (
-        f"{'categoria':<9} {'modalidade':<10} {'n':>3} {'colat ok':>8} {'colat X':>7} "
-        f"{'colat ?':>7} {'check=orig':>10}"
-    )
-    lines = [header, "-" * len(header)]
-    rows = [
-        (cat, mod, m) for cat, mods in metrics["by_category"].items() for mod, m in mods.items()
-    ]
-    rows += [("total", mod, m) for mod, m in metrics["by_modality"].items()]
-    for cat, mod, m in rows:
-        c = m["collateral_ok"]
-        agree = f"{m['check_agreement']['k']}/{m['check_agreement']['n']}"
-        lines.append(
-            f"{cat:<9} {mod:<10} {m['n']:>3} {c['true']:>8} {c['false']:>7} {c['none']:>7} "
-            f"{agree:>10}"
-        )
-    lines.append(f"pulados: {metrics['n_skipped']} {metrics['skipped']}")
-    for item in metrics["collateral_false"]:
-        lines.append(f"colateral: {item['task_id']} × {item['modality']} rep {item['rep']}: "
-                     f"{', '.join(item['changed'])}")  # fmt: skip
-    return "\n".join(lines)
-
-
 def _short_rate(r: dict[str, Any]) -> str:
     """k/n [IC de Wilson curto, em %]."""
     lo, hi = r["wilson"]
     return f"{r['k']}/{r['n']} [{lo * 100:.0f}-{hi * 100:.0f}%]"
-
-
-def _modality_summary(events: list[dict[str, Any]]) -> str:
-    metrics = compute_modality_metrics(events)
-    lines = [f"{metrics['n_trajectories']} trajetórias"]
-    for modality, blocks in metrics["modalities"].items():
-        for category, m in blocks["by_category"].items():
-            first = f"{m['first_attempt_success']['k']}/{m['first_attempt_success']['n']}"
-            state = f"{m['state_pass']['k']}/{m['state_pass']['n']}"
-            lines.append(
-                f"{modality:<10} {category:<7} sucesso {_short_rate(m['success']):<17} "
-                f"1ª tent. {first:<6} estado {state:<6} "
-                f"tentativas {m['mean_attempts']:.2f}  tokens {m['tokens']['mean_total']:.0f}  "
-                f"{m['termination']}"
-            )
-    return "\n".join(lines)
-
-
-def _modality_metrics_table(metrics: dict[str, Any]) -> str:
-    """Tabela legível modalidade × categoria (e total por modalidade)."""
-    header = (
-        f"{'modalidade':<10} {'categoria':<9} {'sucesso [IC 95%]':<20} {'1ª tentativa':<13} "
-        f"{'tentativas':>10} {'tokens':>8} {'custo US$':>10}"
-    )
-    lines = [header, "-" * len(header)]
-    for modality, blocks in metrics["modalities"].items():
-        for category, m in [*blocks["by_category"].items(), ("total", blocks["overall"])]:
-            first = f"{m['first_attempt_success']['k']}/{m['first_attempt_success']['n']}"
-            lines.append(
-                f"{modality:<10} {category:<9} {_short_rate(m['success']):<20} "
-                f"{first:<13} {m['mean_attempts']:>10.2f} "
-                f"{m['tokens']['mean_total']:>8.0f} {m['cost_usd']:>10.4f}"
-            )
-    return "\n".join(lines)
-
-
-def _free_table(metrics: dict[str, Any]) -> str:
-    """Forma livre: escolhas por categoria e, com --baseline, a comparação de tokens."""
-    lines = ["", "forma livre: 1ª escolha / última escolha / troca / acordo R11"]
-    free = metrics["free"]
-    for category, b in [*free["by_category"].items(), ("total", free["overall"])]:
-        agree = b["r11_agreement"]
-        lines.append(
-            f"{category:<9} {b['chosen_first']}  {b['chosen']}  "
-            f"troca {b['switched']['k']}/{b['switched']['n']}  "
-            f"R11 {agree['k']}/{agree['n']}"
-        )
-    base = metrics.get("baseline")
-    if base:
-        lines += [
-            "",
-            f"livre × baseline {base['run_dir']} ({base['n_tasks']} tarefas; "
-            "razão = livre / forma fixa, média geométrica dos tokens médios por tarefa)",
-        ]
-
-        def fmt(r: dict[str, Any]) -> str:
-            if r["ratio_geomean"] is None:
-                return "n/d"
-            lo, hi = r["ratio_ci95"]
-            return f"{r['ratio_geomean']:.2f} [{lo:.2f}, {hi:.2f}]"
-
-        for category, b in [*base["by_category"].items(), ("total", base["overall"])]:
-            for k in ("total", "output"):
-                vs_cheapest = b["ratio_vs_cheapest"][k]
-                vs_priciest = b["ratio_vs_most_expensive"][k]
-                chose = b["chose_cheapest"][k]
-                lines.append(
-                    f"{category:<9} {k:<6} escolheu a mais barata {chose['k']}/{chose['n']}  "
-                    f"vs mais barata {fmt(vs_cheapest)}  vs mais cara {fmt(vs_priciest)}"
-                )
-            lines.append(f"{category:<9} sucesso livre × melhor fixa {b['success_vs_best_fixed']}")
-        if base["overall"]["undecided"]:
-            lines.append(f"sem escolha majoritária: {', '.join(base['overall']['undecided'])}")
-    return "\n".join(lines)
 
 
 def _agent_summary(events: list[dict[str, Any]]) -> str:

@@ -1,4 +1,4 @@
-"""CLI: modality-* | ambig-prevalidate | agent-* | demo-timeline. Mapeamentos simples."""
+"""CLI: task-prevalidate | ambig-prevalidate | agent-* | demo-timeline. Mapeamentos simples."""
 
 from __future__ import annotations
 
@@ -16,29 +16,22 @@ from iac_harness.cli.agent import (
     cmd_agent_run,
 )
 from iac_harness.cli.demo import cmd_demo_timeline
-from iac_harness.cli.modality import (
-    REPLAY_CATEGORIES,
-    cmd_ambig_prevalidate,
-    cmd_modality_metrics,
-    cmd_modality_prevalidate,
-    cmd_modality_replay,
-    cmd_modality_run,
-)
+from iac_harness.cli.task import cmd_ambig_prevalidate, cmd_task_prevalidate
 from iac_harness.llm import PROVIDERS
-from iac_harness.modalities.spec import MODALITIES
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="iac-harness")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_mpre = sub.add_parser(
-        "modality-prevalidate",
+    p_tpre = sub.add_parser(
+        "task-prevalidate",
+        aliases=["modality-prevalidate"],  # nome antigo, mantido como alias
         help="checa referência e estado inicial de cada tarefa × modalidade (Terraform/CLI/boto3)",
     )
-    p_mpre.add_argument("--config", type=Path, required=True)
-    p_mpre.add_argument("--tasks", nargs="+")
-    p_mpre.set_defaults(func=cmd_modality_prevalidate)
+    p_tpre.add_argument("--config", type=Path, required=True)
+    p_tpre.add_argument("--tasks", nargs="+")
+    p_tpre.set_defaults(func=cmd_task_prevalidate)
 
     p_apre = sub.add_parser(
         "ambig-prevalidate",
@@ -49,54 +42,6 @@ def main(argv: list[str] | None = None) -> int:
     p_apre.add_argument("--tasks", nargs="+", help="tarefas avulsas (no lugar de --order)")
     p_apre.add_argument("--target-pass", type=int, help="para ao juntar N aprovadas")
     p_apre.set_defaults(func=cmd_ambig_prevalidate)
-
-    p_mrun = sub.add_parser(
-        "modality-run", help="roda o agente nas modalidades (Terraform/CLI/boto3)"
-    )
-    p_mrun.add_argument("--config", type=Path)
-    p_mrun.add_argument("--tasks", nargs="+")
-    p_mrun.add_argument("--modalities", nargs="+", choices=list(MODALITIES))
-    p_mrun.add_argument("--reps", type=int)
-    p_mrun.add_argument(
-        "--resume",
-        type=Path,
-        metavar="RUN_DIR",
-        help="retoma um run interrompido: pula (tarefa, modalidade, rep) com evento final",
-    )
-    p_mrun.set_defaults(func=cmd_modality_run)
-
-    p_mrep = sub.add_parser(
-        "modality-replay",
-        help="reexecuta sem LLM o artefato final de cada trajetória e mede o efeito colateral",
-    )
-    p_mrep.add_argument("src_run_dir", type=Path, help="run dir de um modality-run")
-    p_mrep.add_argument("--tasks", nargs="+")
-    p_mrep.add_argument(
-        "--categories",
-        type=lambda v: tuple(v.split(",")),
-        default=REPLAY_CATEGORIES,
-        help="categorias separadas por vírgula (padrão: modify,query)",
-    )
-    p_mrep.set_defaults(func=cmd_modality_replay)
-
-    p_mmet = sub.add_parser(
-        "modality-metrics", help="métricas de um modality-run (ou resumo de um modality-replay)"
-    )
-    p_mmet.add_argument("run_dir", type=Path)
-    p_mmet.add_argument("--format", choices=("json", "table"), default="json")
-    p_mmet.add_argument(
-        "--exclude-tasks",
-        nargs="+",
-        metavar="TASK",
-        help="remove essas tarefas (task_id) antes de calcular as métricas",
-    )
-    p_mmet.add_argument(
-        "--baseline",
-        type=Path,
-        metavar="RUN_DIR",
-        help="run de forma fixa para comparar com um run da forma livre",
-    )
-    p_mmet.set_defaults(func=cmd_modality_metrics)
 
     p_arun = sub.add_parser(
         "agent-run", help="roda o Claude Code de verdade (headless, em container) nas tarefas"

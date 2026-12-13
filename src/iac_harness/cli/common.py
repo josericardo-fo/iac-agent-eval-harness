@@ -15,7 +15,7 @@ from iac_harness.cli.provenance import _git_provenance
 from iac_harness.datasets.sources import TaskSource, task_source
 from iac_harness.executors.aws import RealAwsExecutor
 from iac_harness.executors.floci import FlociExecutor
-from iac_harness.modalities.spec import FREE, MODALITIES
+from iac_harness.modalities.spec import MODALITIES
 from iac_harness.toolchain import (
     DEFAULT_ENDPOINT,
     DEFAULT_REGION,
@@ -87,10 +87,7 @@ def _load_cfg_tasks(cfg: dict[str, Any]) -> list[Any]:
 def _select_modality_run(
     cfg: dict[str, Any], tasks_arg: list[str] | None, modalities_arg: list[str] | None = None
 ) -> tuple[list[Any], list[str]]:
-    """Tarefas e modalidades: argumento da CLI > seção [modality] > todas.
-
-    `free` é a forma livre: roda sozinha e sem `allow_question` (uma variável por vez).
-    """
+    """Tarefas e modalidades: argumento da CLI > seção [modality] > todas."""
     mod_cfg = cfg.get("modality", {})
     tasks = _load_cfg_tasks(cfg)
     wanted = tasks_arg or mod_cfg.get("tasks")
@@ -100,23 +97,13 @@ def _select_modality_run(
             raise SystemExit(f"tarefas não encontradas: {sorted(missing)}")
         tasks = [t for t in tasks if t.task_id in set(wanted)]
     modalities = modalities_arg or mod_cfg.get("modalities", list(MODALITIES))
-    unknown = set(modalities) - set(MODALITIES) - {FREE.name}
+    unknown = set(modalities) - set(MODALITIES)
     if unknown:
         raise SystemExit(f"modalidades desconhecidas: {sorted(unknown)}")
-    if FREE.name in modalities:
-        if len(modalities) > 1:
-            raise SystemExit("erro: a modalidade free roda sozinha (sem outras no mesmo run)")
-        if _allow_question(cfg):
-            raise SystemExit("erro: free não combina com allow_question (uma variável por vez)")
     return tasks, modalities
 
 
-def _allow_question(cfg: dict[str, Any]) -> bool:
-    """`[modality] allow_question`: o agente pode perguntar em vez de agir."""
-    return bool(cfg.get("modality", {}).get("allow_question", False))
-
-
-# ---------- resume (modality-run --resume e agent-resume) ----------
+# ---------- resume (agent-resume) ----------
 
 
 def _load_run_config(run_dir: Path) -> tuple[Path, dict[str, Any]]:

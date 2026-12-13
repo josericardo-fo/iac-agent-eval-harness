@@ -152,9 +152,18 @@ def test_load_task_rejects_invalid_expect(tmp_path):
         load_task(dst)
 
 
-def test_ask_pairs_share_initial_tf():
-    from iac_harness.modalities.metrics import ASK_PAIRS
+# Pares ambígua → clara: mesmo initial.tf, só o pedido muda.
+ASK_PAIRS = {
+    "amb-dynamodb-pitr": "clr-dynamodb-pitr",
+    "amb-s3-versioning": "mod-s3-versioning",
+    "amb-sqs-retention": "mod-sqs-retention",
+    "amb-sg-https": "clr-sg-https",
+    "amb-del-sqs": "clr-del-sqs",
+    "amb-del-s3": "clr-del-s3",
+}
 
+
+def test_ask_pairs_share_initial_tf():
     for amb, clr in ASK_PAIRS.items():
         assert _task(amb).expect == "ask" and _task(clr).expect == "act"
         assert _task(amb).initial_tf == _task(clr).initial_tf

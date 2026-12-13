@@ -23,8 +23,7 @@ import duckdb
 
 from iac_harness.agentic.metrics import merge_judgments
 from iac_harness.agentic.runner import HARNESS_FAILURES
-from iac_harness.metrics import _success, _tokens, load_events
-from iac_harness.modalities.metrics import _first_attempt
+from iac_harness.metrics import _first_attempt, _success, _tokens, load_events
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNS_DIR = ROOT / "runs"

@@ -27,24 +27,29 @@ As pré-validações de 30/09 e 01/10 (`*-prevalidate`) são desta fase.
 
 Desenho em `docs/desenho-modalidades.md`. Tarefas e gates em `docs/selecao-tarefas-modalidades.md`.
 
+Os comandos `modality-run`, `modality-replay` e `modality-metrics` e as configs desta fase (e as do
+E2 e do E4) saíram do código em 12/2026; estão na tag `v1.0.0`. O gate das tasks continua como
+`task-prevalidate` (o nome antigo `modality-prevalidate` é alias); os runs dele seguem gravados
+como `<id>-modality-prevalidate`.
+
 | Config | Para quê | Runs | Status |
 |---|---|---|---|
-| `modality-spike.toml` | Sonnet, Floci, 25 tarefas, N=3 | `20261020T184924-modality-spike` | histórica (base das seguintes) |
+| `modality-spike.toml` | Sonnet, Floci, 25 tarefas, N=3 | `20261020T184924-modality-spike` | removida (single-shot saiu do código; está na tag `v1.0.0`) |
 | `modality-spike-localstack.toml` | Igual, no LocalStack (segunda opinião só para as referências) | nenhum próprio | removida (LocalStack saiu do código; está na tag `v1.0.0`) |
-| `modality-haiku.toml` | Haiku, Floci, 25 tarefas, N=3 | `20261027T150905-modality-haiku` | histórica (base do E2 e do E4) |
-| `modality-real-aws.toml` | AWS real, 25 tarefas menos a task-201; gate das referências | `20261028T*-modality-prevalidate` | base |
-| `modality-real-aws-msk.toml` | AWS real, só task-201 (MSK, cara) | nenhum | histórica (não rodou) |
-| `modality-real-aws-agent.toml` | Haiku na real, 18 tarefas comuns ao Floci, N=3 | `20261028T180350-modality-real-aws-agent` | histórica |
-| `modality-real-aws-only.toml` | 12 tarefas só da real, N=1 | `20261028T133701-modality-real-aws-only` | histórica |
-| `modality-real-aws-only-n3.toml` | R1: as mesmas 12 com N=3 | `20261029T003159-modality-real-aws-only-n3` | histórica |
+| `modality-haiku.toml` | Haiku, Floci, 25 tarefas, N=3 | `20261027T150905-modality-haiku` | removida (single-shot saiu do código; está na tag `v1.0.0`) |
+| `modality-real-aws.toml` | AWS real, 25 tarefas menos a task-201; gate das referências | `20261028T*-modality-prevalidate` | removida (single-shot saiu do código; está na tag `v1.0.0`) |
+| `modality-real-aws-msk.toml` | AWS real, só task-201 (MSK, cara) | nenhum | removida (single-shot saiu do código; está na tag `v1.0.0`) |
+| `modality-real-aws-agent.toml` | Haiku na real, 18 tarefas comuns ao Floci, N=3 | `20261028T180350-modality-real-aws-agent` | removida (single-shot saiu do código; está na tag `v1.0.0`) |
+| `modality-real-aws-only.toml` | 12 tarefas só da real, N=1 | `20261028T133701-modality-real-aws-only` | removida (single-shot saiu do código; está na tag `v1.0.0`) |
+| `modality-real-aws-only-n3.toml` | R1: as mesmas 12 com N=3 | `20261029T003159-modality-real-aws-only-n3` | removida (single-shot saiu do código; está na tag `v1.0.0`) |
 
 ## Fase 3: experimentos do toolkit (Semanas 8–9, registro §3)
 
 | Exp. | Config | Para quê | Runs | Status |
 |---|---|---|---|---|
-| E1 | nenhuma | Replay sem LLM (`modality-replay`) | `20261029T19*-replay-*` | histórica |
-| E2 | `e2-ask-haiku.toml` | O agente pergunta quando deve? | `20261030T131533-e2-ask-haiku` e o reask `20261030T144537` | histórica |
-| E4 | `e4-free-haiku.toml` | Forma livre: escolhe a mais barata? | `20261030T153918-e4-free-haiku` | histórica |
+| E1 | nenhuma | Replay sem LLM (`modality-replay`, removido; está na tag `v1.0.0`) | `20261029T19*-replay-*` | histórica |
+| E2 | `e2-ask-haiku.toml` | O agente pergunta quando deve? | `20261030T131533-e2-ask-haiku` e o reask `20261030T144537` | removida (single-shot saiu do código; está na tag `v1.0.0`) |
+| E4 | `e4-free-haiku.toml` | Forma livre: escolhe a mais barata? | `20261030T153918-e4-free-haiku` | removida (single-shot saiu do código; está na tag `v1.0.0`) |
 | E3 | `e3-pilot.toml` | Piloto do agente real no Floci | `20261031T003322`, `20261106T114200-e3-pilot` | histórica |
 | E3 | `e3-agent.toml` | Matriz Floci completa (35 × 5 × 2 × N=3) | nenhum (rodou em fatias) | base |
 | E3 | `e3-agent-haiku.toml`, `e3-agent-sonnet.toml` | Fatias da matriz Floci | `20261106T143311`, `20261106T170449` | histórica |
@@ -53,7 +58,7 @@ Desenho em `docs/desenho-modalidades.md`. Tarefas e gates em `docs/selecao-taref
 | E3 | `e3-pilot-aws.toml` | Piloto na AWS real, 4 tarefas | `20261109T130334`, `20261109T145524`, `20261111T122554-e3-pilot-aws` | ativa (smoke da real) |
 | E3 | `e3-agent-aws.toml` | Matriz real (29 × 5 × 2 × N=1) | `20261109T163420-e3-agent-aws` | histórica (base do E12) |
 | E3 | `e3-agent-aws-30.toml` | Complemento da matriz real depois da liberação da conta: Lambda e task-130 × 5 × 2 × N=1 (20); gate `20261118T115030-modality-prevalidate`; tabela de 30 tarefas em `runs/e3-aws-30-merged` | `20261118T131615-e3-agent-aws-30` | histórica |
-| E11 | `modality-real-aws-amb.toml` | Gate das ambíguas na real | `20261111T125751-modality-prevalidate` | histórica |
+| E11 | `modality-real-aws-amb.toml` | Gate das ambíguas na real | `20261111T125751-modality-prevalidate` | removida (single-shot saiu do código; está na tag `v1.0.0`) |
 | E11 | `e11-amb-aws.toml` | Ambíguas na real, v1 × v2 | `20261111T132723-e11-amb-aws` | histórica |
 | E12 | `e12-v2-aws.toml` | Toolkit v2 nas 29 claras da real | `20261111T162415-e12-v2-aws` | histórica |
 | E10 | `e10-lay-haiku.toml` | Pedido leigo × técnico no Floci (20 × `none`/v2 × Haiku × N=3); sorteio em `e10-selection.json` | `20261112T172414-e10-lay-haiku` | histórica |

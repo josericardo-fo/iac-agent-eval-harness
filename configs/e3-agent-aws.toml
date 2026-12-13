@@ -1,5 +1,6 @@
 # E3, fase AWS real (plano E3): 30 tarefas = as 18 comuns (configs/modality-real-aws-agent.toml,
-# validade externa contra o Floci) + as 12 só da real (configs/modality-real-aws-only.toml).
+# validade externa contra o Floci) + as 12 só da real (configs/modality-real-aws-only.toml);
+# as duas configs estão na tag v1.0.0.
 # Desde 09/11, 29: a do Lambda saiu (opção B, registro E5).
 # Em série (workers = 1): o sweep do RealAwsExecutor é da conta inteira. Só depois do piloto real
 # e do budget fixado pelo usuário.

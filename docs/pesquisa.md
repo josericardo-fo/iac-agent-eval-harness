@@ -140,7 +140,7 @@ A chave da Anthropic vem da variável de ambiente (modelo em `.env.example`).
 ### AWS real (modalidades)
 
 `[sandbox] kind = "aws"` troca o emulador pela conta AWS real (`configs/modality-real-aws.toml`, e
-`configs/modality-real-aws-msk.toml` só para a task-201). A toolchain usa as credenciais
+`configs/modality-real-aws-msk.toml` só para a task-201; as duas estão na tag `v1.0.0`). A toolchain usa as credenciais
 `IAC_AWS_ACCESS_KEY_ID`/`IAC_AWS_SECRET_ACCESS_KEY` do ambiente (passadas ao container só pelo
 nome, nunca na linha de comando), sem `AWS_ENDPOINT_URL` e na rede `bridge`. Antes de tudo,
 `aws sts get-caller-identity` precisa devolver `[sandbox] expected_arn`; senão o comando aborta.
@@ -151,7 +151,7 @@ RDS sem snapshot final, Lightsail, MSK, S3 (com versões), DynamoDB, SQS, SNS, p
 Secrets Manager sem recuperação, chaves KMS do cliente (exclusão agendada em 7 dias), usuários/grupos
 IAM `del-*`/`mod-*` e, em `us-west-2`, EIPs, volumes e snapshots (E13). Recursos da VPC
 default ficam intactos. Se sobrar algo fora do baseline, o comando aborta.
-Ao fim de `modality-prevalidate`/`modality-run` (inclusive com erro), uma limpeza final apaga o
+Ao fim de `task-prevalidate` (e, na tag `v1.0.0`, de `modality-run`), inclusive com erro,, uma limpeza final apaga o
 que o último par criou. A lista completa de categorias e os riscos estão em
 [componentes.md](componentes.md#sweep-da-aws-real).
 
@@ -170,6 +170,7 @@ Premissas:
 
 ```bash
 set -a; source .env; set +a   # IAC_AWS_* (a CLI não lê .env)
+# na tag v1.0.0 (a config modality-real-aws.toml saiu do HEAD)
 uv run iac-harness modality-prevalidate --config configs/modality-real-aws.toml \
     --tasks mod-sqs-retention del-s3-bucket
 ```
@@ -178,24 +179,11 @@ O resultado de cada limpeza (apagados, falhas, restantes) sai no stderr como `aw
 
 ## Estudo de modalidades (Terraform, AWS CLI, boto3)
 
-O agente resolve a mesma tarefa em cada forma; a nota vem do estado final dos recursos
-(`check.py` da tarefa). Desenho e decisões: [registro-metodologico.md](registro-metodologico.md).
-
-```bash
-uv run iac-harness modality-prevalidate --config configs/modality-haiku.toml   # referência e estado inicial
-uv run iac-harness modality-run --config configs/modality-haiku.toml           # --resume <run> retoma
-uv run iac-harness modality-metrics runs/<id>
-```
-
-- **Forma livre (E4):** `modalities = ["free"]` (`configs/e4-free-haiku.toml`); o agente escolhe a
-  forma a cada tentativa. Roda sozinha e sem `allow_question`. Compare com uma forma fixa:
-  `modality-metrics <run> --baseline <run de forma fixa>`.
-- **Efeito colateral por replay (E1):** `modality-replay <run>` reexecuta sem LLM o artefato final de
-  cada trajetória (padrão: `--categories modify,query`) e mede `collateral_ok` à parte da nota.
-  Resumo: `modality-metrics <run do replay>`.
-- **Reclassificar perguntas (E2):** `modality-reask <run>` corta, sem LLM, as trajetórias em que o
-  agente perguntou com um bloco ` ```question.md ` que o parser antigo não lia. Comando de uso
-  único: existe só na tag `v1.0.0` (`git checkout v1.0.0`).
+Removido em 13/12/2026; está na tag `v1.0.0` (`git checkout v1.0.0`). Os comandos
+`modality-run`, `modality-replay`, `modality-metrics` e `modality-reask` e as configs
+`modality-*`, `e2-*` e `e4-*` só existem lá. Desenho e resultados:
+[registro-metodologico.md](registro-metodologico.md). A validação de tarefa continua no `HEAD`
+como `task-prevalidate` (o nome antigo `modality-prevalidate` é alias).
 
 ## E3: agente real (Claude Code headless em container)
 
