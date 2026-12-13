@@ -167,19 +167,61 @@ viram baseline e nunca mais são apagadas.
 
 ## Backends
 
-| | Floci (emulador) | AWS real |
-|---|---|---|
-| Config | `[sandbox]` com `endpoint`, `host_endpoint`, `container`, `region` | `[sandbox] kind = "aws"`, `expected_arn`, `region` |
-| Executor / alvo | `executors/floci.py`, `FlociTarget` | `executors/aws.py`, `AwsTarget` |
-| Reset | `docker restart` do container + recria as VPCs default (~1 s) | sweep contra o baseline (minutos) |
-| Depois da trajetória | nada (o próximo reset reinicia) | sweep |
-| Workers | 1 a 4 (`[agentic] workers`) | sempre 1 |
-| Rede do agente | `iac-sandbox` + `iac-egress` | `iac-egress-aws` |
-| Proxy | `egress-proxy:3128` | `egress-proxy-aws`, allowlist + `.amazonaws.com` |
-| Custo | nenhum além do LLM | AWS + LLM |
+| | Floci (emulador) | AWS Emulator | AWS real |
+|---|---|---|---|
+| Config | `[sandbox]` com `endpoint`, `host_endpoint`, `container`, `region` | `[sandbox] kind = "aws-emulator"`, `image`, `container`, `memory`, `region` | `[sandbox] kind = "aws"`, `expected_arn`, `region` |
+| Executor / alvo | `executors/floci.py`, `FlociTarget` | `executors/aws_emulator.py`, `AwsEmulatorTarget` | `executors/aws.py`, `AwsTarget` |
+| Reset | `docker restart` do container + recria as VPCs default (~1 s) | container novo (~1 s) | sweep contra o baseline (minutos) |
+| Depois da trajetória | nada (o próximo reset reinicia) | nada (o próximo reset troca o container) | sweep |
+| Workers | 1 a 4 (`[agentic] workers`) | sempre 1 | sempre 1 |
+| Rede do agente | `iac-sandbox` + `iac-egress` | `iac-sandbox` + `iac-egress` | `iac-egress-aws` |
+| Proxy | `egress-proxy:3128` | `egress-proxy:3128` | `egress-proxy-aws`, allowlist + `.amazonaws.com` |
+| Custo | nenhum além do LLM | nenhum além do LLM | AWS + LLM |
 
-Os dois rodam a mesma task, o mesmo agente e o mesmo `check.py`; a concordância entre eles sai de
-`agent-metrics <run-floci> --compare <run-aws>`.
+Os três rodam a mesma task, o mesmo agente e o mesmo `check.py`; a concordância entre dois runs
+sai de `agent-metrics <run-a> --compare <run-b>`.
+
+### AWS Emulator
+
+O AWS Emulator é o emulador oficial da AWS (CC0).
+A imagem é construída do RPM oficial, com versão fixada (`1.0.1213`) e assinatura conferida no
+build contra a chave de publicação da AWS (`docker/aws-publishing.asc`, impressão digital
+fixada no Dockerfile); o RPM não fica no repo:
+
+```bash
+docker build -f docker/aws-emulator.Dockerfile -t iac-harness-aws-emulator:1.0.1213 .
+```
+
+Como funciona:
+
+- **Ciclo de vida.** O emulador não tem reset, então o executor (não o compose) cria um container
+  novo a cada `reset` na rede `iac-sandbox` (alias `aws-emulator`) e o remove no fim do comando
+  (`final_cleanup`). A rede vem do compose: suba `docker compose -f docker/compose.yaml up -d
+  --wait floci` (ou `--profile agent`) antes; sem ela o reset para com erro dizendo isso.
+- **Isolamento.** Telemetria desligada (`--telemetry off` e `EMULATOR_TELEMETRY=off`), nenhuma
+  porta publicada no host (mais estrito que só `127.0.0.1`), memória limitada (`memory`, padrão
+  `2g`). O health check (`/__admin/health`) roda por `docker exec` dentro do container.
+- **TLS verificado.** O emulador só serve HTTPS, com uma CA gerada por processo. O certificado
+  dele só cobre `localhost`, `127.0.0.1`, `::1` e o IP de bind, nunca um nome DNS; por isso o
+  container faz bind no próprio IP da rede `iac-sandbox` e o endpoint é `https://<ip>:9297`
+  (o `endpoint_url` do `config` do emulador é conferido contra ele). Com `https://aws-emulator`
+  a verificação falharia, e desligá-la está fora de questão. A CA (pública) é copiada para um
+  diretório temporário do host e montada só leitura em `/etc/iac-harness/aws-emulator-ca.pem`
+  na toolchain e no agente (`AWS_CA_BUNDLE`, `SSL_CERT_FILE`, `REQUESTS_CA_BUNDLE`; no Terraform,
+  `custom_ca_bundle` no override).
+- **Credenciais.** São aleatórias por processo e lidas do container a cada reset. Vão para a
+  toolchain e o agente como segredo (`-e NOME`, valor só no ambiente do cliente docker), nunca
+  no argv nem nos eventos; o transcript passa pelo mesmo `redact` do alvo aws.
+- **Procedência.** `run_config.json` grava `sandbox_kind`, tag e id da imagem, digests (vazio
+  numa imagem local) e versão e commit do emulador.
+
+Limites:
+
+- `workers` é forçado a 1 (um container de nome fixo por vez).
+- Uma região por run (`region`); conta `000000000000`.
+- O caminho do Ambig-IaC em `verifiers/plan_rego.py` instancia o Floci direto e não usa este
+  backend.
+- O agente vê um endpoint por IP em `AWS_ENDPOINT_URL`, não um nome como `floci`.
 
 ### Compose (`docker/compose.yaml`)
 

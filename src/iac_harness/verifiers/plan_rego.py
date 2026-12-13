@@ -21,6 +21,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from iac_harness.executors.aws_emulator import AwsEmulatorExecutor
 from iac_harness.executors.floci import FlociExecutor
 from iac_harness.toolchain import Toolchain, remove_terraform_dir
 from iac_harness.types import CheckStatus, TaskOracle
@@ -196,7 +197,7 @@ def grade_config(
     files = _config_files(work) if work is not None and work.is_dir() else []
     if not any(f.suffix == ".tf" and len(f.parts) == 1 for f in files):
         return False, {"reason": "no_tf", **_ZERO_SCORES}
-    if toolchain.target != "emulator":
+    if toolchain.target not in ("emulator", "aws-emulator"):
         return False, {"reason": "oracle_error", "error": "oráculo Ambig-IaC só no emulador",
                        **_ZERO_SCORES}  # fmt: skip
     with tempfile.TemporaryDirectory(prefix="iac-ambig-", ignore_cleanup_errors=True) as tmp:
@@ -209,6 +210,13 @@ def grade_config(
             remove_terraform_dir(config, toolchain)
 
 
+def oracle_override(toolchain: Toolchain, tf: dict[str, str]) -> str:
+    """Override do backend ativo: sessão (endpoint, CA) no AWS Emulator; Floci nos demais."""
+    if toolchain.target == AwsEmulatorExecutor.TOOLCHAIN_TARGET:
+        return AwsEmulatorExecutor(toolchain).override_for(tf)
+    return FlociExecutor(toolchain, endpoint=toolchain.endpoint).override_for(tf)
+
+
 def _grade(
     toolchain: Toolchain, rego: str, work: Path, files: list[Path], config: Path, opa_dir: Path,
     reference_types: tuple[str, ...] | None = None,
@@ -219,7 +227,7 @@ def _grade(
         shutil.copyfile(work / rel, config / rel)
     tf = {f.name: (config / f).read_text(errors="replace") for f in files if len(f.parts) == 1
           and f.suffix == ".tf"}  # fmt: skip
-    override = FlociExecutor(toolchain, endpoint=toolchain.endpoint).override_for(tf)
+    override = oracle_override(toolchain, tf)
     (config / OVERRIDE_FILENAME).write_text(override)
     placeholders = required_variable_placeholders(list(tf.values()))
     if placeholders:  # só no plan do oráculo; o /work do agente não muda

@@ -14,9 +14,11 @@ from typing import Any
 from iac_harness.cli.provenance import _git_provenance
 from iac_harness.datasets.sources import TaskSource, task_source
 from iac_harness.executors.aws import RealAwsExecutor
+from iac_harness.executors.aws_emulator import AwsEmulatorExecutor
 from iac_harness.executors.floci import FlociExecutor
 from iac_harness.modalities.spec import MODALITIES
 from iac_harness.toolchain import (
+    AWS_EMULATOR_ENDPOINT,
     DEFAULT_ENDPOINT,
     DEFAULT_REGION,
     DEFAULT_TIMEOUT_S,
@@ -24,8 +26,8 @@ from iac_harness.toolchain import (
 )
 from iac_harness.workspace import pair_dir
 
-EXECUTORS: dict[str, type[FlociExecutor]] = {
-    cls.KIND: cls for cls in (FlociExecutor, RealAwsExecutor)
+EXECUTORS: dict[str, type[FlociExecutor] | type[AwsEmulatorExecutor]] = {
+    cls.KIND: cls for cls in (FlociExecutor, RealAwsExecutor, AwsEmulatorExecutor)
 }
 DATA_DIR = Path("data")
 
@@ -38,20 +40,24 @@ def load_config(path: Path) -> dict[str, Any]:
 def build_toolchain(cfg: dict[str, Any]) -> Toolchain:
     tc = cfg.get("toolchain", {})
     sb = cfg.get("sandbox", {})
+    default_endpoint = (
+        AWS_EMULATOR_ENDPOINT if sb.get("kind") == AwsEmulatorExecutor.KIND else DEFAULT_ENDPOINT
+    )
     return Toolchain(
         mode=tc.get("mode", "docker"),
         image=tc.get("image", Toolchain().image),
-        endpoint=sb.get("endpoint", DEFAULT_ENDPOINT),
+        endpoint=sb.get("endpoint", default_endpoint),
         region=sb.get("region", DEFAULT_REGION),
         timeout_s=tc.get("timeout_s", DEFAULT_TIMEOUT_S),
         # `[sandbox] kind = "aws"`: credenciais IAC_AWS_*, sem endpoint, rede com internet.
+        # `"aws-emulator"`: endpoint, chaves e CA da execução corrente do AWS Emulator.
         target=EXECUTORS.get(sb.get("kind"), FlociExecutor).TOOLCHAIN_TARGET,
     )
 
 
 def build_executor(
     cfg: dict[str, Any], toolchain: Toolchain, *, allow_real_aws: bool = False
-) -> FlociExecutor:
+) -> FlociExecutor | AwsEmulatorExecutor:
     """`allow_real_aws` só nos comandos de modalidade, que fazem a limpeza final num `finally`."""
     sb = cfg.get("sandbox", {})
     kind = sb.get("kind", FlociExecutor.KIND)
@@ -65,6 +71,9 @@ def build_executor(
             )
         kwargs = {k: sb[k] for k in ("expected_arn", "baseline_file") if k in sb}
         return RealAwsExecutor(toolchain, **kwargs)
+    if kind == AwsEmulatorExecutor.KIND:
+        keys = ("endpoint", "image", "container", "network", "memory")
+        return AwsEmulatorExecutor(toolchain, **{k: sb[k] for k in keys if k in sb})
     kwargs = {k: sb[k] for k in ("endpoint", "host_endpoint", "container") if k in sb}
     return EXECUTORS[kind](toolchain, **kwargs)
 

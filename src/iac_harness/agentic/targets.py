@@ -1,8 +1,8 @@
-"""Alvo onde o agente age: Floci (emulador) ou AWS real. É a visão do agente sobre um backend
-(`executors.Backend.agent_target`).
+"""Alvo onde o agente age: Floci (emulador), AWS Emulator ou AWS real. É a visão do agente sobre
+um backend (`executors.Backend.agent_target`).
 
 O alvo diz o que o container do agente recebe: variáveis de ambiente (as secretas só pelo nome),
-redes Docker e proxy de egresso.
+montagens só leitura (a CA do AWS Emulator), redes Docker e proxy de egresso.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from typing import Protocol
 
 from iac_harness.executors import final_cleanup
 from iac_harness.executors.aws import RealAwsExecutor
+from iac_harness.executors.aws_emulator import AwsEmulatorExecutor
 from iac_harness.executors.floci import FlociExecutor
 from iac_harness.toolchain import AWS_CREDENTIAL_VARS, Toolchain, host_of
 
@@ -81,6 +82,7 @@ FLOCI_WORKERS = tuple(
 class AgentEnv:
     plain: dict[str, str]  # vão no argv como NOME=valor (nada secreto)
     secret: dict[str, str] = field(default_factory=dict)  # só `-e NOME`; valor no env do cliente
+    mounts: tuple[tuple[str, str], ...] = ()  # (host, container), montados só leitura
 
 
 class Target(Protocol):
@@ -135,6 +137,44 @@ class FlociTarget:
         """Credenciais `test` e endpoint do Floci (as do sandbox_env); nunca as IAC_AWS_*."""
         no_proxy = f"{host_of(self.toolchain.endpoint)},localhost,127.0.0.1"
         return AgentEnv({**self.toolchain.sandbox_env(), **_proxy_env(EGRESS_PROXY, no_proxy)})
+
+    def agent_networks(self) -> list[str]:
+        return [SANDBOX_NETWORK, EGRESS_NETWORK]
+
+    def cleanup(self) -> None:
+        final_cleanup(self.executor)
+
+
+class AwsEmulatorTarget:
+    """AWS Emulator: container novo por reset (pelo executor), na mesma rede interna do Floci."""
+
+    kind = AwsEmulatorExecutor.KIND
+
+    def __init__(self, toolchain: Toolchain, executor: AwsEmulatorExecutor) -> None:
+        if toolchain.target != AwsEmulatorExecutor.TOOLCHAIN_TARGET:
+            raise ValueError("AwsEmulatorTarget exige toolchain com target 'aws-emulator'")
+        self.toolchain = toolchain
+        self.executor = executor
+
+    def reset(self) -> None:
+        self.executor.reset()
+
+    def after_trajectory(self) -> None:
+        """Nada: o próximo reset sobe outro container; o último sai no cleanup."""
+
+    def check_proxy(self) -> None:
+        check_container_running(EGRESS_PROXY_CONTAINER)
+
+    def agent_env(self) -> AgentEnv:
+        """Endpoint, região e CA da execução corrente; as chaves só pelo nome (segredo)."""
+        env = self.toolchain.sandbox_env()
+        secret = {k: env.pop(k) for k in AWS_CREDENTIAL_VARS if k in env}
+        no_proxy = f"{host_of(env['AWS_ENDPOINT_URL'])},localhost,127.0.0.1"
+        return AgentEnv(
+            {**env, **_proxy_env(EGRESS_PROXY, no_proxy)},
+            secret,
+            tuple(self.toolchain.sandbox_mounts()),
+        )
 
     def agent_networks(self) -> list[str]:
         return [SANDBOX_NETWORK, EGRESS_NETWORK]

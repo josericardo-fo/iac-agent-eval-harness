@@ -1,0 +1,43 @@
+# Quickstart no AWS Emulator: o mesmo trial de configs/quickstart-floci.toml, em outro backend.
+# 1 tarefa (mod-sqs-retention) × 2 condições (`none` e `own-rules-v2` = plugin iac-cloud) × Haiku
+# × N=1 = 2 trajetórias. O executor sobe um container novo do emulador a cada trajetória, na rede
+# `iac-sandbox` (criada pelo compose); não há serviço do emulador no compose.
+# Rodar: construir a imagem (`docker build -f docker/aws-emulator.Dockerfile
+# -t iac-harness-aws-emulator:1.0.1213 .`), subir o compose com `--profile agent`, depois
+# `uv run iac-harness agent-run --config configs/quickstart-aws-emulator.toml`, `agent-judge` e
+# `agent-metrics` como no Floci (docs/componentes.md, "AWS Emulator").
+[run]
+name = "quickstart-aws-emulator"
+reps = 1
+runs_dir = "runs"
+
+[modality]
+tasks = ["mod-sqs-retention"]
+
+[agentic]
+agent = "claude-code"
+image = "iac-harness-agent:latest"
+conditions = ["none", "own-rules-v2"]
+models = ["Haiku 5.5"]   # ID aceito pelo gateway (ANTHROPIC_BASE_URL)
+max_turns = 60
+timeout_s = 1200
+workers = 1              # o alvo aws-emulator força 1
+strata_file = "configs/strata.toml"
+
+[judge]
+provider = "anthropic"
+model = "Sonnet 5.5"
+
+[feedback]
+max_chars = 2000
+
+[sandbox]
+kind = "aws-emulator"
+image = "iac-harness-aws-emulator:1.0.1213"
+container = "iac-harness-aws-emulator-1"
+region = "us-east-1"
+
+[toolchain]
+mode = "docker"
+image = "iac-harness-toolchain:latest"
+timeout_s = 180

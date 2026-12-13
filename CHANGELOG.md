@@ -17,6 +17,11 @@ The package version follows these tags (`pyproject.toml`). The `iac-cloud` plugi
 - `collateral` pytest marker, separating the collateral-damage matrix (~7 min) from the fast
   integration tests (~2 min).
 - `AGENTS.md`, the `./scripts/check` gate (ruff check, ruff format --check, pytest) and CI.
+- AWS Emulator backend (`[sandbox] kind = "aws-emulator"`): image built from the signed official
+  RPM (`docker/aws-emulator.Dockerfile`, version 1.0.1213), a fresh container per reset on
+  `iac-sandbox` with telemetry off and no published port, TLS verified against the emulator CA,
+  credentials passed as secrets, provenance in `run_config.json`, and
+  `configs/quickstart-aws-emulator.toml`.
 
 ### Changed
 

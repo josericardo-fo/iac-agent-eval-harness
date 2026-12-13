@@ -84,6 +84,62 @@ def _top_level_alias(body: str) -> str | None:
     return m.group(1) if m else None
 
 
+def provider_override(
+    endpoint: str,
+    aliases: tuple[str, ...] = (),
+    awscc: bool = False,
+    *,
+    backend_name: str = "Floci",
+    fixed_credentials: bool = True,
+    ca_bundle: str | None = None,
+) -> str:
+    """Texto do override de provider que aponta o Terraform para um emulador em `endpoint`.
+
+    Comum ao Floci e ao AWS Emulator (ver `FlociExecutor.override_tf`). `fixed_credentials`
+    grava as credenciais `test` do Floci; sem elas, o provider lê as do ambiente (o AWS Emulator
+    gera chaves por execução, que nunca vão para arquivo). `ca_bundle` acrescenta
+    `custom_ca_bundle` ao provider aws (CA própria do emulador, caminho no container).
+    """
+    creds = (
+        '  access_key                  = "test"\n  secret_key                  = "test"\n'
+        if fixed_credentials
+        else ""
+    )
+    ca = f'  custom_ca_bundle            = "{ca_bundle}"\n' if ca_bundle else ""
+    endpoints = "\n".join(f'    {s} = "{endpoint}"' for s in ENDPOINT_SERVICES)
+    block = (
+        'provider "aws" {{\n{alias}'
+        f"{creds}"
+        "  skip_credentials_validation = true\n"
+        "  skip_requesting_account_id  = true\n"
+        "  skip_metadata_api_check     = true\n"
+        "  s3_use_path_style           = true\n"
+        f"{ca}"
+        "  endpoints {{\n{endpoints}\n  }}\n"
+        "}}\n"
+    )
+    blocks = [block.format(alias="", endpoints=endpoints)]
+    for alias in aliases:
+        line = f'  alias                       = "{alias}"\n'
+        blocks.append(block.format(alias=line, endpoints=endpoints))
+    if awscc:
+        cc_endpoints = "\n".join(f'    {s:<15} = "{endpoint}"' for s in AWSCC_ENDPOINT_SERVICES)
+        cc_creds = (
+            '  access_key              = "test"\n  secret_key              = "test"\n'
+            if fixed_credentials
+            else ""
+        )
+        blocks.append(
+            'provider "awscc" {\n'
+            f"{cc_creds}"
+            "  skip_metadata_api_check = true\n"
+            f"  endpoints = {{\n{cc_endpoints}\n  }}\n"
+            "}\n"
+        )
+    header = f"# Gerado pelo harness: aponta todos os endpoints AWS para o {backend_name}.\n"
+    return header + "\n".join(blocks)
+
+
 def _emulator_image(container: str) -> tuple[str | None, str | None, str | None]:
     """Imagem, ID e RepoDigests do container do emulador (tolerante a falha, como `query`)."""
     image = query(["docker", "inspect", "--format", "{{.Config.Image}}", container])
@@ -137,36 +193,7 @@ class FlociExecutor:
         a região também vem do `AWS_REGION`. Só é emitido quando o artefato usa awscc, para não
         mudar o override das tarefas que só usam aws.
         """
-        endpoints = "\n".join(f'    {s} = "{self.endpoint}"' for s in ENDPOINT_SERVICES)
-        block = (
-            'provider "aws" {{\n{alias}'
-            '  access_key                  = "test"\n'
-            '  secret_key                  = "test"\n'
-            "  skip_credentials_validation = true\n"
-            "  skip_requesting_account_id  = true\n"
-            "  skip_metadata_api_check     = true\n"
-            "  s3_use_path_style           = true\n"
-            "  endpoints {{\n{endpoints}\n  }}\n"
-            "}}\n"
-        )
-        blocks = [block.format(alias="", endpoints=endpoints)]
-        for alias in aliases:
-            line = f'  alias                       = "{alias}"\n'
-            blocks.append(block.format(alias=line, endpoints=endpoints))
-        if awscc:
-            cc_endpoints = "\n".join(
-                f'    {s:<15} = "{self.endpoint}"' for s in AWSCC_ENDPOINT_SERVICES
-            )
-            blocks.append(
-                'provider "awscc" {\n'
-                '  access_key              = "test"\n'
-                '  secret_key              = "test"\n'
-                "  skip_metadata_api_check = true\n"
-                f"  endpoints = {{\n{cc_endpoints}\n  }}\n"
-                "}\n"
-            )
-        header = "# Gerado pelo harness: aponta todos os endpoints AWS para o Floci.\n"
-        return header + "\n".join(blocks)
+        return provider_override(self.endpoint, aliases, awscc)
 
     @staticmethod
     def find_aliases(files: dict[str, str]) -> tuple[str, ...]:

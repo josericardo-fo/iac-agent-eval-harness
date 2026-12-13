@@ -76,3 +76,4 @@ como `<id>-modality-prevalidate`.
 | Config | Para quê | Runs | Status |
 |---|---|---|---|
 | `quickstart-floci.toml` | Quickstart do README: 1 tarefa (`mod-sqs-retention`) × `none`/v2 × Haiku × N=1 no Floci; derivada do `e3-pilot.toml` | nenhum | ativa |
+| `quickstart-aws-emulator.toml` | O mesmo quickstart no AWS Emulator (`[sandbox] kind = "aws-emulator"`) | nenhum registrado | ativa |

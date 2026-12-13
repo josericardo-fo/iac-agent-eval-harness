@@ -105,6 +105,36 @@ def test_task_prevalidate_one_task(floci, tmp_path):
         assert r["ref_exec_ok"] and r["ref_check_pass"] is True, r
 
 
+def test_task_prevalidate_on_aws_emulator(floci, tmp_path):
+    """task-prevalidate no AWS Emulator; a fixture `floci` sobe a rede `iac-sandbox`."""
+    from iac_harness.executors.aws_emulator import DEFAULT_IMAGE
+
+    probe = subprocess.run(
+        ["docker", "image", "inspect", DEFAULT_IMAGE], capture_output=True, check=False
+    )
+    if probe.returncode != 0:
+        pytest.skip(f"imagem {DEFAULT_IMAGE} ausente (docker/aws-emulator.Dockerfile)")
+    text = (ROOT / "configs" / "quickstart-aws-emulator.toml").read_text()
+    config = tmp_path / "task.toml"
+    config.write_text(text.replace('runs_dir = "runs"', f'runs_dir = "{tmp_path / "runs"}"'))
+
+    assert main(["task-prevalidate", "--config", str(config), "--tasks", "mod-sqs-retention"]) == 0
+
+    (jsonl,) = (tmp_path / "runs").glob("*-modality-prevalidate/prevalidation.jsonl")
+    rows = [json.loads(line) for line in jsonl.read_text().splitlines()]
+    assert {r["modality"] for r in rows} == {"terraform", "cli", "boto3"}
+    for r in rows:
+        assert r["baseline_pass"] is False, r
+        assert r["ref_exec_ok"] and r["ref_check_pass"] is True, r
+    containers = subprocess.run(
+        ["docker", "ps", "-aq", "--filter", "name=^iac-harness-aws-emulator-1$"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert containers.stdout.strip() == ""  # final_cleanup removeu o container
+
+
 # ---------- E1: collateral.py de cada tarefa (replay_pair no Floci) ----------
 
 # Sabotagem por tarefa (CLI): efeito colateral que o retrato tem de pegar.

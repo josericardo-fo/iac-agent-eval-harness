@@ -135,6 +135,7 @@ class ClaudeCodeAgent:
             *(a for net in target.agent_networks() for a in ("--network", net)),
             *(a for k, v in env.plain.items() for a in ("-e", f"{k}={v}")),
             *(a for k in secret_env for a in ("-e", k)),
+            *(a for host, cont in env.mounts for a in ("-v", f"{host}:{cont}:ro")),
             "-v", f"{Path(workdir).resolve()}:/work",
             *(a for host, cont in condition.mounts for a in ("-v", f"{host}:{cont}:ro")),
             *(("-v", f"{Path(session_dir).resolve()}:{SESSION_MOUNT}") if session_dir else ()),

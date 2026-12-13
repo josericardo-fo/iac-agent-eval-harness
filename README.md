@@ -35,7 +35,7 @@ Paths are relative to `src/iac_harness/`.
 |---|---|---|
 | Task | directory with request, initial state and verifier | `modalities/tasks/<id>/` ([format](docs/tarefas.md)) |
 | Dataset | set of tasks (IaC-Eval v2, aws-bench, authored, real-world cases, Ambig-IaC) | task id prefixes `task-`, `awsb-`, `mod-`, `amb-`, `real-`, `lay-`… |
-| Backend | where the cloud runs: Floci emulator or a real AWS account | `executors/`, `agentic/targets.py` |
+| Backend | where the cloud runs: Floci emulator, AWS Emulator or a real AWS account | `executors/`, `agentic/targets.py` |
 | Agent | who solves the task | `agentic/agents.py` (`ClaudeCodeAgent`) |
 | Toolkit | what the agent is given: nothing, skill, rules, plugin | `toolkit/toolkits.toml` (registry), `agentic/conditions.py` (`Toolkit`) |
 | Verifier | checks the final state, no LLM | task `check.py` / `check_final.py` |
@@ -73,6 +73,15 @@ docker compose -f docker/compose.yaml --profile agent down
 (`mod-sqs-retention`) under two conditions, `none` and `own-rules-v2` (the distributed toolkit),
 with one model and one repetition: two trials. The real cost per trial is recorded in the
 event (`cost_usd`) and shown by `agent-metrics`.
+
+To run the same trials on the official AWS Emulator, build its image (from the signed RPM) and
+use [`configs/quickstart-aws-emulator.toml`](configs/quickstart-aws-emulator.toml) with the same
+compose profile; the harness starts and removes the emulator container itself:
+
+```bash
+docker build -f docker/aws-emulator.Dockerfile -t iac-harness-aws-emulator:1.0.1213 .
+uv run iac-harness agent-run --config configs/quickstart-aws-emulator.toml
+```
 
 ## Install the toolkit in Claude Code
 

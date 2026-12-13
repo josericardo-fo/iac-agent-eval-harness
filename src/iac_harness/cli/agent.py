@@ -62,6 +62,7 @@ from iac_harness.cli.common import (
 from iac_harness.cli.provenance import _git_provenance, _sandbox_provenance
 from iac_harness.cli.tables import _agent_metrics_table, _agent_summary
 from iac_harness.executors.aws import RealAwsExecutor
+from iac_harness.executors.aws_emulator import AwsEmulatorExecutor
 from iac_harness.executors.floci import UNSUPPORTED_PATTERNS_VERSION
 from iac_harness.feedback import DEFAULT_MAX_CHARS
 from iac_harness.llm import TextModel, build_text_model, default_model
@@ -106,11 +107,14 @@ def _agentic_cfg(cfg: dict[str, Any]) -> dict[str, Any]:
 
 
 def _agent_workers(cfg: dict[str, Any]) -> int:
-    """W workers, um por Floci; o alvo aws roda em série (o sweep é da conta inteira)."""
+    """W workers, um por Floci; os alvos aws (o sweep é da conta inteira) e aws-emulator (um
+    container só, por enquanto) rodam em série."""
     workers = int(cfg["agentic"].get("workers", 1))
-    if cfg.get("sandbox", {}).get("kind") == RealAwsExecutor.KIND:
+    kind = cfg.get("sandbox", {}).get("kind")
+    if kind in (RealAwsExecutor.KIND, AwsEmulatorExecutor.KIND):
         if workers != 1:
-            print(f"aviso: alvo aws força workers = 1 (config pedia {workers})", file=sys.stderr)
+            print(f"aviso: alvo {kind} força workers = 1 (config pedia {workers})",
+                  file=sys.stderr)  # fmt: skip
         return 1
     if not 1 <= workers <= len(FLOCI_WORKERS):
         raise SystemExit(f"erro: workers deve estar entre 1 e {len(FLOCI_WORKERS)}")

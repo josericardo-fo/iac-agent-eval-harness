@@ -4,21 +4,27 @@ from __future__ import annotations
 
 import pytest
 
-from iac_harness.agentic.targets import AwsTarget, FlociTarget
+from iac_harness.agentic.targets import AwsEmulatorTarget, AwsTarget, FlociTarget
 from iac_harness.cli.common import EXECUTORS, build_executor, build_toolchain
 from iac_harness.cli.provenance import _sandbox_provenance
 from iac_harness.executors import floci
 from iac_harness.executors.aws import RealAwsExecutor
+from iac_harness.executors.aws_emulator import AwsEmulatorExecutor
 from iac_harness.executors.floci import FlociExecutor
 from iac_harness.toolchain import Toolchain
 from test_real_aws import ARN, _StsToolchain, iac_env  # noqa: F401 (fixture)
 
 
 def test_registry_maps_kind_to_backend_and_toolchain_target():
-    assert EXECUTORS == {"floci": FlociExecutor, "aws": RealAwsExecutor}
+    assert EXECUTORS == {
+        "floci": FlociExecutor,
+        "aws": RealAwsExecutor,
+        "aws-emulator": AwsEmulatorExecutor,
+    }
     assert {k: cls.TOOLCHAIN_TARGET for k, cls in EXECUTORS.items()} == {
         "floci": "emulator",
         "aws": "aws",
+        "aws-emulator": "aws-emulator",
     }
 
 
@@ -43,6 +49,14 @@ def test_aws_backend_provides_its_agent_target(iac_env):  # noqa: F811
     executor = RealAwsExecutor(tc, expected_arn=ARN)
     target = executor.agent_target()
     assert type(target) is AwsTarget and target.kind == "aws"
+    assert target.toolchain is tc and target.executor is executor
+
+
+def test_aws_emulator_backend_provides_its_agent_target():
+    tc = Toolchain(mode="docker", target="aws-emulator")
+    executor = AwsEmulatorExecutor(tc)
+    target = executor.agent_target()
+    assert type(target) is AwsEmulatorTarget and target.kind == "aws-emulator"
     assert target.toolchain is tc and target.executor is executor
 
 

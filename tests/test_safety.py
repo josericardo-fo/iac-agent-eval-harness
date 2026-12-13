@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from iac_harness.executors.aws_emulator import AwsEmulatorExecutor
 from iac_harness.executors.floci import FlociExecutor
 from iac_harness.toolchain import EndpointNotAllowedError, Toolchain
 
@@ -72,3 +73,30 @@ def test_agent_worker_floci_hosts_are_allowed():
     # E3: um Floci por worker (floci, floci2, floci3, floci4), todos na rede interna
     for host in ("floci", "floci2", "floci3", "floci4"):
         FlociExecutor(Toolchain(mode="local"), endpoint=f"http://{host}:4566")
+
+
+def test_floci_rejects_aws_emulator_host():
+    with pytest.raises(EndpointNotAllowedError):
+        FlociExecutor(Toolchain(mode="local"), endpoint="http://aws-emulator:4566")
+    with pytest.raises(EndpointNotAllowedError):
+        Toolchain(mode="local", endpoint="https://aws-emulator:9297")
+
+
+def test_aws_emulator_host_is_allowed():
+    AwsEmulatorExecutor(Toolchain(mode="docker", target="aws-emulator"))
+    Toolchain(mode="docker", target="aws-emulator", endpoint="https://aws-emulator:9297")
+
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "https://s3.amazonaws.com",
+        "https://169.254.169.254",
+        "https://aws-emulator.evil.com:9297",
+        "https://aws-emulator.amazonaws.com",
+        "https://evil-aws-emulator:9297",
+    ],
+)
+def test_aws_emulator_rejects_real_aws_metadata_and_lookalikes(endpoint):
+    with pytest.raises(EndpointNotAllowedError):
+        AwsEmulatorExecutor(Toolchain(mode="docker", target="aws-emulator"), endpoint=endpoint)

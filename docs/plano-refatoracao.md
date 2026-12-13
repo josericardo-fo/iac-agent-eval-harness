@@ -124,14 +124,15 @@ gravados nos eventos.
 O levantamento sem agente já roda o emulador (`docs/cloudopsbench-aws-emulator.md`); esta fase
 leva isso para o harness, ao lado do Floci, pelo contrato `Backend`.
 
-- [ ] Imagem do emulador construída do RPM oficial com assinatura conferida (como em
+- [x] Imagem do emulador construída do RPM oficial com assinatura conferida (como em
   `data/cloudopsbench-survey/aws-emulator-build/`), versão fixada; Dockerfile em `docker/`.
-- [ ] Executor `aws-emulator`: alvo do agente, credenciais e CA geradas pelo emulador
+- [x] Executor `aws-emulator`: alvo do agente, credenciais e CA geradas pelo emulador
   (`AWS_CA_BUNDLE` e `SSL_CERT_FILE`), reset por container novo por trial (o emulador não tem
   reset), procedência (versão e digest da imagem local) no `run_config.json`.
-- [ ] Serviço no `docker/compose.yaml` na rede interna, sem internet, telemetria desligada.
-- [ ] `configs/quickstart-aws-emulator.toml` e um trial com uma task própria (`mod-sqs-retention`).
-- [ ] Teste de integração equivalente ao do Floci.
+- [x] Container do AWS Emulator gerenciado pelo executor (não há serviço no compose): criado a
+  cada reset na rede `iac-sandbox`, sem internet, telemetria desligada e sem porta no host.
+- [x] `configs/quickstart-aws-emulator.toml` e um trial com uma task própria (`mod-sqs-retention`).
+- [x] Teste de integração equivalente ao do Floci.
 
 ### Fase 3: tasks no formato CloudOpsBench (feature)
 
@@ -245,3 +246,4 @@ tasks também pelo Harbor e comparar agentes.
 | 12/12/2026 | AWS Emulator como backend principal; Floci como segunda opinião; Vera fora | 33/45 contra 13/45 no levantamento sem agente; oficial, CC0, sem licença paga, roda sem internet |
 | 12/12/2026 | Experimentos antigos não migram para `experiments/`; integração do CloudOpsBench antes da reorganização | evita organizar o que pode ser descartado; a integração destrava a pesquisa |
 | 13/12/2026 | Fase 1: `_first_attempt` foi para o núcleo `metrics.py` (com `_block`), não para `index_runs.py`; o script importa de lá | o `_block` que o agente usa chama `_first_attempt`; copiar a função duplicaria a definição de 1ª tentativa |
+| 13/12/2026 | Fase 2: o executor cria o container do AWS Emulator a cada reset (sem serviço no compose); endpoint pelo IP do container, sem porta no host | o emulador não tem reset; o certificado dele só cobre localhost e o IP de bind, então `https://aws-emulator` não passaria na verificação TLS |

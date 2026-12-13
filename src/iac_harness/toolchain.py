@@ -1,7 +1,8 @@
 """Execução de terraform/opa: em container na rede `iac-sandbox` (padrão) ou local (dev).
 
 Alvo `emulator` (padrão): credenciais `test` e endpoint do emulador. Alvo `aws`: credenciais
-`IAC_AWS_*` do ambiente, sem endpoint, na rede `bridge` (com internet).
+`IAC_AWS_*` do ambiente, sem endpoint, na rede `bridge` (com internet). Alvo `aws-emulator`:
+endpoint HTTPS, chaves e CA gerados pelo AWS Emulator a cada reset (`EmulatorSession`).
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import subprocess
 import sys
 import uuid
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -24,8 +26,14 @@ DEFAULT_ENDPOINT = "http://floci:4566"
 DEFAULT_ALLOWED_HOSTS = (
     "floci", "floci2", "floci3", "floci4", "localhost", "127.0.0.1",
 )  # fmt: skip
+# Alvo aws-emulator: só o nome lógico na rede interna (executors/aws_emulator.py). O endpoint
+# efetivo é o IP do container, validado no reset (privado, sem loopback nem link-local).
+AWS_EMULATOR_ALLOWED_HOSTS = ("aws-emulator",)
 DEFAULT_REGION = "us-east-1"
-TARGETS = ("emulator", "aws")
+TARGETS = ("emulator", "aws", "aws-emulator")
+AWS_EMULATOR_ENDPOINT = "https://aws-emulator:9297"
+# Caminho da CA do AWS Emulator dentro dos containers (toolchain e agente), montada só leitura.
+EMULATOR_CA_MOUNT = "/etc/iac-harness/aws-emulator-ca.pem"
 # Alvo aws: rede com internet e credenciais vindas destas variáveis do host.
 AWS_NETWORK = "bridge"
 AWS_CREDENTIAL_VARS = {
@@ -39,6 +47,22 @@ _LOCAL_PASSTHROUGH = ("PATH", "HOME", "TF_CLI_CONFIG_FILE", "TF_PLUGIN_CACHE_DIR
 
 class EndpointNotAllowedError(ValueError):
     pass
+
+
+@dataclass(frozen=True)
+class EmulatorSession:
+    """Uma execução do AWS Emulator: endpoint (IP do container), CA (arquivo no host) e chaves.
+
+    As chaves valem só para essa execução e nunca vão para argv nem para arquivo.
+    """
+
+    endpoint: str
+    ca_file: Path
+    access_key_id: str
+    secret_access_key: str
+
+    def __repr__(self) -> str:  # o segredo nunca aparece em log nem em traceback
+        return f"EmulatorSession(endpoint={self.endpoint!r}, ca_file={str(self.ca_file)!r})"
 
 
 def host_of(url: str) -> str:
@@ -70,6 +94,9 @@ class Toolchain:
             raise ValueError(f"toolchain.mode inválido: {mode!r} (use 'docker' ou 'local')")
         if target not in TARGETS:
             raise ValueError(f"toolchain.target inválido: {target!r} (use um de {TARGETS})")
+        if target == "aws-emulator" and mode != "docker":
+            # O emulador só existe na rede interna do Docker; a CA fica num caminho do container.
+            raise ValueError("alvo aws-emulator exige toolchain.mode = 'docker'")
         if target == "aws":
             missing = [v for v in AWS_CREDENTIAL_VARS.values() if not os.environ.get(v)]
             if missing:
@@ -78,6 +105,8 @@ class Toolchain:
                     "(ex.: set -a; source .env; set +a)"
                 )
             network = AWS_NETWORK
+        elif target == "aws-emulator":
+            check_endpoint_allowed(endpoint, (*DEFAULT_ALLOWED_HOSTS, *AWS_EMULATOR_ALLOWED_HOSTS))
         else:
             check_endpoint_allowed(endpoint)
         self.target = target
@@ -87,12 +116,18 @@ class Toolchain:
         self.image = image
         self.network = network
         self.timeout_s = timeout_s
+        # Alvo aws-emulator: preenchida pelo executor a cada reset (container novo).
+        self.emulator_session: EmulatorSession | None = None
 
     def sandbox_env(self) -> dict[str, str]:
         """Variáveis de AWS/Terraform enviadas à ferramenta; credenciais do host nunca entram.
 
-        No alvo aws, só entram as `IAC_AWS_*` (renomeadas), sem `AWS_ENDPOINT_URL`.
+        No alvo aws, só entram as `IAC_AWS_*` (renomeadas), sem `AWS_ENDPOINT_URL`. No alvo
+        aws-emulator, as chaves e a CA da execução corrente (`emulator_session`); antes do primeiro
+        reset, só endpoint e região (sem credenciais, nada alcança uma nuvem).
         """
+        if self.target == "aws-emulator":
+            return self._aws_emulator_env()
         if self.target == "aws":
             return {
                 **{k: os.environ[v] for k, v in AWS_CREDENTIAL_VARS.items()},
@@ -111,6 +146,35 @@ class Toolchain:
             "AWS_EC2_METADATA_DISABLED": "true",
             "TF_IN_AUTOMATION": "1",
         }
+
+    def _aws_emulator_env(self) -> dict[str, str]:
+        session = self.emulator_session
+        env = {
+            "AWS_REGION": self.region,
+            "AWS_DEFAULT_REGION": self.region,
+            "AWS_ENDPOINT_URL": session.endpoint if session else self.endpoint,
+            "AWS_EC2_METADATA_DISABLED": "true",
+            # Sem prefixo no host do endpoint (ex.: `data-<ip>`), que não chegaria ao emulador.
+            "AWS_DISABLE_HOST_PREFIX_INJECTION": "true",
+            "TF_IN_AUTOMATION": "1",
+        }
+        if session is None:
+            return env
+        return {
+            **env,
+            # CA própria do emulador: AWS CLI/boto3/Terraform, Python (ssl, requests) e curl.
+            "AWS_CA_BUNDLE": EMULATOR_CA_MOUNT,
+            "SSL_CERT_FILE": EMULATOR_CA_MOUNT,
+            "REQUESTS_CA_BUNDLE": EMULATOR_CA_MOUNT,
+            "AWS_ACCESS_KEY_ID": session.access_key_id,
+            "AWS_SECRET_ACCESS_KEY": session.secret_access_key,
+        }
+
+    def sandbox_mounts(self) -> list[tuple[str, str]]:
+        """(host, container) montados só leitura: a CA do AWS Emulator, quando há execução."""
+        if self.target != "aws-emulator" or self.emulator_session is None:
+            return []
+        return [(str(self.emulator_session.ca_file), EMULATOR_CA_MOUNT)]
 
     def _local_env(self) -> dict[str, str]:
         """Env montado do zero: só o mínimo do host (sem os.environ inteiro) + sandbox_env."""
@@ -138,16 +202,18 @@ class Toolchain:
         name = f"iac-harness-{uuid.uuid4().hex[:12]}"
         env = self.sandbox_env()
         # Segredo nunca na linha de comando: `-e NOME` e o valor no env do cliente docker.
-        secrets = AWS_CREDENTIAL_VARS if self.target == "aws" else {}
+        secrets = AWS_CREDENTIAL_VARS if self.target in ("aws", "aws-emulator") else {}
         cmd = [
             "docker", "run", "--rm", "--name", name,
             "--network", self.network,
             *(a for k, v in env.items() for a in ("-e", k if k in secrets else f"{k}={v}")),
+            *(a for host, cont in self.sandbox_mounts() for a in ("-v", f"{host}:{cont}:ro")),
             "-v", f"{workdir}:/work",
             "-w", "/work",
             self.image, *args,
         ]  # fmt: skip
-        kwargs = {"env": {**os.environ, **{k: env[k] for k in secrets}}} if secrets else {}
+        secret_env = {k: env[k] for k in secrets if k in env}
+        kwargs = {"env": {**os.environ, **secret_env}} if secret_env else {}
         try:
             return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, **kwargs)
         except subprocess.TimeoutExpired:
