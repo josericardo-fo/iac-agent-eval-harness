@@ -25,7 +25,7 @@ Os nomes seguem o vocabulário da seção 4 do [plano-framework.md](plano-framew
 
 | Termo | Papel | Nome atual |
 |---|---|---|
-| Task | pedido, estado inicial e verificador | `modalities/tasks/<id>/` ([tarefas.md](tarefas.md)) |
+| Task | pedido, estado inicial e verificador | `tasks/<id>/` ([tarefas.md](tarefas.md)) |
 | Dataset | conjunto de tasks | prefixos do id; Ambig-IaC via `[modality] dataset` |
 | Backend | onde a nuvem roda (Floci ou AWS real) | `executors/`, `agentic/targets.py` |
 | Agent | quem resolve a task | `agentic/agents.py` (`ClaudeCodeAgent`) |

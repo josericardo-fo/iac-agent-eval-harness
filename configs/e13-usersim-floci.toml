@@ -9,7 +9,7 @@ reps = 1
 runs_dir = "runs"
 
 [modality]
-tasks_dir = "tests/fixtures/user-sim-tasks"   # padrão: o catálogo em src/.../modalities/tasks
+tasks_dir = "tests/fixtures/user-sim-tasks"   # padrão: o catálogo em tasks/
 tasks = ["sim-fixture-bucket"]
 
 [agentic]

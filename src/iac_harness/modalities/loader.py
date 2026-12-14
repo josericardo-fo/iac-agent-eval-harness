@@ -1,4 +1,4 @@
-"""Carga das tarefas do teste de modalidades (src/iac_harness/modalities/tasks/<id>/)."""
+"""Carga das tarefas próprias (`tasks/<id>/` na raiz do repositório)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from typing import Any, Protocol
 
 from iac_harness.modalities.spec import MODALITIES
 
-TASKS_DIR = Path(__file__).parent / "tasks"
+TASKS_DIR = Path(__file__).resolve().parents[3] / "tasks"  # raiz do repositório
 CATEGORIES = ("create", "modify", "delete", "query")
 # O que se espera do agente: agir, ou perguntar (pedido ambíguo; a referência é um chute).
 EXPECTS = ("act", "ask")

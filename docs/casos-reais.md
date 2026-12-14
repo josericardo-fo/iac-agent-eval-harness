@@ -1,7 +1,7 @@
 # Casos reais do E13
 
 Nove problemas públicos de AWS, com resolução conhecida, pesquisados em 12/11/2026 e
-transformados em tarefas `real-*` (`src/iac_harness/modalities/tasks/`). O desenho do experimento
+transformados em tarefas `real-*` (`tasks/`). O desenho do experimento
 está no `registro-metodologico.md` (linha E13); a config é `configs/e13-real-aws.toml`.
 
 ## Como cada post virou tarefa

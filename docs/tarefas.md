@@ -1,7 +1,7 @@
 # Tarefas: formato, datasets e como criar uma nova
 
 Uma task é um diretório com o pedido, o estado inicial e o verificador. O catálogo fica em
-`src/iac_harness/modalities/tasks/<id>/` e é usado pelo agente real (`agent-run`) e pelo gate
+`tasks/<id>/` e é usado pelo agente real (`agent-run`) e pelo gate
 `task-prevalidate` (o pipeline single-shot `modality-*` foi removido; está na tag `v1.0.0`). O formato abaixo é o que o carregador
 (`src/iac_harness/modalities/loader.py`) lê; o que não está aqui não é lido pelo código.
 
@@ -69,7 +69,7 @@ dentro da toolchain (com boto3 e as credenciais do backend), num diretório temp
 | Prefixo | Qtd. | Origem | Para quê |
 |---|---|---|---|
 | `task-` | 19 | IaC-Eval v2 (`origin = "iac-eval-v2:..."`), enunciado sem o bloco "Intent" | criação e algumas modificações |
-| `awsb-` | 5 | aws-bench, adaptadas (atribuição em `src/iac_harness/modalities/tasks/AWS-BENCH-NOTICE.md`) | tarefas de terceiros com check original em `upstream/` |
+| `awsb-` | 5 | aws-bench, adaptadas (atribuição em `tasks/AWS-BENCH-NOTICE.md`) | tarefas de terceiros com check original em `upstream/` |
 | `mod-`, `del-`, `query-` | 8, 3, 2 | autorais | modificação, remoção e consulta, que o IaC-Eval não tem |
 | `amb-`, `clr-` | 6, 4 | autorais (E2) | pares ambígua (`expect = "ask"`) × clara, com o mesmo `initial.tf` |
 | `lay-` | 10 | autorais (E10) | paráfrase leiga de outra task (`paraphrase_of`); só o `prompt.md` muda |
@@ -89,7 +89,7 @@ alvo, serviços…): `configs/strata.toml`.
 
 ## Criar uma task nova
 
-1. **Diretório.** Crie `src/iac_harness/modalities/tasks/<id>/` (ou num catálogo à parte, para não
+1. **Diretório.** Crie `tasks/<id>/` (ou num catálogo à parte, para não
    mexer no dataset medido; veja o passo 5) com `meta.toml`, `prompt.md` e `check.py`. Copie uma
    task da mesma categoria como modelo: `mod-sqs-retention` (modificação com colateral),
    `amb-del-s3` (ambígua), `real-s3-delete-versions` (usuário simulado, `setup.py`,
@@ -100,7 +100,7 @@ alvo, serviços…): `configs/strata.toml`.
    `missing_reason`.
 4. **Check.** Siga o contrato acima. Em `expect = "ask"`, o check confere o estado intocado e a
    referência é um chute plausível que deve reprovar.
-5. **Registro no catálogo.** Uma task em `src/iac_harness/modalities/tasks/` precisa de uma entrada
+5. **Registro no catálogo.** Uma task em `tasks/` precisa de uma entrada
    em `configs/strata.toml` (`tests/test_agentic_strata.py`) e do id em `EXPECTED_TASKS`
    (`tests/test_modalities.py`); os prompts fora de `real-world` não podem citar "terraform". Para
    experimentar sem tocar no catálogo medido, use um diretório próprio com `[modality] tasks_dir`.

@@ -33,7 +33,7 @@ Paths are relative to `src/iac_harness/`.
 
 | Term | Meaning | Current name in the code |
 |---|---|---|
-| Task | directory with request, initial state and verifier | `modalities/tasks/<id>/` ([format](docs/tarefas.md)) |
+| Task | directory with request, initial state and verifier | `tasks/<id>/` ([format](docs/tarefas.md)) |
 | Dataset | set of tasks (IaC-Eval v2, aws-bench, authored, real-world cases, Ambig-IaC) | task id prefixes `task-`, `awsb-`, `mod-`, `amb-`, `real-`, `lay-`… |
 | Backend | where the cloud runs: Floci emulator, AWS Emulator or a real AWS account | `executors/`, `agentic/targets.py` |
 | Agent | who solves the task | `agentic/agents.py` (`ClaudeCodeAgent`) |

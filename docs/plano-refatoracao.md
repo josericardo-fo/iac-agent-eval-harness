@@ -158,9 +158,11 @@ As tasks do CloudOpsBench usam o layout Harbor (`instruction.md`, `task.toml`,
 
 ### Fase 4: separar framework, dataset e experimentos (reduzida)
 
-- [ ] `src/iac_harness/modalities/tasks/` → `tasks/` na raiz. `TASKS_DIR` passa a ser resolvido
+- [x] `src/iac_harness/modalities/tasks/` → `tasks/` na raiz. `TASKS_DIR` passa a ser resolvido
   pela config (`[modality] tasks_dir`, já existe) com padrão `tasks/`; atualizar `pyproject.toml`
   (exclusão do ruff), `docs/tarefas.md`, `docs/datasets.md`, `docs/casos-reais.md`, README.
+  O padrão é `tasks/` relativo à raiz do repositório (como o `toolkit/` em
+  `agentic/conditions.py`), não ao cwd.
 - [ ] Código restante de `modalities/` → `iac_harness/task/` (modelo, carga, checks, execução,
   validação). `agentic/` mantém o nome até a decisão 7.2.
 - [ ] `experiments/_template/` e `experiments/d1-habitos-cloudopsbench/`. Os experimentos

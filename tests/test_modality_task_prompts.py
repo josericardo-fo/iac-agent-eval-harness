@@ -11,7 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 CSV_PATH = ROOT / "data" / "iac_eval_v2_defefc108d437f5659f40be66fc863833e9c96fb.csv"
-TASKS_DIR = ROOT / "src" / "iac_harness" / "modalities" / "tasks"
+TASKS_DIR = ROOT / "tasks"
 ORIGIN_PREFIX = "iac-eval-v2:"
 
 

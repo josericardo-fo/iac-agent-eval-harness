@@ -1,7 +1,7 @@
 """TaskSource: de onde vêm as tarefas de um run (diretório de tarefas ou adapter de dataset).
 
 A config escolhe a fonte por `[modality] dataset` (chave de `TASK_SOURCES`); sem ela, as tarefas
-vêm de um diretório (`[modality] tasks_dir`, padrão `modalities/tasks/`).
+vêm de um diretório (`[modality] tasks_dir`, padrão `tasks/` na raiz).
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ class TaskSource(Protocol):
 
 @dataclass(frozen=True)
 class DirectorySource:
-    """Um diretório com uma pasta por tarefa (`modalities/tasks/` é um deles)."""
+    """Um diretório com uma pasta por tarefa (`tasks/` na raiz é um deles)."""
 
     root: Path = TASKS_DIR
 

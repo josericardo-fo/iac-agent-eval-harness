@@ -43,7 +43,7 @@ com as mesmas funções e nomes (Wilson, McNemar exato + Holm, bootstrap pareado
 ### Tarefas autorais (modalidades)
 - **Fonte:** este repositório (`origin = "authored"`, ou `"harness"` nas 3 primeiras).
 - **Tarefas:** 13: 8 de modificação, 3 de remoção e 2 de consulta
-  (`src/iac_harness/modalities/tasks/`).
+  (`tasks/`).
 - **Por quê:** o IaC-Eval só tem criação. Modificação, remoção e consulta são os casos em que o
   paper de referência (Yang et al., 2025) prevê diferença entre modalidades.
 - **Validação:** o estado inicial reprova e a referência passa nas 3 modalidades, no Floci e no
@@ -52,7 +52,7 @@ com as mesmas funções e nomes (Wilson, McNemar exato + Holm, bootstrap pareado
 ### aws-bench (AWS, 2026)
 - **Fonte:** https://github.com/aws-bench/aws-bench-datasets, commit
   `73f814af0f3ba381e1a797801333ad4478b78971`, Apache-2.0. Atribuição e lista de arquivos
-  copiados em `src/iac_harness/modalities/tasks/AWS-BENCH-NOTICE.md`.
+  copiados em `tasks/AWS-BENCH-NOTICE.md`.
 - **Tarefas no dataset:** 134 (99 de consulta, julgadas por LLM; 35 de mudança, com `check.py`
   em boto3 sobre o estado da conta).
 - **Em uso:** 5 tarefas de `compute-and-data`, só na AWS real (`tasks/awsb-<nome>/`):
