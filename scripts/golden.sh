@@ -21,7 +21,7 @@ CASES=(
   "agent-metrics-e13-table|agent-metrics $R/20261114T194733-e13-real-aws --format table"
   "agent-metrics-e13-luna|agent-metrics $R/20261114T194733-e13-real-aws --judge-file judge-luna.jsonl --format json"
   "agent-metrics-e10-table|agent-metrics $R/20261112T172414-e10-lay-haiku --format table"
-  "agent-metrics-e16-json|agent-metrics $R/20261116T125901-e16-ambig-iac --format json"
+  "agent-metrics-e16-json|agent-metrics $R/20261116T125901-e16-ambig-iac --format json --metrics-config configs/e16-ambig-iac.toml"
   "agent-metrics-e13floci-json|agent-metrics $R/20261112T181628-e13-usersim-floci --format json"
   "agent-metrics-compare|agent-metrics $R/20261106T170449-e3-agent-sonnet --compare $R/20261109T163420-e3-agent-aws --format json"
   "questions-report|agent-questions-report $R/20261106T143311-e3-agent-haiku $R/20261106T170449-e3-agent-sonnet $R/20261112T172414-e10-lay-haiku"

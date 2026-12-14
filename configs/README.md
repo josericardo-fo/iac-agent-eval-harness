@@ -5,6 +5,11 @@ está em uso. As configs antigas ficam aqui porque os documentos citam o caminho
 estão em `runs/` (fora do git). Os números de experimento (E1–E4, E10–E19) seguem o
 `docs/registro-metodologico.md` (ver "Experimentos" no topo dele).
 
+**Seção `[metrics]`** (opcional, lida pelo `agent-metrics`): `baseline` é a condição de referência
+das comparações (padrão `none`); `pairs` são os pares `[base, outra]` das notas parciais (padrão:
+cada condição × `baseline`). Run gravado antes dela: `agent-metrics --metrics-config <config>`
+(ex.: o E16, com `configs/e16-ambig-iac.toml`).
+
 **Status:** **ativa** = ainda vale para runs novos ou para métricas; **histórica** = de uma fase
 encerrada, só para reproduzir; **base** = nunca rodou sozinha, as outras derivam dela.
 

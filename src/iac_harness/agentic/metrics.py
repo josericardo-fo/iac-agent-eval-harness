@@ -11,6 +11,7 @@ import json
 import random
 import statistics
 from collections import Counter
+from collections.abc import Sequence
 from typing import Any
 
 from iac_harness.agentic.judge import KINDS
@@ -33,7 +34,8 @@ from iac_harness.metrics import (
     paired_bootstrap,
 )
 
-BASELINE_CONDITION = "none"
+# Condição de referência padrão (sem toolkit); um experimento troca em `[metrics] baseline`.
+DEFAULT_BASELINE = "none"
 TOKEN_FIELDS = (*_EVENT_TOKEN_FIELDS, "total")
 # Chaves do _block que valem para o agente (tentativas, repair e local-exec são das modalidades).
 _BLOCK_KEYS = (
@@ -143,18 +145,20 @@ def _strata_values(e: Row, axis: str) -> list[Any]:
     return [str(v) for v in value] if isinstance(value, list) else [str(value)]
 
 
-def _vs_none(rows: list[Row], n_boot: int, seed: int) -> dict[str, list[dict[str, Any]]]:
-    """Cada condição × `none`, pareado por tarefa (mesmo modelo). Holm dentro de cada métrica.
+def _vs_none(
+    rows: list[Row], n_boot: int, seed: int, baseline: str = DEFAULT_BASELINE
+) -> dict[str, list[dict[str, Any]]]:
+    """Cada condição × `baseline`, pareado por tarefa (mesmo modelo). Holm dentro de cada métrica.
 
     McNemar com a tarefa como unidade (maioria das reps, como nas modalidades); bootstrap pareado
-    da taxa por tarefa e dos tokens médios por tarefa (diferença = condição - none).
+    da taxa por tarefa e dos tokens médios por tarefa (diferença = condição - baseline).
     """
     judged = [e for e in rows if e.get("success") is not None]
     by_cond = {
         c: [e for e in judged if e["condition"] == c] for c in {e["condition"] for e in rows}
     }
-    base = by_cond.get(BASELINE_CONDITION, [])
-    others = sorted(c for c in by_cond if c != BASELINE_CONDITION)
+    base = by_cond.get(baseline, [])
+    others = sorted(c for c in by_cond if c != baseline)
     out: dict[str, list[dict[str, Any]]] = {}
     for name, ok in (
         ("success", lambda e: bool(e["success"])),
@@ -173,7 +177,7 @@ def _vs_none(rows: list[Row], n_boot: int, seed: int) -> dict[str, list[dict[str
             )  # fmt: skip
             cmps.append(
                 {
-                    "pair": f"{BASELINE_CONDITION}x{cond}",
+                    "pair": f"{baseline}x{cond}",
                     "n_pairs": len(keys),
                     "only_first": only_x,
                     "only_second": only_y,
@@ -194,22 +198,27 @@ def _vs_none(rows: list[Row], n_boot: int, seed: int) -> dict[str, list[dict[str
             n_boot, seed,
         )  # fmt: skip
         out["total_tokens"].append(
-            {"pair": f"{BASELINE_CONDITION}x{cond}", "diff_mean": diff, "diff_ci95": [lo, hi]}
+            {"pair": f"{baseline}x{cond}", "diff_mean": diff, "diff_ci95": [lo, hi]}
         )
     return out
 
 
-def _by_condition(rows: list[Row]) -> tuple[list[Row], dict[str, list[Row]]]:
-    """(trajetórias julgadas de `none`, {condição: julgadas}) das demais condições."""
+def _by_condition(rows: list[Row], baseline: str) -> tuple[list[Row], dict[str, list[Row]]]:
+    """(trajetórias julgadas de `baseline`, {condição: julgadas}) das demais condições."""
     judged = [e for e in rows if e.get("success") is not None]
-    others = sorted({e["condition"] for e in judged} - {BASELINE_CONDITION})
-    base = [e for e in judged if e["condition"] == BASELINE_CONDITION]
+    others = sorted({e["condition"] for e in judged} - {baseline})
+    base = [e for e in judged if e["condition"] == baseline]
     return base, {c: [e for e in judged if e["condition"] == c] for c in others}
 
 
-def _per_task_vs_none(rows: list[Row]) -> dict[str, list[dict[str, Any]]]:
-    """Por condição: cada tarefa com sucesso pela maioria das reps e tokens médios × `none`."""
-    base, by_cond = _by_condition(rows)
+def _per_task_vs_none(
+    rows: list[Row], baseline: str = DEFAULT_BASELINE
+) -> dict[str, list[dict[str, Any]]]:
+    """Por condição: cada tarefa com sucesso pela maioria das reps e tokens médios × `baseline`.
+
+    As chaves `none_*` são o formato gravado da saída: valem para qualquer `baseline`.
+    """
+    base, by_cond = _by_condition(rows, baseline)
     base_ok = _task_majority(base, _success)
     base_tok = _per_task(base, lambda e: e["total_tokens"])
     out: dict[str, list[dict[str, Any]]] = {}
@@ -230,10 +239,10 @@ def _per_task_vs_none(rows: list[Row]) -> dict[str, list[dict[str, Any]]]:
     return out
 
 
-def _easy_harm(rows: list[Row]) -> dict[str, dict[str, Any]]:
-    """Piora nas tarefas fáceis (Nekrasov; SkillsBench): `none` acerta em todas as reps e a
+def _easy_harm(rows: list[Row], baseline: str = DEFAULT_BASELINE) -> dict[str, dict[str, Any]]:
+    """Piora nas tarefas fáceis (Nekrasov; SkillsBench): `baseline` acerta em todas as reps e a
     condição falha pela maioria."""
-    base, by_cond = _by_condition(rows)
+    base, by_cond = _by_condition(rows, baseline)
     easy = {e["task_id"] for e in base} - {e["task_id"] for e in base if not _success(e)}
     out: dict[str, dict[str, Any]] = {}
     for cond, cond_rows in by_cond.items():
@@ -379,8 +388,6 @@ def judge_pair_agreement(events: list[Row], a: list[Row], b: list[Row]) -> dict[
 
 
 PARTIAL_SCORES = ("rego_frac", "type_f1")
-# (base, outra): diferença = outra - base (como as demais comparações do módulo).
-PARTIAL_PAIRS = (("own-rules-v2", "own-rules-v3"), (BASELINE_CONDITION, "own-rules-v3"))
 
 
 def _final_check_details(e: Row) -> Row:
@@ -394,9 +401,12 @@ def _final_check_details(e: Row) -> Row:
     return details if isinstance(details, dict) else {}
 
 
-def partial_scores(rows: list[Row], n_boot: int, seed: int) -> dict[str, Any] | None:
-    """Notas parciais do oráculo do dataset por condição e v3 × v2 / v3 × none (bootstrap pareado).
+def partial_scores(
+    rows: list[Row], n_boot: int, seed: int, pairs: Sequence[tuple[str, str]]
+) -> dict[str, Any] | None:
+    """Notas parciais do oráculo do dataset por condição e por par (bootstrap pareado).
 
+    `pairs`: (base, outra), diferença = outra - base (como as demais comparações do módulo).
     None se nenhuma trajetória trouxe `rego_frac` nos detalhes do check final.
     """
     scored = [{**e, "_scores": _final_check_details(e)} for e in rows]
@@ -413,7 +423,7 @@ def partial_scores(rows: list[Row], n_boot: int, seed: int) -> dict[str, Any] | 
         out["mean"][cond] = {
             name: _mean(list(per_task(cond, name).values())) for name in PARTIAL_SCORES
         }
-    for base, other in PARTIAL_PAIRS:
+    for base, other in pairs:
         if base not in conditions or other not in conditions:
             continue
         for name in PARTIAL_SCORES:
@@ -426,10 +436,20 @@ def partial_scores(rows: list[Row], n_boot: int, seed: int) -> dict[str, Any] | 
     return out
 
 
+def _baseline_pairs(rows: list[Row], baseline: str) -> list[tuple[str, str]]:
+    """Padrão de `[metrics] pairs`: cada condição × `baseline`."""
+    return [(baseline, c) for c in sorted({e["condition"] for e in rows} - {baseline})]
+
+
 def compute_agent_metrics(
-    finals: list[Row], n_boot: int = BOOTSTRAP_ITERATIONS, seed: int = BOOTSTRAP_SEED
-) -> dict[str, Any]:
-    """`finals` já com o juiz aplicado (merge_judgments). Falhas do harness ficam de fora."""
+    finals: list[Row], n_boot: int = BOOTSTRAP_ITERATIONS, seed: int = BOOTSTRAP_SEED,
+    baseline: str = DEFAULT_BASELINE, pairs: Sequence[tuple[str, str]] | None = None,
+) -> dict[str, Any]:  # fmt: skip
+    """`finals` já com o juiz aplicado (merge_judgments). Falhas do harness ficam de fora.
+
+    `baseline` (`[metrics] baseline`) é a condição de referência; `pairs` (`[metrics] pairs`)
+    são os pares das notas parciais, com padrão cada condição × `baseline`.
+    """
     excluded = [e for e in finals if e.get("termination") in HARNESS_FAILURES]
     rows = [e for e in finals if e.get("termination") not in HARNESS_FAILURES]
     models = sorted({e["model"] for e in rows})
@@ -440,8 +460,12 @@ def compute_agent_metrics(
             v: by_condition_model([e for e in rows if v in _strata_values(e, axis)]) for v in values
         }
     partial = {
-        m: partial_scores([e for e in rows if e["model"] == m], n_boot, seed) for m in models
-    }
+        m: partial_scores(
+            [e for e in rows if e["model"] == m], n_boot, seed,
+            pairs if pairs is not None else _baseline_pairs(rows, baseline),
+        )
+        for m in models
+    }  # fmt: skip
     result = {
         "n_trajectories": len(rows),
         "n_tasks": len({e["task_id"] for e in rows}),
@@ -454,10 +478,15 @@ def compute_agent_metrics(
         },
         "by_strata": by_strata,
         "vs_none": {
-            m: _vs_none([e for e in rows if e["model"] == m], n_boot, seed) for m in models
+            m: _vs_none([e for e in rows if e["model"] == m], n_boot, seed, baseline)
+            for m in models
         },
-        "per_task": {m: _per_task_vs_none([e for e in rows if e["model"] == m]) for m in models},
-        "easy_harm": {m: _easy_harm([e for e in rows if e["model"] == m]) for m in models},
+        "per_task": {
+            m: _per_task_vs_none([e for e in rows if e["model"] == m], baseline) for m in models
+        },
+        "easy_harm": {
+            m: _easy_harm([e for e in rows if e["model"] == m], baseline) for m in models
+        },
     }
     if any(partial.values()):  # só nos runs com oráculo Ambig-IaC: a saída dos demais não muda
         result["partial_scores"] = {m: p for m, p in partial.items() if p}

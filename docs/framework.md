@@ -141,7 +141,7 @@ pipeline de feedback no loop (Semanas 4–6, condições A/B/C), com os comandos
 | `agent-judge` | juiz LLM: a mensagem final pergunta algo? (`judge.jsonl`); `--sample`, `--agreement`, `--compare-with`, `--provider`, `--out` |
 | `agent-judge-questions` | juiz LLM da qualidade das perguntas (`judge-questions.jsonl`) |
 | `agent-questions-report` | relatório das notas das perguntas por condição; `--compare A B` dá o kappa entre juízes |
-| `agent-metrics` | métricas de um run (condição × modelo, condição × `none`, estratos, usuário simulado); `--compare` dá a concordância entre dois runs (Floci × AWS real) |
+| `agent-metrics` | métricas de um run (condição × modelo, condição × `none`, estratos, usuário simulado); `--compare` dá a concordância entre dois runs (Floci × AWS real); a condição de referência e os pares vêm de `[metrics]` (`configs/README.md`) |
 | `demo-timeline` | trajetória gravada → `timeline.json` para o vídeo da demo |
 
 **Validação de tasks (sem LLM)**

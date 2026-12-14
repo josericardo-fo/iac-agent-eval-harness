@@ -17,6 +17,7 @@ from iac_harness.datasets.sources import TaskSource, task_source
 from iac_harness.executors.aws import RealAwsExecutor
 from iac_harness.executors.aws_emulator import AwsEmulatorExecutor
 from iac_harness.executors.floci import FlociExecutor
+from iac_harness.paths import REPO_ROOT
 from iac_harness.task.spec import MODALITIES
 from iac_harness.toolchain import (
     AWS_EMULATOR_ENDPOINT,
@@ -30,7 +31,7 @@ from iac_harness.workspace import pair_dir
 EXECUTORS: dict[str, type[FlociExecutor] | type[AwsEmulatorExecutor]] = {
     cls.KIND: cls for cls in (FlociExecutor, RealAwsExecutor, AwsEmulatorExecutor)
 }
-DATA_DIR = Path("data")
+DATA_DIR = REPO_ROOT / "data"
 
 
 def load_config(path: Path) -> dict[str, Any]:

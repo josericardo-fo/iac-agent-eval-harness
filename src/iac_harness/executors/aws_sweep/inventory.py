@@ -38,7 +38,7 @@ def _ec2_storage(ec2: Any) -> tuple[list[str], list[str]]:
 
 
 def _lambda_functions(session: Any) -> list[str]:
-    """Funções Lambda; `AccessDeniedException` vira lista vazia (opção B, registro E5).
+    """Funções Lambda; `AccessDeniedException` vira lista vazia (opção B do registro metodológico).
 
     A AWS restringiu o Lambda da conta (caso 179333530400472, 30/10/2026), até para o root.
     Só esse código é tolerado: qualquer outro erro, ou de outro serviço, continua abortando.

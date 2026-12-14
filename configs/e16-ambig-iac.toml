@@ -91,6 +91,13 @@ model = "gpt-6-luna"
 prompt_version = "user-sim-lay-v1"
 max_replies = 3
 
+[metrics]
+# Pares das notas parciais (`rego_frac`, `type_f1`) fixados no registro: v3 × v2 e v3 × none.
+# Acrescentado em 14/12/2026 (fase 4): antes ficavam no código (PARTIAL_PAIRS); o run de 16/11
+# não gravou esta seção, então o agent-metrics do run usa `--metrics-config` com este arquivo.
+baseline = "none"
+pairs = [["own-rules-v2", "own-rules-v3"], ["none", "own-rules-v3"]]
+
 [feedback]
 max_chars = 2000
 

@@ -13,8 +13,10 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from iac_harness.paths import REPO_ROOT
+
 CONTAINER_DIR = "/opt/conditions"
-DEFAULT_ROOT = Path(__file__).resolve().parents[3]  # raiz do repositório
+DEFAULT_ROOT = REPO_ROOT
 
 
 @cache

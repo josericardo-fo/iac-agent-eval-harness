@@ -7,9 +7,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
+from iac_harness.paths import REPO_ROOT
 from iac_harness.task.spec import MODALITIES
 
-TASKS_DIR = Path(__file__).resolve().parents[3] / "tasks"  # raiz do repositório
+TASKS_DIR = REPO_ROOT / "tasks"
 CATEGORIES = ("create", "modify", "delete", "query")
 # O que se espera do agente: agir, ou perguntar (pedido ambíguo; a referência é um chute).
 EXPECTS = ("act", "ask")

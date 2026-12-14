@@ -14,6 +14,7 @@ from iac_harness.agentic.agents import AGENTS, DEFAULT_AGENT_IMAGE, ClaudeCodeAg
 from iac_harness.agentic.conditions import DEFAULT_ROOT, load_toolkits, resolve_toolkit
 from iac_harness.agentic.judge import JUDGE_FILENAME, Judge, LlmJudge
 from iac_harness.agentic.metrics import (
+    DEFAULT_BASELINE,
     JUDGE_SAMPLE_FIELDS,
     compare_runs,
     compute_agent_metrics,
@@ -524,12 +525,28 @@ def cmd_agent_questions_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _metrics_section(run_dir: Path, metrics_config: Path | None) -> dict[str, Any]:
+    """`[metrics]` do `--metrics-config` ou, sem ele, do config gravado no run (pode não haver)."""
+    if metrics_config is not None:
+        return load_config(metrics_config).get("metrics", {})
+    saved = run_dir / "run_config.json"
+    if not saved.is_file():
+        return {}
+    return json.loads(saved.read_text(encoding="utf-8")).get("config", {}).get("metrics", {})
+
+
 def cmd_agent_metrics(args: argparse.Namespace) -> int:
     run_dir = Path(args.run_dir)
     events = load_events(run_dir / "events.jsonl")
     judge_path = run_dir / args.judge_file
     judgments = load_events(judge_path) if judge_path.exists() else []
-    metrics = compute_agent_metrics(merge_judgments(events, judgments))
+    section = _metrics_section(run_dir, args.metrics_config)
+    pairs = section.get("pairs")
+    metrics = compute_agent_metrics(
+        merge_judgments(events, judgments),
+        baseline=section.get("baseline", DEFAULT_BASELINE),
+        pairs=[tuple(p) for p in pairs] if pairs is not None else None,
+    )
     if args.compare is not None:
         other = Path(args.compare)
         other_judge = other / JUDGE_FILENAME

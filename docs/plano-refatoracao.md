@@ -169,12 +169,17 @@ As tasks do CloudOpsBench usam o layout Harbor (`instruction.md`, `task.toml`,
 - [ ] `experiments/_template/` e `experiments/d1-habitos-cloudopsbench/`. Os experimentos
   antigos não ganham pasta: suas configs vão para `docs/arquivo/configs/` (ou ficam só na tag),
   com o mapeamento no `configs/README.md` e nota no registro.
-- [ ] Tirar conhecimento de experimento do framework:
+- [x] Tirar conhecimento de experimento do framework:
   `BASELINE_CONDITION`/`PARTIAL_PAIRS` (`agentic/metrics.py:34,381`) viram config
   (`[metrics] baseline`, `pairs`); rótulos `e13`/`E15` em `agentic/question_metrics.py`; caminhos
   relativos ao cwd (`agentic/strata.py:9`, `cli/common.py:30`) passam a vir da config ou de uma
   raiz explícita. O cabeçalho `# E15:` do relatório é saída do ouro: trocar e recapturar só
   esse caso, com nota.
+  Feito: `[metrics] baseline` e `pairs` lidos do `run_config.json` ou de `--metrics-config`
+  (a `e16-ambig-iac.toml` ganhou os pares, e o caso de ouro do E16 passa a usá-la); raiz em
+  `iac_harness/paths.py` (`tasks/`, `toolkit/`, `configs/strata.toml`, `data/`); cabeçalho
+  recapturado nos dois casos `questions-report*` (nota em `runs/golden/NOTES`); o grep vira o
+  teste `tests/test_framework_boundary.py`, com os `prompt_version` como exceção.
 - [x] `scripts/analysis/` → `analysis/`.
 - [ ] Docs em `docs/design/`, `docs/registro/`, `docs/arquivo/`, com `docs/README.md` (índice e
   status). Vão para `arquivo/`: `plano-framework.md`, `agenda-experimentos-toolkit.md`,

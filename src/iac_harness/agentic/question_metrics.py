@@ -11,7 +11,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from typing import Any
 
-from iac_harness.agentic.metrics import BASELINE_CONDITION
+from iac_harness.agentic.metrics import DEFAULT_BASELINE
 from iac_harness.agentic.outcome import success_final as success_final_rule
 from iac_harness.agentic.question_judge import CRITERIA, SCORES
 from iac_harness.metrics import BOOTSTRAP_ITERATIONS, BOOTSTRAP_SEED, paired_bootstrap
@@ -67,9 +67,9 @@ def _valid(rows: list[Row]) -> list[Row]:
 
 
 def _conditions(rows: list[Row]) -> list[str]:
-    """`none` primeiro, depois as demais em ordem alfabética."""
+    """A de referência (`none`) primeiro, depois as demais em ordem alfabética."""
     conds = {r["condition"] for r in rows}
-    return [c for c in (BASELINE_CONDITION,) if c in conds] + sorted(conds - {BASELINE_CONDITION})
+    return [c for c in (DEFAULT_BASELINE,) if c in conds] + sorted(conds - {DEFAULT_BASELINE})
 
 
 def by_condition(rows: list[Row]) -> dict[str, dict[str, Any]]:
@@ -104,10 +104,10 @@ def vs_none(
     Só entram unidades com pergunta (nota válida) nas duas condições; diferença = condição - none.
     """
     valid = _valid(rows)
-    base = [r for r in valid if r["condition"] == BASELINE_CONDITION]
+    base = [r for r in valid if r["condition"] == DEFAULT_BASELINE]
     out = {}
     for cond in _conditions(valid):
-        if cond == BASELINE_CONDITION:
+        if cond == DEFAULT_BASELINE:
             continue
         mine = [r for r in valid if r["condition"] == cond]
         units = {unit(r) for r in base} & {unit(r) for r in mine}
@@ -213,13 +213,13 @@ def _section(
             "",
             f"Desacordos de 2 pontos em algum critério: {len(agreement['disagreements'])}",
         ]
-    e13 = [r for r in _valid(rows) if r.get("sim_exchanges")]
-    if e13:
+    with_sim = [r for r in _valid(rows) if r.get("sim_exchanges")]
+    if with_sim:
         crit = " | ".join(CRITERIA)
         lines += ["", "Usuário simulado (descritivo): nota × resposta e `success_final`.", "",
                   f"| tarefa | condição | total | {crit} | resposta | success_final |",
                   "|---|---|---|" + "---|" * len(CRITERIA) + "---|---|"]  # fmt: skip
-        for r in sorted(e13, key=lambda r: (r["task_id"], r["condition"])):
+        for r in sorted(with_sim, key=lambda r: (r["task_id"], r["condition"])):
             answer = _user_answer(r)
             scores = " | ".join(str(r["scores"][c]) for c in CRITERIA)
             lines.append(
@@ -237,7 +237,7 @@ def questions_report(
 
     `runs`: (nome, linhas de `merge_questions`, (linhas do juiz A, do juiz B) ou None).
     """
-    lines = [f"# E15: qualidade das perguntas (`{judge_file}`)", ""]
+    lines = [f"# Qualidade das perguntas (`{judge_file}`)", ""]
     for name, rows, pair in runs:
         agreement = question_agreement(*pair) if pair else None
         lines += _section(name, rows, lambda r: r["task_id"], agreement, "tarefa")

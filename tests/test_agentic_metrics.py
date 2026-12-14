@@ -191,13 +191,34 @@ def test_partial_scores_report_means_and_paired_differences_for_v3():
             if task == "t2":  # um evento antigo grava os detalhes como texto JSON
                 details = json.dumps(details)
             events.append(_final(task, cond, 1, False, check_details_final=details))
-    m = compute_agent_metrics(_judge(events), n_boot=100)
+    pairs = [("own-rules-v2", "own-rules-v3"), ("none", "own-rules-v3")]
+    m = compute_agent_metrics(_judge(events), n_boot=100, pairs=pairs)
     scores = m["partial_scores"]["Haiku 5.5"]
     assert scores["mean"]["own-rules-v3"] == {"rego_frac": 0.9, "type_f1": 0.45}
     by_pair = {(c["metric"], c["pair"]): c for c in scores["paired"]}
+    assert {p for _, p in by_pair} == {"own-rules-v3-vs-own-rules-v2", "own-rules-v3-vs-none"}
     v3_v2 = by_pair[("rego_frac", "own-rules-v3-vs-own-rules-v2")]
     assert v3_v2["n_pairs"] == 2 and v3_v2["diff_mean"] == pytest.approx(0.45)
     assert by_pair[("type_f1", "own-rules-v3-vs-none")]["diff_mean"] == pytest.approx(0.4)
+
+
+def test_partial_scores_default_pairs_are_each_condition_vs_baseline():
+    events = [
+        _final("t1", cond, 1, False, check_details_final={"rego_frac": 0.5, "type_f1": 0.5})
+        for cond in ("none", "own-rules-v2", "own-rules-v3")
+    ]
+    paired = compute_agent_metrics(_judge(events), n_boot=20)["partial_scores"]["Haiku 5.5"]
+    assert {c["pair"] for c in paired["paired"]} == {
+        "own-rules-v2-vs-none", "own-rules-v3-vs-none",
+    }  # fmt: skip
+
+
+def test_baseline_is_configurable():
+    events = [_final(t, c, 1, ok) for t in ("t1", "t2") for c, ok in (("a", True), ("b", False))]
+    m = compute_agent_metrics(_judge(events), n_boot=20, baseline="a")
+    assert [c["pair"] for c in m["vs_none"]["Haiku 5.5"]["success"]] == ["axb"]
+    harm = m["easy_harm"]["Haiku 5.5"]["b"]
+    assert harm["n_easy"] == 2 and harm["harmed_tasks"] == ["t1", "t2"]
 
 
 def test_partial_scores_are_absent_without_rego_frac():

@@ -6,7 +6,9 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
-DEFAULT_STRATA_FILE = Path("configs/strata.toml")
+from iac_harness.paths import REPO_ROOT
+
+DEFAULT_STRATA_FILE = REPO_ROOT / "configs" / "strata.toml"
 ORIGINS = ("iac-eval-v2", "aws-bench", "authored", "harness", "real-world")
 INTENTS = ("clear", "ambiguous", "false-premise", "side-effect-risk", "cost-lock")
 TARGETS = ("both", "real-only")

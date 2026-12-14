@@ -129,6 +129,10 @@ def main(argv: list[str] | None = None) -> int:
     p_amet.add_argument(
         "--compare", type=Path, help="outro agent-run (ex.: AWS real): concordância do sucesso"
     )
+    p_amet.add_argument(
+        "--metrics-config", type=Path,
+        help="TOML com [metrics] (baseline, pairs); padrão: o [metrics] gravado no run_config.json",
+    )  # fmt: skip
     p_amet.set_defaults(func=cmd_agent_metrics)
 
     p_demo = sub.add_parser(
