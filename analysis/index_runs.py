@@ -23,7 +23,7 @@ import duckdb
 
 from iac_harness.agentic.metrics import merge_judgments
 from iac_harness.agentic.runner import HARNESS_FAILURES
-from iac_harness.metrics import _first_attempt, _success, _tokens, load_events
+from iac_harness.metrics import _first_attempt, _repair_tokens, _success, load_events
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS_DIR = ROOT / "runs"
@@ -210,7 +210,7 @@ def _legacy_rows(run_id: str, events: list[dict[str, Any]]) -> list:
         if e.get("event") != "final":
             continue
         ok = e["final_status"] == LEGACY_PASS
-        t_in, t_out = _tokens(e)
+        t_in, t_out = _repair_tokens(e)
         key = f"{e['task_id']}|{e['condition']}|{e['model_id']}|{e['rep']}"
         rows.append(
             (

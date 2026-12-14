@@ -155,7 +155,8 @@ def _termination(result: Any, condition_loaded: bool = True) -> AgentTermination
     return AgentTermination.DONE
 
 
-def _tokens(usage: dict[str, Any]) -> dict[str, int]:
+def _usage_tokens(usage: dict[str, Any]) -> dict[str, int]:
+    """Campos `<tipo>_tokens` do evento, a partir do `usage` do agente, mais `total_tokens`."""
     tok = {f"{k}_tokens": int(usage.get(f"{k}_tokens") or 0) for k in TOKEN_FIELDS}
     tok["total_tokens"] = sum(tok.values())
     return tok
@@ -302,7 +303,7 @@ def run_agent_pair(
         "tool_counts": {}, "n_tool_calls": 0, "verified_state": None, "mutated": None,
         "verify_calls": 0, "permission_denials": 0,
         "exit_code": None, "agent_duration_s": None, "plugins_loaded": None,
-        **_tokens({}),
+        **_usage_tokens({}),
     }  # fmt: skip
     sim = ctx.user_sim
     if sim is not None:
@@ -352,7 +353,7 @@ def run_agent_pair(
             exit_code=result.exit_code,
             agent_duration_s=round(result.duration_s, 3),
             plugins_loaded=[p.get("name") for p in (result.init or {}).get("plugins") or []],
-            **_tokens(result.usage),
+            **_usage_tokens(result.usage),
         )
         if termination is AgentTermination.CONDITION_LOAD_FAIL:
             return _finish(final, start, recorder, ctx)
@@ -410,7 +411,7 @@ def _final_outcome(
         user_sim_error=error, termination_final=_termination(last).value,
         final_text_final=last.final_text, mutated_final=ops.mutated,
         cost_usd_total=round(sum(r.cost_usd or 0 for r in results), 6),
-        total_tokens_all=sum(_tokens(r.usage)["total_tokens"] for r in results),
+        total_tokens_all=sum(_usage_tokens(r.usage)["total_tokens"] for r in results),
     )  # fmt: skip
     if not exchanges:
         final.update(

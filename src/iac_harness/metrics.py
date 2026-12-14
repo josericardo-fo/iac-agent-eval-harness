@@ -89,8 +89,9 @@ def _success(e: dict[str, Any]) -> bool:
     return bool(e["success"])
 
 
-def _tokens(e: dict[str, Any], *, shared: bool = True) -> tuple[int, int]:
-    """Tokens (entrada, saída) de um FinalRecord: repair da condição (+ tentativa 1 se shared)."""
+def _repair_tokens(e: dict[str, Any], *, shared: bool = True) -> tuple[int, int]:
+    """Tokens (entrada, saída) de um FinalRecord do pipeline legado (A/B/C, tag `v1.0.0`): os do
+    repair da condição, mais os da tentativa 1 compartilhada se `shared`."""
     t_in, t_out = e["repair_input_tokens"], e["repair_output_tokens"]
     if shared:
         t_in += e["shared_input_tokens"]
@@ -103,7 +104,7 @@ def _cost(rows: list[dict[str, Any]], prices: PriceTable, *, shared: bool = True
     for e in rows:
         price = prices.get(e["model_id"])
         if price:
-            t_in, t_out = _tokens(e, shared=shared)
+            t_in, t_out = _repair_tokens(e, shared=shared)
             total += (t_in * price[0] + t_out * price[1]) / 1_000_000
     return total
 
