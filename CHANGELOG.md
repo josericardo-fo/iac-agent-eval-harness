@@ -34,8 +34,8 @@ The package version follows these tags (`pyproject.toml`). The `iac-cloud` plugi
   `run start`, `agent-metrics` becomes `metrics show`). The old flat names stay as hidden aliases
   that print a deprecation warning; they will be removed in the next version.
 - Package version aligned with the tags: `0.1.0` becomes `1.1.0.dev0`.
-- `cli.py` becomes the `cli/` package (`common`, `provenance`, `tables`, `agent`, `modality`,
-  `demo`).
+- `cli.py` becomes the `cli/` package (`common`, `provenance`, `tables`, `agent`, `agent_build`,
+  `agent_run`, `agent_judge`, `task`, `demo`).
 - The `agent-run` and `modality-run` loops move out of the CLI into
   `agentic.runner.run_agent_plan` and `modalities.runner.run_all`.
 - Registries replace `if/elif` chains: agents (tools and environment variables per agent),
@@ -60,6 +60,9 @@ The package version follows these tags (`pyproject.toml`). The `iac-cloud` plugi
 
 ### Removed
 
+- Dead records of the feedback-in-the-loop pipeline in `types.py` (`AttemptRecord`,
+  `FinalRecord`, `FinalStatus`, `FirstFailure`) and the single-shot `_block` aggregation; old runs
+  stay readable (readers treat events as dictionaries).
 - LocalStack backend.
 - In-loop feedback pipeline and the legacy pipeline configs (with the `metrics` golden case).
   Still available at tag `v1.0.0`.

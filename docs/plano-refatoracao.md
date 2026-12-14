@@ -1,6 +1,6 @@
 # Plano de refatoração: framework × experimentos
 
-Criado em 11/12/2026 e revisto em 12/12/2026. Continua o `docs/arquivo/plano-framework.md` (fases 0–4
+Criado em 11/12/2026, revisto em 12/12/2026 e atualizado a cada fase. Continua o `docs/arquivo/plano-framework.md` (fases 0–4
 feitas em 18–19/11) e substitui as fases 5 e 6 dele. É um documento de trabalho: marque os itens
 feitos (`[x]`) e registre as decisões na seção 7.
 
@@ -55,7 +55,7 @@ tasks/             tasks próprias: uma pasta por task, AWS-BENCH-NOTICE.md, REA
 experiments/       uma pasta por experimento novo
   _template/       README (hipótese, desenho, pré-registro), config.toml
   d1-habitos-cloudopsbench/
-configs/           só templates reutilizáveis (quickstart-floci, quickstart-aws-emulator, strata)
+configs/           templates reutilizáveis e as configs dos experimentos antigos (decisão de 14/12)
 analysis/          index_runs.py, experiments.csv, notebooks e figuras
 docs/              design/, registro/, arquivo/ (planos, experimentos e rascunhos encerrados)
 toolkit/           fica aqui até a fase 8
@@ -111,10 +111,12 @@ gravados nos eventos.
   O comando `modality-prevalidate` vira `task-prevalidate` (o nome antigo fica como alias).
   `ambig-prevalidate` fica.
 - [x] Helpers que o agente importa de `modalities/metrics.py` (`_block`, `_per_task`,
-  `_task_majority`) vão para o núcleo `metrics.py`; `_first_attempt` vai para
-  `analysis/index_runs.py`, que continua indexando os runs antigos.
+  `_task_majority`) vão para o núcleo `metrics.py`; `_first_attempt` também (decisão de 13/12),
+  e `analysis/index_runs.py` o importa de lá para indexar os runs antigos.
 - [x] Remover órfãos que a remoção criar (`types.py`, `workspace.py`, `verifiers/terraform.py`,
   `feedback.py`): conferir com `uvx vulture src --min-confidence 60 --exclude '*/tasks/*'`.
+  `workspace.py`, `verifiers/terraform.py` e `feedback.py` ficaram (o agente e o oráculo do
+  Ambig-IaC os usam); de `types.py` saíram os registros do pipeline antigo na limpeza de 14/12.
   Saíram também `FREE` e `_allow_question` (forma livre). Fica `replay_pair`
   (`modalities/replay.py`): sem uso em `src/`, mas a matriz `-m collateral` o usa para validar
   os `collateral.py` das tarefas.

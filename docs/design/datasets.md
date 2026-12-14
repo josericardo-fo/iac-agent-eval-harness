@@ -47,7 +47,7 @@ bootstrap pareado, custo); as do agente, em `iac_harness.agentic.metrics`, usam 
 - **Por quê:** o IaC-Eval só tem criação. Modificação, remoção e consulta são os casos em que o
   paper de referência (Yang et al., 2025) prevê diferença entre modalidades.
 - **Validação:** o estado inicial reprova e a referência passa nas 3 modalidades, no Floci e no
-  LocalStack (`task prevalidate`).
+  LocalStack (`task prevalidate`; o LocalStack saiu do código depois, está na tag `v1.0.0`).
 
 ### aws-bench (AWS, 2026)
 - **Fonte:** https://github.com/aws-bench/aws-bench-datasets, commit

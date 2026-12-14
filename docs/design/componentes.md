@@ -179,7 +179,7 @@ viram baseline e nunca mais são apagadas.
 | Custo | nenhum além do LLM | nenhum além do LLM | AWS + LLM |
 
 Os três rodam a mesma task, o mesmo agente e o mesmo `check.py`; a concordância entre dois runs
-sai de `agent-metrics <run-a> --compare <run-b>`.
+sai de `metrics show <run-a> --compare <run-b>`.
 
 ### AWS Emulator
 

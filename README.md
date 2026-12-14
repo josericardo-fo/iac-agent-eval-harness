@@ -21,11 +21,11 @@ when the request is ambiguous, and does not touch what it should not.
 | Real production agent (Claude Code headless, in a container, egress only through a proxy) | `agentic/agents.py`, `docker/agent.Dockerfile`, `docker/egress/` |
 | The same task in Terraform, AWS CLI and boto3 | `task/` |
 | Toolkit (skill, rules, plugin, MCP) as a controlled variable; a test guarantees the distributed plugin carries the same text as the measured condition | `agentic/conditions.py`, `toolkit/`, `tests/test_toolkit.py` |
-| Emulator × real AWS agreement on the same tasks and verifiers | `agent-metrics --compare`, `executors/floci.py`, `executors/aws.py` |
+| Emulator × real AWS agreement on the same tasks and verifiers | `metrics show --compare`, `executors/floci.py`, `executors/aws_emulator.py`, `executors/aws.py` |
 | Simulated user for ambiguous cloud requests (hidden `user.md`) | `agentic/user_sim.py` |
-| Validated LLM judges (human sample, second judge, kappa) | `agentic/judge.py`, `agentic/question_judge.py`, `agent-judge --agreement/--compare-with` |
+| Validated LLM judges (human sample, second judge, kappa) | `agentic/judge.py`, `agentic/question_judge.py`, `judge final --agreement/--compare-with` |
 | Real AWS reset by inventory (baseline + sweep) | `executors/aws_sweep/` |
-| Provenance in every run (git commit, image ids, emulator digest, tool versions, prompt versions) | `cli/provenance.py` (`_git_provenance`, `_sandbox_provenance`), `cli/agent.py` (`_agent_run_config`) |
+| Provenance in every run (git commit, image ids, emulator digest, tool versions, prompt versions) | `cli/provenance.py` (`_git_provenance`, `_sandbox_provenance`), `cli/agent_build.py` (`_agent_run_config`) |
 
 Paths are relative to `src/iac_harness/`.
 
@@ -87,7 +87,7 @@ uv run iac-harness run start --config configs/quickstart-aws-emulator.toml
 
 The distributed toolkit is the `iac-cloud` plugin (skill + rules: inventory before acting, ask
 when the request is ambiguous, verify the final state through the API). It carries the same text
-as the measured condition `own-rules-v2`. The other toolkits in `toolkit/` (v1 in `toolkit/src/`, v3 in
+as the measured condition `own-rules-v2`. The other toolkits in `toolkit/` (v1 in `toolkit/src/`, v2 sources in `toolkit/src-v2/`, v3 in
 `toolkit/src-v3/`, and the `own-rules`, `own-rules-v3` and `own-tools` plugins) stay in the repo
 only because the registered conditions build them; they are not distributed.
 
@@ -116,14 +116,15 @@ In the harness the rules enter through `--append-system-prompt-file`; in the plu
 
 ## Limitations
 
-- AWS only. One agent (Claude Code); the LLM layer talks to an Anthropic gateway or the Codex CLI.
+- AWS only (real account, Floci or the AWS Emulator). One agent (Claude Code); the LLM layer talks to an Anthropic gateway or the Codex CLI.
 - Judge and simulated user have no default: `[judge]` and `[user_sim]` must name `provider` and
   `model`. The shipped configs use Anthropic (`Sonnet 5.5`) for the judge and the Codex CLI
   (`gpt-6-luna`, needs a logged-in `codex`) for the simulated user.
 - The real AWS backend deletes everything outside its baseline in the scoped regions and costs
   money; read [docs/design/componentes.md](docs/design/componentes.md) before using it.
-- The official AWS Emulator was not evaluated. LocalStack (now token-only) was removed; the spike
-  that used it is in tag `v1.0.0`.
+- The official AWS Emulator is the main emulator since 12/2026 (it runs 33 of the 45 CloudOpsBench
+  tasks, against 13 on Floci). LocalStack (now token-only) was removed; the spike that used it is
+  in tag `v1.0.0`.
 - The feedback-in-the-loop pipeline of the early research (conditions A/B/C) and the
   single-shot modality pipeline (`modality-run`, `modality-replay`, `modality-metrics`) were
   removed; they are in tag `v1.0.0`. The task gate is `task prevalidate`. Since 1.1.0 the commands are grouped (`run`, `judge`,

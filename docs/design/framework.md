@@ -62,8 +62,8 @@ flowchart TD
     JUDGEI -- "outro kind ou limite" --> CHECKF["check_final.py (ou check.py)<br/>campos *_final"]
     CHECKF --> FINAL
     FINAL --> AFTER["AWS: sweep logo após o trial"]
-    FINAL -. depois do run .-> JUDGE["agent-judge → judge.jsonl<br/>agent-judge-questions → judge-questions.jsonl"]
-    JUDGE -.-> METRICS["agent-metrics<br/>sucesso = regra(expect, check, asked)"]
+    FINAL -. depois do run .-> JUDGE["judge final → judge.jsonl<br/>judge questions → judge-questions.jsonl"]
+    JUDGE -.-> METRICS["metrics show<br/>sucesso = regra(expect, check, asked)"]
 ```
 
 Pontos que o diagrama resume:
@@ -196,10 +196,8 @@ estado só em memória) e LocalStack (Community Edition arquivada em 03/2026, to
   modelo das configs (`Haiku 5.5`, `Sonnet 5.5`) são os do gateway.
 - **Juiz padrão Anthropic** (`Sonnet 5.5`); o provedor `codex` é a alternativa.
 - **Usuário simulado via Codex CLI logado** por padrão (`gpt-6-luna`); com `max_replies` limitado.
-- **AWS Emulator não avaliado**; o LocalStack (token obrigatório desde 03/2026) só foi usado num spike e saiu do código (está na tag `v1.0.0`).
+- **AWS Emulator** é o emulador principal desde 12/2026 (roda 33 das 45 tasks do CloudOpsBench, contra 13 no Floci; `docs/registro/cloudopsbench-aws-emulator.md`). Não avalia políticas IAM e guarda o estado só em memória (um container novo por trial). O LocalStack (token obrigatório desde 03/2026) só foi usado num spike e saiu do código (está na tag `v1.0.0`).
 - **Floci 2.1.0** não reseta pela API (apaga a VPC default); o reset é por restart do container.
-- **Pipelines paralelos.** Modalidades e agente real têm laço, eventos e métricas próprios; a
-  unificação está nas fases 3–4 do [plano-framework.md](../arquivo/plano-framework.md).
 - **Formato de task acoplado ao catálogo:** uma task nova no catálogo exige entrada em
   `configs/strata.toml` e no conjunto esperado dos testes ([tarefas.md](tarefas.md)).
 - Ameaças à validade dos resultados: registro §2 (auditoria pelo ABC) e §3.
