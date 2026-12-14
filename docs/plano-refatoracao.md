@@ -175,7 +175,7 @@ As tasks do CloudOpsBench usam o layout Harbor (`instruction.md`, `task.toml`,
   relativos ao cwd (`agentic/strata.py:9`, `cli/common.py:30`) passam a vir da config ou de uma
   raiz explícita. O cabeçalho `# E15:` do relatório é saída do ouro: trocar e recapturar só
   esse caso, com nota.
-- [ ] `scripts/analysis/` → `analysis/`.
+- [x] `scripts/analysis/` → `analysis/`.
 - [ ] Docs em `docs/design/`, `docs/registro/`, `docs/arquivo/`, com `docs/README.md` (índice e
   status). Vão para `arquivo/`: `plano-framework.md`, `agenda-experimentos-toolkit.md`,
   `desenho-modalidades.md`, `pesquisa.md`, `auditoria-registro.md`, `ideia-demo-animada.md`,

@@ -13,7 +13,7 @@ The package version follows these tags (`pyproject.toml`). The `iac-cloud` plugi
 ### Added
 
 - `CITATION.cff` and this changelog.
-- DuckDB index of runs (`scripts/analysis/index_runs.py`).
+- DuckDB index of runs (`analysis/index_runs.py`).
 - `collateral` pytest marker, separating the collateral-damage matrix (~7 min) from the fast
   integration tests (~2 min).
 - `AGENTS.md`, the `./scripts/check` gate (ruff check, ruff format --check, pytest) and CI.
@@ -50,6 +50,10 @@ The package version follows these tags (`pyproject.toml`). The `iac-cloud` plugi
   `cli/task.py`.
 - `_block`, `_per_task`, `_task_majority` and `_first_attempt` move from `modalities/metrics.py`
   to `iac_harness.metrics`, unchanged.
+- Repository layout: own tasks move from `src/iac_harness/modalities/tasks/` to `tasks/` (the
+  default `tasks_dir`, resolved from the repository root); the `modalities` package becomes
+  `iac_harness.task`; `selection*.json` move to `configs/`; `scripts/analysis/` becomes
+  `analysis/`.
 
 ### Removed
 

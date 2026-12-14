@@ -2,11 +2,11 @@
 
 Rode da raiz do repo, dentro do ambiente do projeto (o duckdb não é dependência do harness):
 
-    uv run --with duckdb python scripts/analysis/index_runs.py
+    uv run --with duckdb python analysis/index_runs.py
 
 Só lê `runs/` e escreve `runs/index.duckdb`. As definições de sucesso, `success_final`, `asked` e
 1ª tentativa vêm do próprio harness (`iac_harness.*.metrics`), para os números baterem com a CLI.
-Esquema e consultas de exemplo em `scripts/analysis/README.md`.
+Esquema e consultas de exemplo em `analysis/README.md`.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from iac_harness.agentic.metrics import merge_judgments
 from iac_harness.agentic.runner import HARNESS_FAILURES
 from iac_harness.metrics import _first_attempt, _success, _tokens, load_events
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 RUNS_DIR = ROOT / "runs"
 CONFIGS_DIR = ROOT / "configs"
 DB_PATH = RUNS_DIR / "index.duckdb"

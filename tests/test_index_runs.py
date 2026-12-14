@@ -1,4 +1,4 @@
-"""Classificação de backend no índice de runs (scripts/analysis/index_runs.py)."""
+"""Classificação de backend no índice de runs (analysis/index_runs.py)."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def index_runs():
     with pytest.MonkeyPatch.context() as mp:
         for name, mod in stub.items():
             mp.setitem(sys.modules, name, mod)
-        path = ROOT / "scripts" / "analysis" / "index_runs.py"
+        path = ROOT / "analysis" / "index_runs.py"
         spec = importlib.util.spec_from_file_location("index_runs", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)

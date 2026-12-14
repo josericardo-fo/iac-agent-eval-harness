@@ -6,7 +6,7 @@ alterado; o tarball `homelab-runs-*.tar.gz` não é extraído. O duckdb não é 
 harness: entra só nesta execução.
 
 ```bash
-uv run --with duckdb python scripts/analysis/index_runs.py
+uv run --with duckdb python analysis/index_runs.py
 ```
 
 O script roda no ambiente do projeto e usa as definições do próprio harness, para os números
