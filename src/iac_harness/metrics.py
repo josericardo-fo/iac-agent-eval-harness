@@ -40,7 +40,7 @@ def _success(e: dict[str, Any]) -> bool:
 
 
 def _repair_tokens(e: dict[str, Any], *, shared: bool = True) -> tuple[int, int]:
-    """Tokens (entrada, saída) de um FinalRecord do pipeline legado (A/B/C, tag `v1.0.0`): os do
+    """Tokens (entrada, saída) de um evento `final` do pipeline legado (A/B/C, tag `v1.0.0`): os do
     repair da condição, mais os da tentativa 1 compartilhada se `shared`."""
     t_in, t_out = e["repair_input_tokens"], e["repair_output_tokens"]
     if shared:
