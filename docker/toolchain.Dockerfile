@@ -20,9 +20,11 @@ ARG AWSCLI_GPG_FINGERPRINT=FB5DB77FD5C118B80511ADA8A6310ACC4672475C
 ARG TARGETARCH
 
 # jq: declarado ao agente na modalidade CLI (ferramenta comum junto da AWS CLI).
+# perl: traz /usr/bin/shasum (Digest::SHA), que scripts de tasks de terceiros chamam pelo nome
+# como no macOS (CloudOpsBench, repair-lambda-canary-rollback-guardrail).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl unzip gnupg \
-       python3 python3-venv jq \
+       python3 python3-venv jq perl \
     && rm -rf /var/lib/apt/lists/*
 
 # Terraform, com verificação de checksum.
