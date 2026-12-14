@@ -8,7 +8,7 @@ import pytest
 from iac_harness.agentic import runner
 from iac_harness.agentic.agents import AgentResult
 from iac_harness.agentic.runner import AgentRunContext, agent_prompt, run_agent_pair
-from iac_harness.modalities.loader import ModalityTask
+from iac_harness.task.loader import ModalityTask
 
 
 class FakeExecutor:

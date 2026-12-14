@@ -11,8 +11,8 @@ from pathlib import Path
 
 from iac_harness.executors.floci import FlociExecutor
 from iac_harness.feedback import DEFAULT_MAX_CHARS, TRUNCATION_MARK, strip_ansi
-from iac_harness.modalities.loader import ModalityTask
-from iac_harness.modalities.spec import Modality
+from iac_harness.task.loader import ModalityTask
+from iac_harness.task.spec import Modality
 from iac_harness.toolchain import Toolchain, remove_terraform_dir
 from iac_harness.types import Artifact, CheckStatus
 from iac_harness.workspace import create_workspace

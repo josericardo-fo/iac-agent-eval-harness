@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from iac_harness.datasets import ambig_iac, cloudopsbench
-from iac_harness.modalities.loader import TASKS_DIR, ModalityTask, load_tasks
+from iac_harness.task.loader import TASKS_DIR, ModalityTask, load_tasks
 
 
 class TaskSource(Protocol):

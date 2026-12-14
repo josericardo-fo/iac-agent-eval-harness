@@ -19,7 +19,7 @@ when the request is ambiguous, and does not touch what it should not.
 | Feature | Where in the code |
 |---|---|
 | Real production agent (Claude Code headless, in a container, egress only through a proxy) | `agentic/agents.py`, `docker/agent.Dockerfile`, `docker/egress/` |
-| The same task in Terraform, AWS CLI and boto3 | `modalities/` |
+| The same task in Terraform, AWS CLI and boto3 | `task/` |
 | Toolkit (skill, rules, plugin, MCP) as a controlled variable; a test guarantees the distributed plugin carries the same text as the measured condition | `agentic/conditions.py`, `toolkit/`, `tests/test_toolkit.py` |
 | Emulator × real AWS agreement on the same tasks and verifiers | `agent-metrics --compare`, `executors/floci.py`, `executors/aws.py` |
 | Simulated user for ambiguous cloud requests (hidden `user.md`) | `agentic/user_sim.py` |
@@ -128,7 +128,7 @@ In the harness the rules enter through `--append-system-prompt-file`; in the plu
   single-shot modality pipeline (`modality-run`, `modality-replay`, `modality-metrics`) were
   removed; they are in tag `v1.0.0`. The task gate is `task-prevalidate` (`modality-prevalidate`
   is kept as an alias).
-- Names still carry research history (experiment ids in configs, `agentic/`, `modalities/`); the
+- Names still carry research history (experiment ids in configs, `agentic/`); the
   renaming plan is in [docs/plano-framework.md](docs/plano-framework.md).
 
 ## Reproducibility

@@ -18,7 +18,7 @@ Framework that evaluates a coding agent (Claude Code, headless, in a container) 
 
 ## Where things live
 
-- `src/iac_harness/`: the package (`agentic/`, `executors/`, `modalities/`, `verifiers/`, `cli/`, `llm/`).
+- `src/iac_harness/`: the package (`agentic/`, `executors/`, `task/`, `verifiers/`, `cli/`, `llm/`).
 - `configs/`: experiment TOML configs; `configs/README.md` maps config to run.
 - `docker/`: agent and toolchain Dockerfiles, compose file, egress proxy.
 - `docs/`: design, protocol and results docs (Portuguese).

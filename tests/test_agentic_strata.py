@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from iac_harness.agentic.strata import load_strata, strata_fields
-from iac_harness.modalities.loader import TASKS_DIR, load_tasks
+from iac_harness.task.loader import TASKS_DIR, load_tasks
 
 ROOT = Path(__file__).parent.parent
 STRATA = ROOT / "configs" / "strata.toml"

@@ -181,7 +181,7 @@ def test_example_config_is_valid_and_fixture_loads():
     import tomllib
     from pathlib import Path
 
-    from iac_harness.modalities.loader import load_tasks
+    from iac_harness.task.loader import load_tasks
 
     root = Path(__file__).parent.parent
     cfg = tomllib.loads((root / "configs/e13-usersim-floci.toml").read_text())

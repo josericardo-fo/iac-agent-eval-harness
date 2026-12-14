@@ -67,8 +67,8 @@ from iac_harness.executors.floci import UNSUPPORTED_PATTERNS_VERSION
 from iac_harness.feedback import DEFAULT_MAX_CHARS
 from iac_harness.llm import TextModel, build_text_model, default_model
 from iac_harness.metrics import load_events
-from iac_harness.modalities.loader import TASKS_DIR as MODALITY_TASKS_DIR
 from iac_harness.recorder.jsonl import JsonlRecorder
+from iac_harness.task.loader import TASKS_DIR as MODALITY_TASKS_DIR
 
 # Raiz do registro e dos plugins dos toolkits (toolkit/, third_party/).
 AGENT_PLUGIN_ROOT = DEFAULT_ROOT

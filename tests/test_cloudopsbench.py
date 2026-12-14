@@ -27,7 +27,7 @@ from iac_harness.datasets.cloudopsbench import (
     parse_check_result,
 )
 from iac_harness.datasets.sources import task_source
-from iac_harness.modalities.loader import ModalityTask
+from iac_harness.task.loader import ModalityTask
 from iac_harness.toolchain import Toolchain
 
 COMMIT = "a" * 40

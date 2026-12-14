@@ -7,10 +7,10 @@ from typing import Any
 
 from iac_harness.executors.floci import FlociExecutor
 from iac_harness.feedback import DEFAULT_MAX_CHARS
-from iac_harness.modalities.checks import apply_initial, diff_snapshots, run_check, run_snapshot
-from iac_harness.modalities.execute import inherits_state, run_artifact, with_answer
-from iac_harness.modalities.loader import ModalityTask
-from iac_harness.modalities.spec import Modality
+from iac_harness.task.checks import apply_initial, diff_snapshots, run_check, run_snapshot
+from iac_harness.task.execute import inherits_state, run_artifact, with_answer
+from iac_harness.task.loader import ModalityTask
+from iac_harness.task.spec import Modality
 from iac_harness.toolchain import Toolchain
 
 

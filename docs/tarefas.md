@@ -3,7 +3,7 @@
 Uma task é um diretório com o pedido, o estado inicial e o verificador. O catálogo fica em
 `tasks/<id>/` e é usado pelo agente real (`agent-run`) e pelo gate
 `task-prevalidate` (o pipeline single-shot `modality-*` foi removido; está na tag `v1.0.0`). O formato abaixo é o que o carregador
-(`src/iac_harness/modalities/loader.py`) lê; o que não está aqui não é lido pelo código.
+(`src/iac_harness/task/loader.py`) lê; o que não está aqui não é lido pelo código.
 
 ## Arquivos
 

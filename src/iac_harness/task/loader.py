@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
-from iac_harness.modalities.spec import MODALITIES
+from iac_harness.task.spec import MODALITIES
 
 TASKS_DIR = Path(__file__).resolve().parents[3] / "tasks"  # raiz do repositório
 CATEGORIES = ("create", "modify", "delete", "query")

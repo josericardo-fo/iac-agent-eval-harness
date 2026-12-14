@@ -29,7 +29,7 @@ Os nomes seguem o vocabulário da seção 4 do [plano-framework.md](plano-framew
 | Dataset | conjunto de tasks | prefixos do id; Ambig-IaC via `[modality] dataset` |
 | Backend | onde a nuvem roda (Floci ou AWS real) | `executors/`, `agentic/targets.py` |
 | Agent | quem resolve a task | `agentic/agents.py` (`ClaudeCodeAgent`) |
-| Modality | forma de agir (`terraform`, `cli`, `boto3`, `free`) | `modalities/spec.py` (pipeline de modalidades) |
+| Modality | forma de agir (`terraform`, `cli`, `boto3`, `free`) | `task/spec.py` |
 | Toolkit | o que se dá ao agente | `toolkit/toolkits.toml` (registro), `agentic/conditions.py` (`Toolkit`) |
 | Verifier | confere o estado final, sem LLM | `check.py`, `check_final.py`, `collateral.py` da task |
 | Judge | classificação por LLM | `agentic/judge.py`, `agentic/question_judge.py` |

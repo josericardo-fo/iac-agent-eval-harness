@@ -17,7 +17,7 @@ from iac_harness.datasets.sources import TaskSource, task_source
 from iac_harness.executors.aws import RealAwsExecutor
 from iac_harness.executors.aws_emulator import AwsEmulatorExecutor
 from iac_harness.executors.floci import FlociExecutor
-from iac_harness.modalities.spec import MODALITIES
+from iac_harness.task.spec import MODALITIES
 from iac_harness.toolchain import (
     AWS_EMULATOR_ENDPOINT,
     DEFAULT_ENDPOINT,

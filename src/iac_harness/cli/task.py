@@ -22,9 +22,9 @@ from iac_harness.datasets import ambig_iac
 from iac_harness.executors import final_cleanup
 from iac_harness.executors.floci import UNSUPPORTED_PATTERNS_VERSION
 from iac_harness.feedback import DEFAULT_MAX_CHARS
-from iac_harness.modalities.replay import prevalidate_pair
-from iac_harness.modalities.spec import MODALITIES
 from iac_harness.recorder.jsonl import JsonlRecorder
+from iac_harness.task.replay import prevalidate_pair
+from iac_harness.task.spec import MODALITIES
 
 # ---------- task-prevalidate ----------
 

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from iac_harness.modalities.loader import TASKS_DIR, load_task
+from iac_harness.task.loader import TASKS_DIR, load_task
 
 PREFIX = "awsb-"
 UPSTREAM_COMMIT = "73f814af0f3ba381e1a797801333ad4478b78971"

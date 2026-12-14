@@ -1,7 +1,7 @@
 """Sorteio fixo das 7 tarefas de criação que só rodam na AWS real (F2.3) e substituições do gate.
 
 Critério documentado em docs/selecao-tarefas-modalidades.md ("Tarefas só na AWS real").
-Determinístico: rodar de novo gera o mesmo src/iac_harness/modalities/selection_real_aws.json.
+Determinístico: rodar de novo gera o mesmo configs/selection_real_aws.json.
 
 Uso: uv run python scripts/experiments/select_real_aws_tasks.py
 """
@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CSV_PATH = ROOT / "data" / "iac_eval_v2_defefc108d437f5659f40be66fc863833e9c96fb.csv"
 PREVALIDATION_PATH = ROOT / "runs" / "prevalidation-merged" / "prevalidation.jsonl"
-OUTPUT_PATH = ROOT / "src" / "iac_harness" / "modalities" / "selection_real_aws.json"
+OUTPUT_PATH = ROOT / "configs" / "selection_real_aws.json"
 
 SEED = 20261028
 # Estrato -> cota; difficulty >= 3 cai no estrato "3". A ordem do dict é a ordem do sorteio.

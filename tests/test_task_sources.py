@@ -13,7 +13,7 @@ from iac_harness.datasets.sources import (
     DirectorySource,
     task_source,
 )
-from iac_harness.modalities.loader import TASKS_DIR, load_tasks
+from iac_harness.task.loader import TASKS_DIR, load_tasks
 
 ROW = {
     "id": 7,

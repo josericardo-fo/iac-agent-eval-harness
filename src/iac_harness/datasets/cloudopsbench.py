@@ -30,8 +30,8 @@ from pathlib import Path
 from typing import Any
 
 from iac_harness.agentic.stream import redact
-from iac_harness.modalities.execute import ANSWER_FILENAME
-from iac_harness.modalities.loader import ModalityTask
+from iac_harness.task.execute import ANSWER_FILENAME
+from iac_harness.task.loader import ModalityTask
 from iac_harness.toolchain import AWS_CREDENTIAL_VARS, Toolchain
 
 DATASET = "cloudopsbench"

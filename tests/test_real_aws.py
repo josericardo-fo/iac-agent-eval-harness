@@ -9,8 +9,8 @@ from iac_harness.executors import aws_sweep, final_cleanup
 from iac_harness.executors.aws import RealAwsExecutor
 from iac_harness.executors.aws_sweep import ORDER, inventory, plan_deletions
 from iac_harness.executors.floci import FlociExecutor
-from iac_harness.modalities.execute import run_artifact
-from iac_harness.modalities.spec import MODALITIES
+from iac_harness.task.execute import run_artifact
+from iac_harness.task.spec import MODALITIES
 from iac_harness.toolchain import Toolchain
 from iac_harness.types import CheckStatus
 from test_modalities import RecordingToolchain

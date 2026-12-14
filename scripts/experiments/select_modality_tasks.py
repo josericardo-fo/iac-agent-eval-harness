@@ -1,7 +1,7 @@
 """Sorteio fixo das 7 tarefas de criação novas para o experimento de modalidades.
 
 Critério documentado em docs/selecao-tarefas-modalidades.md. Determinístico: rodar de novo
-gera o mesmo src/iac_harness/modalities/selection.json.
+gera o mesmo configs/selection.json.
 
 Uso: uv run python scripts/experiments/select_modality_tasks.py
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CSV_PATH = ROOT / "data" / "iac_eval_v2_defefc108d437f5659f40be66fc863833e9c96fb.csv"
 PREVALIDATION_PATH = ROOT / "runs" / "prevalidation-merged" / "prevalidation.jsonl"
-OUTPUT_PATH = ROOT / "src" / "iac_harness" / "modalities" / "selection.json"
+OUTPUT_PATH = ROOT / "configs" / "selection.json"
 
 SEED = 20261020
 ALREADY_USED = ["aws/task-108", "aws/task-115", "aws/task-230", "aws/task-231", "aws/task-234"]

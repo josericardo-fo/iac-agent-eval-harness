@@ -12,9 +12,9 @@ from typing import Any
 
 from iac_harness.executors.floci import FlociExecutor
 from iac_harness.feedback import DEFAULT_MAX_CHARS
-from iac_harness.modalities.execute import ANSWER_FILENAME, ExecResult, run_artifact, truncate
-from iac_harness.modalities.loader import SETUP_FILENAME, UPSTREAM_DIRNAME, ModalityTask
-from iac_harness.modalities.spec import MODALITIES, Modality
+from iac_harness.task.execute import ANSWER_FILENAME, ExecResult, run_artifact, truncate
+from iac_harness.task.loader import SETUP_FILENAME, UPSTREAM_DIRNAME, ModalityTask
+from iac_harness.task.spec import MODALITIES, Modality
 from iac_harness.toolchain import Toolchain
 from iac_harness.verifiers.plan_rego import grade_config
 

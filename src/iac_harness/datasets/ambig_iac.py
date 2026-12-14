@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from iac_harness.modalities.loader import ModalityTask
+from iac_harness.task.loader import ModalityTask
 from iac_harness.toolchain import Toolchain
 from iac_harness.verifiers.plan_rego import grade_config, plan_resource_types
 

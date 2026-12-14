@@ -1,6 +1,6 @@
 # Toolchain do harness: Terraform + OPA com versões exatas e providers pré-baixados,
 # para que `terraform init` funcione sem internet (rede Docker `internal`). Traz também AWS CLI v2
-# e python3 + boto3 para as modalidades imperativas (src/iac_harness/modalities).
+# e python3 + boto3 para as modalidades imperativas (src/iac_harness/task).
 FROM debian:bookworm-slim
 
 # Terraform 1.15.x: última patch verificada em releases.hashicorp.com na data da implementação.

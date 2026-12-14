@@ -31,11 +31,11 @@ from iac_harness.agentic.strata import strata_fields
 from iac_harness.agentic.targets import Target
 from iac_harness.agentic.user_sim import UserSimulator
 from iac_harness.feedback import DEFAULT_MAX_CHARS
-from iac_harness.modalities.checks import diff_snapshots, run_check, run_setup, run_snapshot
-from iac_harness.modalities.execute import ANSWER_FILENAME, INHERITED_TF_FILES, run_artifact
-from iac_harness.modalities.loader import ModalityTask
-from iac_harness.modalities.spec import MODALITIES
 from iac_harness.recorder.jsonl import JsonlRecorder
+from iac_harness.task.checks import diff_snapshots, run_check, run_setup, run_snapshot
+from iac_harness.task.execute import ANSWER_FILENAME, INHERITED_TF_FILES, run_artifact
+from iac_harness.task.loader import ModalityTask
+from iac_harness.task.spec import MODALITIES
 from iac_harness.toolchain import remove_terraform_dir
 from iac_harness.workspace import _safe_name, pair_dir
 

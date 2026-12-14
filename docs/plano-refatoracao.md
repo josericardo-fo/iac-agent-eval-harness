@@ -163,12 +163,12 @@ As tasks do CloudOpsBench usam o layout Harbor (`instruction.md`, `task.toml`,
   (exclusão do ruff), `docs/tarefas.md`, `docs/datasets.md`, `docs/casos-reais.md`, README.
   O padrão é `tasks/` relativo à raiz do repositório (como o `toolkit/` em
   `agentic/conditions.py`), não ao cwd.
-- [ ] Código restante de `modalities/` → `iac_harness/task/` (modelo, carga, checks, execução,
-  validação). `agentic/` mantém o nome até a decisão 7.2.
+- [x] Código restante de `modalities/` → `iac_harness/task/` (modelo, carga, checks, execução,
+  validação). `agentic/` mantém o nome até a decisão 7.2. As `selection*.json` foram junto para
+  `configs/` (só os scripts de sorteio as escrevem; nada em `src/` as lê).
 - [ ] `experiments/_template/` e `experiments/d1-habitos-cloudopsbench/`. Os experimentos
   antigos não ganham pasta: suas configs vão para `docs/arquivo/configs/` (ou ficam só na tag),
-  com o mapeamento no `configs/README.md` e nota no registro. As `selection*.json` saem de
-  `src/`.
+  com o mapeamento no `configs/README.md` e nota no registro.
 - [ ] Tirar conhecimento de experimento do framework:
   `BASELINE_CONDITION`/`PARTIAL_PAIRS` (`agentic/metrics.py:34,381`) viram config
   (`[metrics] baseline`, `pairs`); rótulos `e13`/`E15` em `agentic/question_metrics.py`; caminhos

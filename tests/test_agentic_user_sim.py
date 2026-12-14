@@ -15,7 +15,7 @@ from iac_harness.agentic.user_sim import (
     USER_SIM_PROMPT_VERSION,
     UserSimulator,
 )
-from iac_harness.modalities.loader import load_task
+from iac_harness.task.loader import load_task
 from test_agentic_judge import FakeText
 from test_agentic_metrics import _final
 from test_agentic_runner import FakeTarget, Recorder, _plugin_root, _task
@@ -368,7 +368,7 @@ def test_resumed_turn_losing_the_plugin_keeps_turn1_fields(tmp_path, monkeypatch
 
 
 def test_run_check_final_picks_check_final_code(monkeypatch):
-    from iac_harness.modalities import checks
+    from iac_harness.task import checks
 
     used = []
 
