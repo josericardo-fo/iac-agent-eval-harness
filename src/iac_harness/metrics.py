@@ -1,76 +1,28 @@
-"""Métricas recalculadas a partir do JSONL (sem ler logs textuais). Estatística só com stdlib."""
+"""Métricas recalculadas a partir do JSONL (sem ler logs textuais): leitura e agregação de
+trajetórias. A estatística pura está em `iac_harness.stats` (reexportada aqui).
+"""
 
 from __future__ import annotations
 
 import json
-import math
-import random
 import statistics
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from iac_harness.stats import (  # noqa: F401  (reexportados para os importadores)
+    BOOTSTRAP_ITERATIONS,
+    BOOTSTRAP_SEED,
+    holm,
+    mcnemar_exact,
+    paired_bootstrap,
+    wilson,
+)
+
 # Preço em US$ por milhão de tokens: {model_id: (entrada, saída)}.
 PriceTable = dict[str, tuple[float, float]]
 Row = dict[str, Any]
-
-BOOTSTRAP_SEED = 0
-BOOTSTRAP_ITERATIONS = 2000
-
-
-# ---------- estatística ----------
-
-
-def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    """Intervalo de Wilson para uma proporção."""
-    if n == 0:
-        return (0.0, 0.0)
-    p = k / n
-    denom = 1 + z**2 / n
-    center = (p + z**2 / (2 * n)) / denom
-    half = z * math.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / denom
-    return (max(0.0, center - half), min(1.0, center + half))
-
-
-def mcnemar_exact(b: int, c: int) -> float:
-    """p-valor bicaudal do McNemar exato (binomial sobre os pares discordantes)."""
-    n = b + c
-    if n == 0:
-        return 1.0
-    tail = sum(math.comb(n, i) for i in range(min(b, c) + 1)) / 2**n
-    return min(1.0, 2 * tail)
-
-
-def paired_bootstrap(
-    a: dict[str, float],
-    b: dict[str, float],
-    n_boot: int = BOOTSTRAP_ITERATIONS,
-    seed: int = BOOTSTRAP_SEED,
-) -> tuple[float, float, float]:
-    """Diferença média (b - a) e IC 95%, reamostrando tarefas com seed fixo."""
-    tasks = sorted(set(a) & set(b))
-    if not tasks:
-        return (0.0, 0.0, 0.0)
-    diffs = [b[t] - a[t] for t in tasks]
-    rng = random.Random(seed)
-    means = sorted(sum(rng.choices(diffs, k=len(diffs))) / len(diffs) for _ in range(n_boot))
-    lo = means[int(0.025 * (n_boot - 1))]
-    hi = means[int(math.ceil(0.975 * (n_boot - 1)))]
-    return (sum(diffs) / len(diffs), lo, hi)
-
-
-def holm(pvalues: list[float]) -> list[float]:
-    """Ajuste de Holm-Bonferroni, na ordem original."""
-    m = len(pvalues)
-    order = sorted(range(m), key=lambda i: pvalues[i])
-    adjusted = [0.0] * m
-    running = 0.0
-    for rank, i in enumerate(order):
-        running = max(running, min(1.0, (m - rank) * pvalues[i]))
-        adjusted[i] = running
-    return adjusted
-
 
 # ---------- leitura ----------
 

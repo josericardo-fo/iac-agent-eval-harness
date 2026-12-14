@@ -11,23 +11,16 @@ from collections import defaultdict
 from collections.abc import Callable
 from typing import Any
 
+from iac_harness import stats
 from iac_harness.agentic.metrics import DEFAULT_BASELINE
 from iac_harness.agentic.outcome import success_final as success_final_rule
 from iac_harness.agentic.question_judge import CRITERIA, SCORES
-from iac_harness.metrics import BOOTSTRAP_ITERATIONS, BOOTSTRAP_SEED, paired_bootstrap
+from iac_harness.stats import BOOTSTRAP_ITERATIONS, BOOTSTRAP_SEED, paired_bootstrap
 
 
 def weighted_kappa(pairs: list[tuple[int, int]], categories: tuple[int, ...] = SCORES):
-    """Kappa de Cohen ponderado (pesos quadráticos); None sem pares ou com esperado = 0."""
-    n = len(pairs)
-    if not n:
-        return None
-    span = (categories[-1] - categories[0]) ** 2
-    pa = {k: sum(a == k for a, _ in pairs) / n for k in categories}
-    pb = {k: sum(b == k for _, b in pairs) / n for k in categories}
-    observed = sum((a - b) ** 2 / span for a, b in pairs) / n
-    expected = sum((i - j) ** 2 / span * pa[i] * pb[j] for i in categories for j in categories)
-    return None if expected == 0 else 1 - observed / expected
+    """Kappa ponderado na escala das notas das perguntas (`SCORES`); ver `stats.weighted_kappa`."""
+    return stats.weighted_kappa(pairs, categories)
 
 
 Row = dict[str, Any]

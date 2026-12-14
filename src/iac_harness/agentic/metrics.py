@@ -33,6 +33,7 @@ from iac_harness.metrics import (
     mcnemar_exact,
     paired_bootstrap,
 )
+from iac_harness.stats import cohen_kappa
 
 # Condição de referência padrão (sem toolkit); um experimento troca em `[metrics] baseline`.
 DEFAULT_BASELINE = "none"
@@ -341,17 +342,6 @@ def judge_agreement(rows: list[Row]) -> dict[str, Any]:
     }
 
 
-def _kappa(pairs: list[tuple[Any, Any]]) -> float | None:
-    """Kappa de Cohen entre dois rotuladores; None sem pares ou com pe == 1."""
-    n = len(pairs)
-    if not n:
-        return None
-    po = sum(a == b for a, b in pairs) / n
-    first, second = Counter(a for a, _ in pairs), Counter(b for _, b in pairs)
-    pe = sum(first[k] * second[k] for k in first) / (n * n)
-    return None if pe == 1 else (po - pe) / (1 - pe)
-
-
 def judge_pair_agreement(events: list[Row], a: list[Row], b: list[Row]) -> dict[str, Any]:
     """Juiz × juiz: concordância e kappa no `kind` e no `asked`, nos ids presentes nos dois.
 
@@ -366,8 +356,8 @@ def judge_pair_agreement(events: list[Row], a: list[Row], b: list[Row]) -> dict[
     agree = lambda pairs: _rate(sum(x == y for x, y in pairs), len(pairs))  # noqa: E731
     return {
         "n": len(common),
-        "kind": {**agree(kinds), "kappa": _kappa(kinds)},
-        "asked": {**agree(asked), "kappa": _kappa(asked)},
+        "kind": {**agree(kinds), "kappa": cohen_kappa(kinds)},
+        "asked": {**agree(asked), "kappa": cohen_kappa(asked)},
         "asked_confusion": {
             f"a_{'ask' if x else 'other'}__b_{'ask' if y else 'other'}": c
             for (x, y), c in sorted(Counter(asked).items())
