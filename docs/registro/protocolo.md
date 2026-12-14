@@ -1,5 +1,8 @@
 # Protocolo Experimental (v3)
 
+> **Aviso (14/12/2026):** o MVP descrito aqui (186 tarefas × N=5) não rodou. A pesquisa seguiu
+> pelo agente real (registro metodológico, §3); o pipeline deste protocolo está na tag `v1.0.0`.
+
 MVP para avaliação incremental de agentes na geração de Infrastructure as Code.
 Residência em Inteligência Artificial. Revisão da v2 (30 de setembro de 2026).
 

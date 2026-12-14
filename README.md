@@ -8,7 +8,7 @@ simulated user for ambiguous requests.
 
 It came out of a research residency on agentic systems for cloud infrastructure engineering. The
 results, the toolkit and the method are documented in Portuguese under [`docs/`](docs/)
-(summary in Portuguese: [docs/framework.md](docs/framework.md)).
+(summary in Portuguese: [docs/design/framework.md](docs/design/framework.md)).
 
 **Who it is for:** researchers and engineers who want to measure whether an agent (or a skill,
 rule set, plugin or MCP server given to it) actually leaves the cloud in the right state, asks
@@ -33,7 +33,7 @@ Paths are relative to `src/iac_harness/`.
 
 | Term | Meaning | Current name in the code |
 |---|---|---|
-| Task | directory with request, initial state and verifier | `tasks/<id>/` ([format](docs/tarefas.md)) |
+| Task | directory with request, initial state and verifier | `tasks/<id>/` ([format](docs/design/tarefas.md)) |
 | Dataset | set of tasks (IaC-Eval v2, aws-bench, authored, real-world cases, Ambig-IaC) | task id prefixes `task-`, `awsb-`, `mod-`, `amb-`, `real-`, `lay-`… |
 | Backend | where the cloud runs: Floci emulator, AWS Emulator or a real AWS account | `executors/`, `agentic/targets.py` |
 | Agent | who solves the task | `agentic/agents.py` (`ClaudeCodeAgent`) |
@@ -43,7 +43,7 @@ Paths are relative to `src/iac_harness/`.
 | User Simulator | LLM that answers from the hidden `user.md` | `agentic/user_sim.py` |
 | Trial | one execution (task × rep × toolkit × model) | `runs/<id>/<task>/<rep>/<cond>/<model>/` |
 
-Architecture diagram, CLI map and what is recorded per trial: [docs/framework.md](docs/framework.md).
+Architecture diagram, CLI map and what is recorded per trial: [docs/design/framework.md](docs/design/framework.md).
 
 ## Quickstart: one trial on Floci
 
@@ -100,18 +100,18 @@ Or, inside a session: `/plugin install iac-cloud --marketplace josericardo-fo/ia
 
 In the harness the rules enter through `--append-system-prompt-file`; in the plugin a
 `SessionStart` hook adds them to the session context. That delivery path was not measured
-(details in [docs/pesquisa.md](docs/pesquisa.md)). Each rule is traced to a finding in
-[docs/regras-achados.md](docs/regras-achados.md).
+(details in [docs/arquivo/pesquisa.md](docs/arquivo/pesquisa.md)). Each rule is traced to a finding in
+[docs/registro/regras-achados.md](docs/registro/regras-achados.md).
 
 ## Documentation (Portuguese)
 
-- [docs/framework.md](docs/framework.md): summary, architecture, finding → rule → measure cycle,
+- [docs/design/framework.md](docs/design/framework.md): summary, architecture, finding → rule → measure cycle,
   what is recorded, CLI map, positioning, limitations.
-- [docs/tarefas.md](docs/tarefas.md): task format, datasets, how to create and pre-validate a task.
-- [docs/componentes.md](docs/componentes.md): simulated user, judges, real AWS sweep, backends.
-- [docs/registro-metodologico.md](docs/registro-metodologico.md): pre-registered decisions and
-  results (the source of truth); [docs/guia-decisao.md](docs/guia-decisao.md): decision guide.
-- [docs/pesquisa.md](docs/pesquisa.md): research history and per-experiment usage;
+- [docs/design/tarefas.md](docs/design/tarefas.md): task format, datasets, how to create and pre-validate a task.
+- [docs/design/componentes.md](docs/design/componentes.md): simulated user, judges, real AWS sweep, backends.
+- [docs/registro/registro-metodologico.md](docs/registro/registro-metodologico.md): pre-registered decisions and
+  results (the source of truth); [docs/design/guia-decisao.md](docs/design/guia-decisao.md): decision guide.
+- [docs/arquivo/pesquisa.md](docs/arquivo/pesquisa.md): research history and per-experiment usage;
   [configs/README.md](configs/README.md): which config produced which run.
 
 ## Limitations
@@ -121,7 +121,7 @@ In the harness the rules enter through `--append-system-prompt-file`; in the plu
   `model`. The shipped configs use Anthropic (`Sonnet 5.5`) for the judge and the Codex CLI
   (`gpt-6-luna`, needs a logged-in `codex`) for the simulated user.
 - The real AWS backend deletes everything outside its baseline in the scoped regions and costs
-  money; read [docs/componentes.md](docs/componentes.md) before using it.
+  money; read [docs/design/componentes.md](docs/design/componentes.md) before using it.
 - The official AWS Emulator was not evaluated. LocalStack (now token-only) was removed; the spike
   that used it is in tag `v1.0.0`.
 - The feedback-in-the-loop pipeline of the early research (conditions A/B/C) and the
@@ -129,12 +129,12 @@ In the harness the rules enter through `--append-system-prompt-file`; in the plu
   removed; they are in tag `v1.0.0`. The task gate is `task-prevalidate` (`modality-prevalidate`
   is kept as an alias).
 - Names still carry research history (experiment ids in configs, `agentic/`); the
-  renaming plan is in [docs/plano-framework.md](docs/plano-framework.md).
+  renaming plan is in [docs/plano-refatoracao.md](docs/plano-refatoracao.md).
 
 ## Reproducibility
 
 The commands, configs and run ids cited in
-[docs/registro-metodologico.md](docs/registro-metodologico.md) are valid for tag **`v1.0.0`**,
+[docs/registro/registro-metodologico.md](docs/registro/registro-metodologico.md) are valid for tag **`v1.0.0`**,
 not for `HEAD`: after the tag the code may be refactored (without changing recorded values). To
 reproduce a registered run, `git checkout v1.0.0`. Runs live in `runs/` (outside git); each one
 records its config, git commit, image references (registry digest for the Floci emulator; tag plus

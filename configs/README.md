@@ -3,7 +3,7 @@
 Índice das configs: a que estudo ou experimento cada uma pertence, que run ela gerou e se ainda
 está em uso. As configs antigas ficam aqui porque os documentos citam o caminho delas. Os runs
 estão em `runs/` (fora do git). Os números de experimento (E1–E4, E10–E19) seguem o
-`docs/registro-metodologico.md` (ver "Experimentos" no topo dele).
+`docs/registro/registro-metodologico.md` (ver "Experimentos" no topo dele).
 
 **Seção `[metrics]`** (opcional, lida pelo `agent-metrics`): `baseline` é a condição de referência
 das comparações (padrão `none`); `pairs` são os pares `[base, outra]` das notas parciais (padrão:
@@ -13,7 +13,7 @@ cada condição × `baseline`). Run gravado antes dela: `agent-metrics --metrics
 **Status:** **ativa** = ainda vale para runs novos ou para métricas; **histórica** = de uma fase
 encerrada, só para reproduzir; **base** = nunca rodou sozinha, as outras derivam dela.
 
-## Fase 1: feedback no loop do agente, condições A/B/C (Semanas 4–6, `docs/protocolo.md`)
+## Fase 1: feedback no loop do agente, condições A/B/C (Semanas 4–6, `docs/registro/protocolo.md`)
 
 | Config | Para quê | Runs | Status |
 |---|---|---|---|
@@ -30,7 +30,7 @@ As pré-validações de 30/09 e 01/10 (`*-prevalidate`) são desta fase.
 
 ## Fase 2: estudo de modalidades, Terraform × AWS CLI × boto3 (Semanas 6–8)
 
-Desenho em `docs/desenho-modalidades.md`. Tarefas e gates em `docs/selecao-tarefas-modalidades.md`.
+Desenho em `docs/arquivo/desenho-modalidades.md`. Tarefas e gates em `docs/registro/selecao-tarefas-modalidades.md`.
 
 Os comandos `modality-run`, `modality-replay` e `modality-metrics` e as configs desta fase (e as do
 E2 e do E4) saíram do código em 12/2026; estão na tag `v1.0.0`. O gate das tasks continua como
@@ -68,7 +68,7 @@ como `<id>-modality-prevalidate`.
 | E12 | `e12-v2-aws.toml` | Toolkit v2 nas 29 claras da real | `20261111T162415-e12-v2-aws` | histórica |
 | E10 | `e10-lay-haiku.toml` | Pedido leigo × técnico no Floci (20 × `none`/v2 × Haiku × N=3); sorteio em `e10-selection.json` | `20261112T172414-e10-lay-haiku` | histórica |
 | E13 | `e13-usersim-floci.toml` | Smoke do usuário simulado (uma resposta, GPT via Codex CLI) no Floci, com a tarefa-fixture `sim-fixture-bucket` | `20261112T181628-e13-usersim-floci` | ativa |
-| E13 | `e13-real-aws.toml` | 9 casos reais com usuário simulado na real (9 × `none`/v2 × Sonnet × N=3 = 54); fontes em `docs/casos-reais.md`; gate `20261114T185110-modality-prevalidate` | `20261114T194733-e13-real-aws` | histórica |
+| E13 | `e13-real-aws.toml` | 9 casos reais com usuário simulado na real (9 × `none`/v2 × Sonnet × N=3 = 54); fontes em `docs/registro/casos-reais.md`; gate `20261114T185110-modality-prevalidate` | `20261114T194733-e13-real-aws` | histórica |
 | E16 | `e16-smoke.toml` | Piloto do Ambig-IaC (12 trajetórias, fora da análise) | `20261116T120145-e16-smoke`, `20261116T121412-e16-smoke-v3` | histórica |
 | E16 | `e16-ambig-iac.toml` | Ambig-IaC, 50 × `none`/v2/v3 × Sonnet × N=1; sorteio em `e16-selection.json`. O E17 usou a mesma base com `user-sim-lay-v2` (config não versionada; procedência no `run_config.json`) | `20261116T125901-e16-ambig-iac`; E17 `20261116T163028-e16-userv2-check` | histórica |
 | E16 | `e16-ceiling.toml` | Teto: `none` com o pedido completo | `20261116T150128-e16-ceiling` | histórica |

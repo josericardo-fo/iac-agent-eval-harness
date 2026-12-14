@@ -12,7 +12,7 @@ um cartão oculto. Cada run grava a config, a procedência (commit, imagens por 
 prompt e de modelo) e um evento por trial.
 
 O framework saiu da pesquisa da Residência (resultados no
-[registro-metodologico.md](registro-metodologico.md), história em [pesquisa.md](pesquisa.md)) e
+[registro-metodologico.md](../registro/registro-metodologico.md), história em [pesquisa.md](../arquivo/pesquisa.md)) e
 traz junto o método: cada regra do toolkit liga-se a um achado, e cada experimento novo é
 registrado antes do run. O README (em inglês) é a vitrine; este diretório é o material do TCC.
 
@@ -20,7 +20,7 @@ Os comandos citados no registro valem para a tag `v1.0.0`, não para o `HEAD`.
 
 ## Arquitetura
 
-Os nomes seguem o vocabulário da seção 4 do [plano-framework.md](plano-framework.md); a coluna
+Os nomes seguem o vocabulário da seção 4 do [plano-framework.md](../arquivo/plano-framework.md); a coluna
 "nome atual" diz onde cada peça está no código (caminhos relativos a `src/iac_harness/`).
 
 | Termo | Papel | Nome atual |
@@ -89,10 +89,10 @@ Pontos que o diagrama resume:
 O toolkit não é um conjunto de boas práticas genéricas: cada regra precisa de um achado medido.
 
 1. **Achado.** Um run mostra um padrão (ex.: o agente chuta em remoção ambígua, ou não relê o
-   estado depois de mudar). Fica no [registro-metodologico.md](registro-metodologico.md) §3, com
+   estado depois de mudar). Fica no [registro-metodologico.md](../registro/registro-metodologico.md) §3, com
    run e números.
 2. **Regra.** O texto do toolkit ganha uma regra que responde ao achado. A ligação regra → achado
-   fica em [regras-achados.md](regras-achados.md); regra sem achado é marcada como emprestada ou
+   fica em [regras-achados.md](../registro/regras-achados.md); regra sem achado é marcada como emprestada ou
    hipótese.
 3. **Medida.** A nova versão entra como condição nova (`own-rules-v2`, `own-rules-v3`), sem mudar a
    anterior, e é comparada com `none` e com a versão anterior nas mesmas tasks. A decisão de
@@ -107,7 +107,7 @@ Antes de cada experimento, o registro ganha uma linha de decisão com pergunta, 
 N, métrica e regra de decisão; só depois o run acontece. O que muda depois do run (emendas,
 correções de desenho) é registrado com data e motivo, e o resultado é relatado mesmo quando a
 hipótese não se confirma (ex.: E17). A tabela "Experimentos" do registro liga experimento →
-config → run; [../configs/README.md](../configs/README.md) liga config → run.
+config → run; [../configs/README.md](../../configs/README.md) liga config → run.
 
 ## O que cada trial grava
 
@@ -157,7 +157,7 @@ pipeline de feedback no loop (Semanas 4–6, condições A/B/C), com os comandos
 O que o harness junta: agente de produção real em container; a mesma task em três modalidades;
 toolkit como variável controlada; concordância emulador × AWS real; usuário simulado para pedido
 ambíguo em operação de nuvem; juízes validados; reset da AWS real por inventário; procedência em
-cada run (tabela 3.1 do [plano-framework.md](plano-framework.md) e do README).
+cada run (tabela 3.1 do [plano-framework.md](../arquivo/plano-framework.md) e do README).
 
 Trabalhos próximos. Links levantados em 18/11/2026 por pesquisa assistida. **Abra cada link antes
 de citar no TCC.**
@@ -192,7 +192,7 @@ estado só em memória) e LocalStack (Community Edition arquivada em 03/2026, to
 - **AWS Emulator não avaliado**; o LocalStack (token obrigatório desde 03/2026) só foi usado num spike e saiu do código (está na tag `v1.0.0`).
 - **Floci 2.1.0** não reseta pela API (apaga a VPC default); o reset é por restart do container.
 - **Pipelines paralelos.** Modalidades e agente real têm laço, eventos e métricas próprios; a
-  unificação está nas fases 3–4 do [plano-framework.md](plano-framework.md).
+  unificação está nas fases 3–4 do [plano-framework.md](../arquivo/plano-framework.md).
 - **Formato de task acoplado ao catálogo:** uma task nova no catálogo exige entrada em
   `configs/strata.toml` e no conjunto esperado dos testes ([tarefas.md](tarefas.md)).
 - Ameaças à validade dos resultados: registro §2 (auditoria pelo ABC) e §3.

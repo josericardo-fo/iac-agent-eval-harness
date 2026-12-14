@@ -34,7 +34,7 @@ longo do projeto.
 | `experiments` | (experimento, run), de `experiments.csv` | `experiment`, `question_short`, `config`, `run_prefix`, `reported_result`, `role`, `source` (`registro` ou `configs-readme`), `notes`, `run_id`, `run_exists`, `config_exists` (null sem config) |
 | `v_rates` (view) | run × `arm` × modelo | `n`, `success_k/_n`, `success_final_k/_n`, `asked_k/_n`, `first_attempt_k/_n` (n conta só os valores não nulos; sem falhas do harness) |
 
-`experiments.csv` é transcrito à mão da tabela "Experimentos" do `docs/registro-metodologico.md`,
+`experiments.csv` é transcrito à mão da tabela "Experimentos" do `docs/registro/registro-metodologico.md`,
 completada pelo `configs/README.md` (pilotos, gates, smokes). O prefixo casa com o nome exato do
 diretório ou com o início dele.
 

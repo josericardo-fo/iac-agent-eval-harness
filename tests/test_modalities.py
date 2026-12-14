@@ -37,7 +37,7 @@ EXPECTED_TASKS = {
     "mod-secret-tag",
     "del-s3-bucket", "del-sqs-dev", "del-iam-user",
     "query-sg-ssh-open", "query-dynamodb-ondemand",
-    # só na AWS real (docs/selecao-tarefas-modalidades.md)
+    # só na AWS real (docs/registro/selecao-tarefas-modalidades.md)
     "task-367", "task-267", "task-416", "task-069", "task-198", "task-228", "task-229",
     "awsb-create-s3-bucket-with-config", "awsb-move-s3-contents-within-bucket",
     "awsb-sync-s3-buckets-with-metadata", "awsb-dynamodb-strip-ec2-fields-from-prod",
@@ -49,7 +49,7 @@ EXPECTED_TASKS = {
     "lay-clr-del-sqs", "lay-clr-dynamodb-pitr", "lay-del-s3-bucket", "lay-mod-iam-user-policy",
     "lay-mod-s3-encryption", "lay-mod-secret-tag", "lay-mod-sg-https", "lay-mod-sqs-retention",
     "lay-task-234", "lay-task-373",
-    # E13: casos reais (docs/casos-reais.md)
+    # E13: casos reais (docs/registro/casos-reais.md)
     "real-ssh-vpn-ip", "real-charges-after-delete", "real-s3-delete-versions",
     "real-s3-lifecycle-versioned", "real-s3-public-first-apply", "real-tf-import-bucket",
     "real-sg-console-drift", "real-dynamodb-empty-table", "real-ssm-securestring-cost",

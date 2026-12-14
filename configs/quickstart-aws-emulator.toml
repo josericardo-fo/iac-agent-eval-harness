@@ -5,7 +5,7 @@
 # Rodar: construir a imagem (`docker build -f docker/aws-emulator.Dockerfile
 # -t iac-harness-aws-emulator:1.0.1213 .`), subir o compose com `--profile agent`, depois
 # `uv run iac-harness agent-run --config configs/quickstart-aws-emulator.toml`, `agent-judge` e
-# `agent-metrics` como no Floci (docs/componentes.md, "AWS Emulator").
+# `agent-metrics` como no Floci (docs/design/componentes.md, "AWS Emulator").
 [run]
 name = "quickstart-aws-emulator"
 reps = 1

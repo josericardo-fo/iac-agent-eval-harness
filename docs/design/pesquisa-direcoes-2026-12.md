@@ -3,11 +3,11 @@
 Levantamento feito em 12/12/2026 para escolher o próximo eixo do projeto. Foco: melhorar e
 avaliar agentes de código que provisionam e operam nuvem, para leigos ("vibe coding") e para
 agentes autônomos, com preferência por datasets de terceiros (a maior fraqueza dos experimentos
-anteriores, ver `docs/triagem-experimentos.md`).
+anteriores, ver `docs/registro/triagem-experimentos.md`).
 
 **Decisão (12/12/2026):** seguir a direção D1 (toolkit de hábitos no CloudOpsBench). D2 e D4
 entram como medições dentro dela, nas mesmas tarefas. Primeiro passo: levantamento de
-viabilidade no Floci (`docs/cloudopsbench-viabilidade.md`).
+viabilidade no Floci (`docs/registro/cloudopsbench-viabilidade.md`).
 
 **Ressalva:** parte dos números veio de resumos de página gerados por modelo. Antes de citar no
 texto, reabrir a fonte primária. Conferido diretamente em 12/12: repositório do CloudOpsBench,
@@ -21,7 +21,7 @@ diz que o runner atual só executa em emulador.
 | [CloudOpsBench](https://github.com/CloudOpsBench/CloudOpsBench) | 2026 | Operação AWS: desativar, proteger acesso, migrar, configurar, consertar | `check.py` (`checkkit`) sobre o estado final, 0/1 | 45 | Apache-2.0 | emulador (AWS real ainda não implementada no runner) | alta |
 | [aws-bench](https://github.com/aws-bench/aws-bench) | 2026 | 99 consultas e 35 mudanças sobre cenários CDK | juiz LLM (consulta); `check.py` boto3 (mudança) | 134 | Apache-2.0 | só AWS real | alta (5 já adaptadas) |
 | [Ambig-IaC](https://arxiv.org/abs/2604.02382) | 2026 | IaC ambíguo com esclarecimento | spec do `plan.json` (grafo e atributos); `checks.rego` | 300 | MIT (repo) | offline (plan) | alta, trocando o oráculo |
-| IaC-Eval | 2024 | gerar Terraform | Rego sobre o `plan` | 458 | ver `docs/datasets.md` | emulador | média |
+| IaC-Eval | 2024 | gerar Terraform | Rego sobre o `plan` | 458 | ver `docs/design/datasets.md` | emulador | média |
 | [Multi-IaC-Eval](https://huggingface.co/datasets/AmazonScience/Multi-IaC-Eval) | 2025 | modificar CFN/TF/CDK | lint e juiz LLM | 223 | CC-BY-NC-4.0 | 28 no Floci | baixa |
 | [SWE-InfraBench](https://arxiv.org/abs/2606.05249) | 2025-26 | edição em repositórios CDK | testes | dezenas | não conferida | não implanta | baixa/média |
 | [FDE-Bench](https://arxiv.org/abs/2609.27571) | 2026 | configurar deploy (Docker, Compose, K8s) | checks em 4 camadas | 136 | não conferida (dados) | local | média (perfil leigo) |

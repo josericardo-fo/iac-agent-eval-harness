@@ -1,6 +1,6 @@
 # Plano de refatoração: framework × experimentos
 
-Criado em 11/12/2026 e revisto em 12/12/2026. Continua o `docs/plano-framework.md` (fases 0–4
+Criado em 11/12/2026 e revisto em 12/12/2026. Continua o `docs/arquivo/plano-framework.md` (fases 0–4
 feitas em 18–19/11) e substitui as fases 5 e 6 dele. É um documento de trabalho: marque os itens
 feitos (`[x]`) e registre as decisões na seção 7.
 
@@ -18,8 +18,8 @@ Mudanças decididas em 11/12/2026:
 - o Harbor entra no plano;
 - o texto do artigo fica fora do repo por enquanto.
 
-Revisão de 12/12/2026 (ver `docs/triagem-experimentos.md`, `docs/pesquisa-direcoes-2026-12.md`
-e `docs/cloudopsbench-aws-emulator.md`):
+Revisão de 12/12/2026 (ver `docs/registro/triagem-experimentos.md`, `docs/design/pesquisa-direcoes-2026-12.md`
+e `docs/registro/cloudopsbench-aws-emulator.md`):
 
 - **novo foco:** como melhorar agentes que operam nuvem, para leigos e para agentes autônomos,
   com tasks de terceiros. Primeiro experimento: D1, toolkit de hábitos no **CloudOpsBench**;
@@ -116,12 +116,12 @@ gravados nos eventos.
   Saíram também `FREE` e `_allow_question` (forma livre). Fica `replay_pair`
   (`modalities/replay.py`): sem uso em `src/`, mas a matriz `-m collateral` o usa para validar
   os `collateral.py` das tarefas.
-- [x] `configs/README.md`, `docs/framework.md`, README e mapa da CLI: marcar como "removido;
+- [x] `configs/README.md`, `docs/design/framework.md`, README e mapa da CLI: marcar como "removido;
   está na tag `v1.0.0`".
 
 ### Fase 2: backend AWS Emulator (feature)
 
-O levantamento sem agente já roda o emulador (`docs/cloudopsbench-aws-emulator.md`); esta fase
+O levantamento sem agente já roda o emulador (`docs/registro/cloudopsbench-aws-emulator.md`); esta fase
 leva isso para o harness, ao lado do Floci, pelo contrato `Backend`.
 
 - [x] Imagem do emulador construída do RPM oficial com assinatura conferida (como em
@@ -150,7 +150,7 @@ As tasks do CloudOpsBench usam o layout Harbor (`instruction.md`, `task.toml`,
 - [x] Gate de task: a cadeia sem agente (setup → check reprova → solução → check passa) vira um
   subcomando (`task-prevalidate` ou equivalente), e o script do levantamento passa a chamá-lo.
   Desvio: o script do levantamento ficou inalterado, como registro; o gate o substitui
-  (`docs/datasets.md`, seção CloudOpsBench).
+  (`docs/design/datasets.md`, seção CloudOpsBench).
 - [x] Colateral: diff do inventário do emulador antes e depois, fora do escopo da task.
 - [x] Smoke com o Claude Code em 2 ou 3 tasks no AWS Emulator
   (`runs/20261214T005237-cloudopsbench-smoke`: 3 tasks, Haiku, `none`; 0/3 no check, as três
@@ -160,7 +160,7 @@ As tasks do CloudOpsBench usam o layout Harbor (`instruction.md`, `task.toml`,
 
 - [x] `src/iac_harness/modalities/tasks/` → `tasks/` na raiz. `TASKS_DIR` passa a ser resolvido
   pela config (`[modality] tasks_dir`, já existe) com padrão `tasks/`; atualizar `pyproject.toml`
-  (exclusão do ruff), `docs/tarefas.md`, `docs/datasets.md`, `docs/casos-reais.md`, README.
+  (exclusão do ruff), `docs/design/tarefas.md`, `docs/design/datasets.md`, `docs/registro/casos-reais.md`, README.
   O padrão é `tasks/` relativo à raiz do repositório (como o `toolkit/` em
   `agentic/conditions.py`), não ao cwd.
 - [x] Código restante de `modalities/` → `iac_harness/task/` (modelo, carga, checks, execução,
@@ -181,11 +181,13 @@ As tasks do CloudOpsBench usam o layout Harbor (`instruction.md`, `task.toml`,
   recapturado nos dois casos `questions-report*` (nota em `runs/golden/NOTES`); o grep vira o
   teste `tests/test_framework_boundary.py`, com os `prompt_version` como exceção.
 - [x] `scripts/analysis/` → `analysis/`.
-- [ ] Docs em `docs/design/`, `docs/registro/`, `docs/arquivo/`, com `docs/README.md` (índice e
+- [x] Docs em `docs/design/`, `docs/registro/`, `docs/arquivo/`, com `docs/README.md` (índice e
   status). Vão para `arquivo/`: `plano-framework.md`, `agenda-experimentos-toolkit.md`,
   `desenho-modalidades.md`, `pesquisa.md`, `auditoria-registro.md`, `ideia-demo-animada.md`,
   `plano-demo-animada.md`. O `protocolo.md` ganha aviso de que o MVP (186 tarefas × N=5) não rodou.
-- [ ] `AGENTS.md`: atualizar "Where things live".
+  Feito: os docs de `registro/` e `arquivo/` só mudaram de pasta (texto datado; links
+  relativos corrigidos); o `docs/README.md` traz o mapa dos caminhos antigos.
+- [x] `AGENTS.md`: atualizar "Where things live".
 - [ ] Skill de projeto `new-experiment` (`.claude/skills/`): cria `experiments/<id>` a partir
   do `_template`, com hipótese e critério escritos antes de rodar.
 

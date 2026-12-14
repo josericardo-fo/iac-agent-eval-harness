@@ -1,7 +1,7 @@
 # Políticas IAM do usuário `iac-harness`
 
 Políticas anexadas ao usuário IAM que o harness usa no backend AWS real (`[sandbox] kind =
-"aws"`, ver `docs/componentes.md`). Na conta, a política se chama `iac-harness-scoped-v2`; os
+"aws"`, ver `docs/design/componentes.md`). Na conta, a política se chama `iac-harness-scoped-v2`; os
 arquivos guardam a evolução dela.
 
 - `iac-harness-scoped-v1.json`: primeira versão (só `us-east-1`, travas de custo).

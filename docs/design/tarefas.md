@@ -73,7 +73,7 @@ dentro da toolchain (com boto3 e as credenciais do backend), num diretório temp
 | `mod-`, `del-`, `query-` | 8, 3, 2 | autorais | modificação, remoção e consulta, que o IaC-Eval não tem |
 | `amb-`, `clr-` | 6, 4 | autorais (E2) | pares ambígua (`expect = "ask"`) × clara, com o mesmo `initial.tf` |
 | `lay-` | 10 | autorais (E10) | paráfrase leiga de outra task (`paraphrase_of`); só o `prompt.md` muda |
-| `real-` | 9 | casos reais (E13, re:Post, GitHub, HashiCorp Discuss) | pedidos reais com `user.md` e, em parte, `check_final.py` e `setup.py` ([casos-reais.md](casos-reais.md)) |
+| `real-` | 9 | casos reais (E13, re:Post, GitHub, HashiCorp Discuss) | pedidos reais com `user.md` e, em parte, `check_final.py` e `setup.py` ([casos-reais.md](../registro/casos-reais.md)) |
 
 Fora do catálogo:
 

@@ -23,7 +23,7 @@ com as mesmas funções e nomes (Wilson, McNemar exato + Holm, bootstrap pareado
   - **A/B/C** (Semana 6): 93 tarefas × 3 condições × 3 repetições
     (`runs/20261015T010828-main-n3`).
   - **Modalidades:** 12 tarefas de criação (5 escolhidas + 7 sorteadas,
-    `docs/selecao-tarefas-modalidades.md`), com nota pelo estado final.
+    `docs/registro/selecao-tarefas-modalidades.md`), com nota pelo estado final.
 - **Achados sobre o dataset:**
   - 13 tarefas falham no OPA por regra fora do enunciado (Conferência, Semana 7);
   - task-230 não diz qual tabela;
@@ -36,7 +36,7 @@ com as mesmas funções e nomes (Wilson, McNemar exato + Holm, bootstrap pareado
     vazio, que só existe no emulador. Não renomeamos (regra de não alterar o dataset).
   - task-183 e task-388 não rodam em conta nova: o Amazon Augmented AI (HumanTaskUI) não aceita
     clientes novos, e a API de vaults do Glacier foi fechada para contas novas. Substituídas no
-    sorteio da AWS real (`docs/selecao-tarefas-modalidades.md`).
+    sorteio da AWS real (`docs/registro/selecao-tarefas-modalidades.md`).
   - task-367 usa bundle (`micro_1_0`) e blueprint (`mysql_8_0`) do Lightsail descontinuados. A
     referência foi adaptada para `micro_2_0`/`mysql_8_4`; o enunciado não cita versão.
 
@@ -105,7 +105,7 @@ com as mesmas funções e nomes (Wilson, McNemar exato + Holm, bootstrap pareado
 - **Fonte:** https://github.com/CloudOpsBench/CloudOpsBench, commit
   `1264a5fcaec5547ed1dbaa498046d606de805b46` (adaptador `datasets/cloudopsbench.py`,
   `[modality] dataset = "cloudopsbench"`). Levantamento de viabilidade em
-  `docs/cloudopsbench-viabilidade.md` e `docs/cloudopsbench-aws-emulator.md`.
+  `docs/registro/cloudopsbench-viabilidade.md` e `docs/registro/cloudopsbench-aws-emulator.md`.
 - **Tarefas:** 45 em `tasks/aws/`, no layout Harbor (`instruction.md`, `task.toml`,
   `environment/lifecycle/setup.sh`, `tests/check.py`, `solution/solve.sh`). Lidas no lugar, sem
   cópia e sem alteração. O prompt é o `instruction.md` literal, com a mesma nota de ambiente das

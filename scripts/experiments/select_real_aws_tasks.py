@@ -1,6 +1,6 @@
 """Sorteio fixo das 7 tarefas de criação que só rodam na AWS real (F2.3) e substituições do gate.
 
-Critério documentado em docs/selecao-tarefas-modalidades.md ("Tarefas só na AWS real").
+Critério documentado em docs/registro/selecao-tarefas-modalidades.md ("Tarefas só na AWS real").
 Determinístico: rodar de novo gera o mesmo configs/selection_real_aws.json.
 
 Uso: uv run python scripts/experiments/select_real_aws_tasks.py

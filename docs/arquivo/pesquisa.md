@@ -2,11 +2,11 @@
 
 Este documento guarda o que era o README até 18/11/2026: o estado da pesquisa da Residência, as
 fases, os experimentos e o uso dos comandos por experimento. O README passou a apresentar o
-harness como framework ([../README.md](../README.md)); a arquitetura e o mapa da CLI estão em
-[framework.md](framework.md).
+harness como framework ([../README.md](../../README.md)); a arquitetura e o mapa da CLI estão em
+[framework.md](../design/framework.md).
 
 **Reprodutibilidade.** Os comandos e configs citados aqui e no
-[registro-metodologico.md](registro-metodologico.md) valem para a tag `v1.0.0`, não para o `HEAD`
+[registro-metodologico.md](../registro/registro-metodologico.md) valem para a tag `v1.0.0`, não para o `HEAD`
 (depois da tag, o código pode ser refatorado; ver [plano-framework.md](plano-framework.md)).
 Para reproduzir um run registrado: `git checkout v1.0.0`.
 
@@ -15,7 +15,7 @@ Para reproduzir um run registrado: `git checkout v1.0.0`.
 Harness para avaliar agentes que mantêm infraestrutura AWS. Pergunta: em que casos usar cada forma
 (Terraform, AWS CLI, boto3), por tipo de caso e dificuldade. O projeto fecha com um toolkit
 próprio (skill + regras) para ajudar agentes a manter a nuvem de pessoas leigas, com cada regra
-ligada a um achado ([regras-achados.md](regras-achados.md)).
+ligada a um achado ([regras-achados.md](../registro/regras-achados.md)).
 
 ## Estado
 
@@ -23,7 +23,7 @@ O projeto teve três fases. Todas usam o mesmo harness (emulador Floci ou AWS re
 Docker, procedência registrada em cada run):
 
 1. **Feedback no loop (Semanas 4–6):** quanto validate, plan, OPA e sandbox ajudam um agente que
-   gera Terraform (IaC-Eval v2, condições A/B/C). Protocolo em [protocolo.md](protocolo.md).
+   gera Terraform (IaC-Eval v2, condições A/B/C). Protocolo em [protocolo.md](../registro/protocolo.md).
 2. **Modalidades (Semanas 6–8):** a mesma tarefa em Terraform, CLI e boto3, no Floci e na AWS
    real. Nenhuma forma domina; a forma muda o custo em tokens, não o acerto.
 3. **Toolkit (Semanas 8–10):** experimentos E1–E4 e E10–E19, incluindo o Claude Code de verdade
@@ -41,11 +41,11 @@ complemento do E3 real e o E19 (registro, entrada de 18/11).
 
 Onde ler:
 
-- Decisões de método e resultados: [registro-metodologico.md](registro-metodologico.md).
+- Decisões de método e resultados: [registro-metodologico.md](../registro/registro-metodologico.md).
   A seção "Experimentos" mapeia experimento → config → run.
 - Guia de decisão (que forma usar e quando usar o toolkit, só com o que tem medida):
-  [guia-decisao.md](guia-decisao.md).
-- Configs por fase: [../configs/README.md](../configs/README.md).
+  [guia-decisao.md](../design/guia-decisao.md).
+- Configs por fase: [../configs/README.md](../../configs/README.md).
 - Os runs ficam em `runs/` (fora do git).
 
 ## Toolkit no Claude Code: diferença em relação ao experimento
@@ -153,7 +153,7 @@ IAM `del-*`/`mod-*` e, em `us-west-2`, EIPs, volumes e snapshots (E13). Recursos
 default ficam intactos. Se sobrar algo fora do baseline, o comando aborta.
 Ao fim de `task-prevalidate` (e, na tag `v1.0.0`, de `modality-run`), inclusive com erro,, uma limpeza final apaga o
 que o último par criou. A lista completa de categorias e os riscos estão em
-[componentes.md](componentes.md#sweep-da-aws-real).
+[componentes.md](../design/componentes.md#sweep-da-aws-real).
 
 O baseline fica em `[sandbox] baseline_file` (padrão `runs/aws-baseline.json`) e representa a
 conta limpa: é reaproveitado entre runs e no `--resume`, para que as sobras de um run que caiu
@@ -166,7 +166,7 @@ Premissas:
 - custa dinheiro: RDS, EC2 e sobretudo MSK cobram por hora; confira o Cost Explorer depois de
   cada run (orçamento da conta: US$ 20 com alertas);
 - a task-201 (MSK) roda à parte, e as tarefas 108, 110, 115 e 118 falham por desenho
-  ([datasets.md](datasets.md)).
+  ([datasets.md](../design/datasets.md)).
 
 ```bash
 set -a; source .env; set +a   # IAC_AWS_* (a CLI não lê .env)
@@ -182,7 +182,7 @@ O resultado de cada limpeza (apagados, falhas, restantes) sai no stderr como `aw
 Removido em 13/12/2026; está na tag `v1.0.0` (`git checkout v1.0.0`). Os comandos
 `modality-run`, `modality-replay`, `modality-metrics` e `modality-reask` e as configs
 `modality-*`, `e2-*` e `e4-*` só existem lá. Desenho e resultados:
-[registro-metodologico.md](registro-metodologico.md). A validação de tarefa continua no `HEAD`
+[registro-metodologico.md](../registro/registro-metodologico.md). A validação de tarefa continua no `HEAD`
 como `task-prevalidate` (o nome antigo `modality-prevalidate` é alias).
 
 ## E3: agente real (Claude Code headless em container)

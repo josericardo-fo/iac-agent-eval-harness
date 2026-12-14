@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Teste de ouro (docs/plano-framework.md §7): roda os leitores (agent-metrics,
+# Teste de ouro (docs/arquivo/plano-framework.md §7): roda os leitores (agent-metrics,
 # agent-questions-report, demo-timeline) sobre runs gravados em runs/
 # e compara a saída com um snapshot. A refatoração não pode mudar nenhum byte.
 #

@@ -1,6 +1,6 @@
 # E13 (registro): 9 casos reais (re:Post, GitHub, HashiCorp Discuss) com usuário simulado, na AWS
 # real. 9 tarefas x 2 condições (none, own-rules-v2) x Sonnet x N=3 = 54 trajetórias, em série.
-# Fontes e adaptações de cada caso: docs/casos-reais.md. Quando o agente pergunta (juiz), o
+# Fontes e adaptações de cada caso: docs/registro/casos-reais.md. Quando o agente pergunta (juiz), o
 # gpt-6-luna (Codex CLI) responde uma vez a partir do user.md oculto; a sessão é retomada.
 # Antes: `modality-prevalidate` (estado inicial passa no check do 1º turno; a referência passa
 # no check final nos `ask`) e a limpeza/baseline refeitos pelo root.

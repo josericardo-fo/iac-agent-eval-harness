@@ -1,6 +1,6 @@
 """Sorteio fixo das 7 tarefas de criação novas para o experimento de modalidades.
 
-Critério documentado em docs/selecao-tarefas-modalidades.md. Determinístico: rodar de novo
+Critério documentado em docs/registro/selecao-tarefas-modalidades.md. Determinístico: rodar de novo
 gera o mesmo configs/selection.json.
 
 Uso: uv run python scripts/experiments/select_modality_tasks.py

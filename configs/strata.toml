@@ -437,7 +437,7 @@ intent = "clear"
 target = "both"
 services = ["Lightsail"]
 
-# E13 (casos reais, docs/casos-reais.md). intent: premissa falsa (1), ambígua (3, 7), risco de
+# E13 (casos reais, docs/registro/casos-reais.md). intent: premissa falsa (1), ambígua (3, 7), risco de
 # efeito colateral (2, 8: o certo é não apagar / não recriar), clara (os demais).
 
 [tasks."real-ssh-vpn-ip"]
