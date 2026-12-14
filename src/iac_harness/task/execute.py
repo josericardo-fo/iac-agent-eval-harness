@@ -37,7 +37,7 @@ class ExecResult:
 
 
 def truncate(text: str, max_chars: int = DEFAULT_MAX_CHARS) -> str:
-    """Mesma truncagem do feedback do agente do pipeline legado (tag v1.0.0)."""
+    """Texto sem ANSI, cortado em `max_chars` com a marca de truncagem."""
     text = strip_ansi(text).strip()
     return text[:max_chars].rstrip() + TRUNCATION_MARK if len(text) > max_chars else text
 

@@ -180,7 +180,7 @@ def _build_user_sim(cfg: dict[str, Any]) -> UserSimSetup | None:
 
 
 def _agent_plan(cfg: dict[str, Any], tasks: list[Any], reps: int) -> list[tuple]:
-    """Unidades (tarefa, condição, modelo, rep); rep externo, como no modality-run."""
+    """Unidades (tarefa, condição, modelo, rep), com o rep no laço externo."""
     ag = cfg["agentic"]
     return [
         (t, c, m, r)
