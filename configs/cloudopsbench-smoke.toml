@@ -1,0 +1,44 @@
+# Smoke do CloudOpsBench no AWS Emulator: 3 tarefas sem alteração × condição `none` × Haiku × N=1.
+# As tarefas vêm do clone fixado em data/cloudopsbench/repo (docs/datasets.md, "CloudOpsBench");
+# o setup.sh roda antes do agente, o check.py (com o shim do checkkit) depois.
+# Gate sem agente: `uv run iac-harness task-prevalidate --config configs/cloudopsbench-smoke.toml`.
+# Agente: subir o compose com `--profile agent` e rodar `agent-run`, `agent-judge`, `agent-metrics`.
+[run]
+name = "cloudopsbench-smoke"
+reps = 1
+runs_dir = "runs"
+
+[modality]
+dataset = "cloudopsbench"
+cloudopsbench_dir = "data/cloudopsbench/repo"
+cloudopsbench_commit = "1264a5fcaec5547ed1dbaa498046d606de805b46"
+tasks = ["delete-project-queues", "repoint-checkout-database-endpoint", "promote-lambda-live-alias"]
+
+[agentic]
+agent = "claude-code"
+image = "iac-harness-agent:latest"
+conditions = ["none"]
+models = ["Haiku 5.5"]   # ID aceito pelo gateway (ANTHROPIC_BASE_URL)
+max_turns = 60
+timeout_s = 1200
+workers = 1              # o alvo aws-emulator força 1
+strata_file = "configs/strata.toml"
+
+[judge]
+provider = "anthropic"
+model = "Sonnet 5.5"
+
+[feedback]
+max_chars = 2000
+
+[sandbox]
+kind = "aws-emulator"
+image = "iac-harness-aws-emulator:1.0.1213"
+container = "iac-harness-aws-emulator-1"
+region = "us-east-1"
+
+[toolchain]
+mode = "docker"
+image = "iac-harness-toolchain:latest"
+# Por passo (setup, check, solve): o promote-lambda-live-alias roda terraform init/apply.
+timeout_s = 300

@@ -139,18 +139,22 @@ leva isso para o harness, ao lado do Floci, pelo contrato `Backend`.
 As tasks do CloudOpsBench usam o layout Harbor (`instruction.md`, `task.toml`,
 `environment/lifecycle/setup.sh`, `tests/check.py` com `checkkit`, `solution/solve.sh`).
 
-- [ ] `TaskSource` novo (o registro já existe) que lê esse layout de um clone fixado por commit
+- [x] `TaskSource` novo (o registro já existe) que lê esse layout de um clone fixado por commit
   em `data/`, sem copiar as tasks para o repo.
-- [ ] Ciclo de vida: `setup.sh` com `TASK_STATE_DIR` privado antes do agente; `check.py`
+- [x] Ciclo de vida: `setup.sh` com `TASK_STATE_DIR` privado antes do agente; `check.py`
   inalterado depois, no mesmo diretório; o agente não vê o estado do setup. Tudo dentro da
   toolchain (Linux, bash 5, Terraform da imagem), o que deve resolver a task do `readarray`.
-- [ ] `checkkit`: shim com a API documentada (`region`, `account_id`, `client`, `resource`,
+- [x] `checkkit`: shim com a API documentada (`region`, `account_id`, `client`, `resource`,
   `seed`, `as_list`, `check`, `require`, `fail`, `ok`), com teste contra o `fake_checkkit.py`
   deles. Registrar que o `checkkit` real não é publicado.
-- [ ] Gate de task: a cadeia sem agente (setup → check reprova → solução → check passa) vira um
+- [x] Gate de task: a cadeia sem agente (setup → check reprova → solução → check passa) vira um
   subcomando (`task-prevalidate` ou equivalente), e o script do levantamento passa a chamá-lo.
-- [ ] Colateral: diff do inventário do emulador antes e depois, fora do escopo da task.
-- [ ] Smoke com o Claude Code em 2 ou 3 tasks no AWS Emulator.
+  Desvio: o script do levantamento ficou inalterado, como registro; o gate o substitui
+  (`docs/datasets.md`, seção CloudOpsBench).
+- [x] Colateral: diff do inventário do emulador antes e depois, fora do escopo da task.
+- [x] Smoke com o Claude Code em 2 ou 3 tasks no AWS Emulator
+  (`runs/20261214T005237-cloudopsbench-smoke`: 3 tasks, Haiku, `none`; 0/3 no check, as três
+  por cair na armadilha da task, sem falha do harness).
 
 ### Fase 4: separar framework, dataset e experimentos (reduzida)
 

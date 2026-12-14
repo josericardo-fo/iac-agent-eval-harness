@@ -22,6 +22,11 @@ The package version follows these tags (`pyproject.toml`). The `iac-cloud` plugi
   `iac-sandbox` with telemetry off and no published port, TLS verified against the emulator CA,
   credentials passed as secrets, provenance in `run_config.json`, and
   `configs/quickstart-aws-emulator.toml`.
+- CloudOpsBench task source (`[modality] dataset = "cloudopsbench"`): tasks read in place from a
+  clone pinned by commit and run unmodified; per-trajectory lifecycle (setup with a private
+  `TASK_STATE_DIR` hidden from the agent, `check.py` through a `checkkit` shim); a no-agent gate
+  in `task-prevalidate`; a raw backend inventory diff as collateral; real AWS refused; and
+  `configs/cloudopsbench-smoke.toml`.
 
 ### Changed
 

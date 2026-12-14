@@ -44,7 +44,7 @@ def test_unknown_dataset_is_refused():
 
 
 def test_ambig_iac_is_registered_with_prompt_field_and_rules_file(tmp_path):
-    assert set(TASK_SOURCES) == {ambig_iac.DATASET}
+    assert set(TASK_SOURCES) == {ambig_iac.DATASET, "cloudopsbench"}
     mod_cfg = {
         "dataset": "ambig-iac", "prompt_field": "prompt_original", "rules_file": "r.json",
         "tasks_dir": "ignored",

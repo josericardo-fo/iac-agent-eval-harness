@@ -12,7 +12,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Protocol
 
-from iac_harness.datasets import ambig_iac
+from iac_harness.datasets import ambig_iac, cloudopsbench
 from iac_harness.modalities.loader import TASKS_DIR, ModalityTask, load_tasks
 
 
@@ -72,6 +72,7 @@ def _ambig_iac(mod_cfg: dict[str, Any], data_dir: Path) -> AmbigIacSource:
 # `[modality] dataset` → fonte, montada a partir da seção [modality] e do diretório de dados.
 TASK_SOURCES: dict[str, Callable[[dict[str, Any], Path], TaskSource]] = {
     ambig_iac.DATASET: _ambig_iac,
+    cloudopsbench.DATASET: cloudopsbench.source_from_config,
 }
 
 
@@ -82,5 +83,6 @@ def task_source(mod_cfg: dict[str, Any], data_dir: Path) -> TaskSource:
         tasks_dir = mod_cfg.get("tasks_dir")
         return DirectorySource(Path(tasks_dir)) if tasks_dir else DirectorySource()
     if dataset not in TASK_SOURCES:
-        raise SystemExit(f"erro: dataset desconhecido {dataset!r} (use {ambig_iac.DATASET!r})")
+        known = sorted(TASK_SOURCES)
+        raise SystemExit(f"erro: dataset desconhecido {dataset!r} (use um de {known})")
     return TASK_SOURCES[dataset](mod_cfg, data_dir)

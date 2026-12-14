@@ -62,6 +62,14 @@ def cmd_task_prevalidate(args: argparse.Namespace) -> int:
     rows = []
     try:
         for task in tasks:
+            if task.lifecycle is not None:
+                # CloudOpsBench: setup → check reprova → solve.sh → check passa (sem modalidades).
+                executor.reset()
+                row = task.lifecycle.gate(task, toolchain)
+                recorder.record(row)
+                rows.append(row)
+                print(f"{task.task_id}: valid={row['valid']} ({row['outcome']})", file=sys.stderr)
+                continue
             for name in modalities:
                 executor.reset()
                 row = prevalidate_pair(
@@ -73,7 +81,8 @@ def cmd_task_prevalidate(args: argparse.Namespace) -> int:
     finally:
         recorder.close()
         final_cleanup(executor)
-    print(_modality_table(rows, modalities), file=sys.stderr)
+    table_modalities = list(dict.fromkeys(r["modality"] for r in rows)) or modalities
+    print(_modality_table(rows, table_modalities), file=sys.stderr)
     no_ref = sum(1 for r in rows if r.get("ref_missing"))
     print(
         f"válidas: {sum(1 for r in rows if r['valid'])}, "

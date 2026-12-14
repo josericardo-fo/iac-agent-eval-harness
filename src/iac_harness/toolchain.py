@@ -182,15 +182,28 @@ class Toolchain:
         return {**env, **self.sandbox_env()}
 
     def run(
-        self, args: Sequence[str], workdir: Path, timeout_s: float | None = None
+        self,
+        args: Sequence[str],
+        workdir: Path,
+        timeout_s: float | None = None,
+        *,
+        mounts: Sequence[tuple[str, str, str]] = (),
+        env: dict[str, str] | None = None,
+        workdir_mount: str = "/work",
     ) -> subprocess.CompletedProcess[str]:
         """Roda `args` (ex.: ["terraform", "validate"]) com `workdir` como diretório de trabalho.
+
+        Extras só no modo docker (tarefas CloudOpsBench): `mounts` (host, container, "ro"|"rw"),
+        `env` (variáveis NÃO secretas, vão no argv) e `workdir_mount` (onde `workdir` é montado
+        e vira o diretório corrente). Sem extras, o comando é o de sempre.
 
         Levanta subprocess.TimeoutExpired / OSError; quem chama decide o status do gate.
         """
         timeout = timeout_s if timeout_s is not None else self.timeout_s
         workdir = Path(workdir).resolve()
         if self.mode == "local":
+            if mounts or env or workdir_mount != "/work":
+                raise ValueError("montagens/env extras exigem toolchain.mode = 'docker'")
             return subprocess.run(
                 list(args),
                 cwd=workdir,
@@ -200,19 +213,23 @@ class Toolchain:
                 timeout=timeout,
             )
         name = f"iac-harness-{uuid.uuid4().hex[:12]}"
-        env = self.sandbox_env()
+        base_env = self.sandbox_env()
+        if env and set(env) & set(AWS_CREDENTIAL_VARS):
+            raise ValueError("credenciais nunca vão em `env` (iriam para o argv)")
         # Segredo nunca na linha de comando: `-e NOME` e o valor no env do cliente docker.
         secrets = AWS_CREDENTIAL_VARS if self.target in ("aws", "aws-emulator") else {}
         cmd = [
             "docker", "run", "--rm", "--name", name,
             "--network", self.network,
-            *(a for k, v in env.items() for a in ("-e", k if k in secrets else f"{k}={v}")),
+            *(a for k, v in base_env.items() for a in ("-e", k if k in secrets else f"{k}={v}")),
+            *(a for k, v in (env or {}).items() for a in ("-e", f"{k}={v}")),
             *(a for host, cont in self.sandbox_mounts() for a in ("-v", f"{host}:{cont}:ro")),
-            "-v", f"{workdir}:/work",
-            "-w", "/work",
+            "-v", f"{workdir}:{workdir_mount}",
+            *(a for host, cont, mode in mounts for a in ("-v", f"{host}:{cont}:{mode}")),
+            "-w", workdir_mount,
             self.image, *args,
         ]  # fmt: skip
-        secret_env = {k: env[k] for k in secrets if k in env}
+        secret_env = {k: base_env[k] for k in secrets if k in base_env}
         kwargs = {"env": {**os.environ, **secret_env}} if secret_env else {}
         try:
             return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, **kwargs)

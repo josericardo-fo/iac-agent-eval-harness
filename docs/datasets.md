@@ -101,7 +101,59 @@ com as mesmas funções e nomes (Wilson, McNemar exato + Holm, bootstrap pareado
     Terraform. A da Lambda importa a função existente com um bloco `import` e muda só o valor da
     variável de ambiente.
 
+### CloudOpsBench
+- **Fonte:** https://github.com/CloudOpsBench/CloudOpsBench, commit
+  `1264a5fcaec5547ed1dbaa498046d606de805b46` (adaptador `datasets/cloudopsbench.py`,
+  `[modality] dataset = "cloudopsbench"`). Levantamento de viabilidade em
+  `docs/cloudopsbench-viabilidade.md` e `docs/cloudopsbench-aws-emulator.md`.
+- **Tarefas:** 45 em `tasks/aws/`, no layout Harbor (`instruction.md`, `task.toml`,
+  `environment/lifecycle/setup.sh`, `tests/check.py`, `solution/solve.sh`). Lidas no lugar, sem
+  cópia e sem alteração. O prompt é o `instruction.md` literal, com a mesma nota de ambiente das
+  tarefas próprias. Categoria registrada: `ops` (o `task.toml` não tem categoria).
+- **Clone e pin:** o clone fica fora do git, em `data/cloudopsbench/repo/`:
 
+  ```bash
+  git clone https://github.com/CloudOpsBench/CloudOpsBench data/cloudopsbench/repo
+  git -C data/cloudopsbench/repo checkout 1264a5fcaec5547ed1dbaa498046d606de805b46
+  ```
+
+  A carga recusa um clone ausente ou em outro commit (`[modality] cloudopsbench_commit`). O
+  clone é dado não confiável: setup, check e solução rodam só dentro da toolchain, nunca com o
+  Python do host.
+- **Ciclo de vida por trajetória:** `setup.sh` roda na toolchain com `TASK_STATE_DIR` privado
+  (diretório temporário do host, montado em `/state`) e `AGENT_WORKSPACE` apontando para o
+  `/work` do agente. Depois do agente, `check.py` roda inalterado no mesmo `/state`. O
+  container do agente nunca monta o estado, `tests/` nem `solution/`; ele recebe só
+  `AGENT_WORKSPACE=/work`. Cada passo monta só a sua pasta da tarefa, em modo leitura.
+- **Gate (sem agente):** `uv run iac-harness task-prevalidate --config <config>` roda setup →
+  check (deve sair com 1) → `solve.sh` → check (deve sair com 0) e grava
+  `prevalidation.jsonl` (`modality = "lifecycle"`, `outcome` com os nomes do levantamento). O
+  gate substitui o `scripts/experiments/cloudopsbench_survey.py`, que fica como registro do
+  levantamento e não foi alterado. Nas 3 tarefas do smoke: 3 válidas
+  (`runs/20261214T004626-modality-prevalidate`), igual ao levantamento.
+- **Rodada com agente:** `uv run iac-harness agent-run --config configs/cloudopsbench-smoke.toml`,
+  depois `agent-judge` e `agent-metrics`, como nas tarefas próprias.
+- **Backends:** AWS Emulator como principal; Floci onde a tarefa funcionar (ver o
+  levantamento). A AWS real é recusada na carga da config e no ciclo de vida.
+- **Limites:**
+  - `checkkit`: o real não é publicado. O harness usa um shim
+    (`datasets/cloudopsbench_kit/checkkit.py`) com a API documentada e a semântica do
+    `fake_checkkit.py` deles (`check` registra e segue, `fail`/`require` param, `ok` reprova se
+    houver falha). Saída: 0 passa, 1 reprova (`VerificationFailure`, `AssertionError` ou `sys.exit(1)`), 2 erro do
+    check (qualquer outra exceção ou `sys.exit` com código diferente de 0 e 1). Cada verificação vai para
+    `check_details.checks` no evento.
+  - Cobertura do emulador: tarefas que dependem de APIs que o emulador não implementa falham no
+    gate e ficam fora (ver o levantamento).
+  - Inventário (colateral bruto): `datasets/cloudopsbench_kit/inventory.py`, só leitura, antes e
+    depois do agente, em `collateral_details.inventory` (`changed` por categoria e `uncovered`,
+    as categorias cuja API falhou no emulador); os inventários completos ficam em
+    `inventory_before.json` e `inventory_after.json` no diretório da trajetória (referenciados em
+    `collateral_details.inventory_files`). Cobre us-east-1 e us-west-2 e um conjunto fixo
+    de serviços; IAM entra sem filtro de prefixo. Não separa o que a tarefa pediu do que é
+    colateral: é registro bruto, sem nota.
+  - Settle: a espera de consistência existe só na AWS real, que é recusada aqui; não se aplica.
+  - `environment/lifecycle/teardown.sh` não roda (o reset do backend recria o emulador).
+    Tarefas que deixam processos em segundo plano não são tratadas.
 
 ### Multi-IaC-Eval (Amazon Science)
 - **Fonte:** https://huggingface.co/datasets/AmazonScience/Multi-IaC-Eval, revisão

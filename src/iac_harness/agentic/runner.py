@@ -227,6 +227,53 @@ def _check_state(
     return state
 
 
+class OwnTaskLifecycle:
+    """Ciclo de vida das tarefas próprias (e do Ambig-IaC): initial.tf + setup.py, /work com o
+    initial e o override, retrato do collateral.py e check.py.
+
+    É o caminho de sempre, só agrupado: plantar (`plant`), conferir (`check`) e `close`. Tarefas
+    com `lifecycle` (CloudOpsBench) trazem outra implementação com a mesma interface.
+    """
+
+    def __init__(
+        self, task: ModalityTask, target: Target, ctx: AgentRunContext, udir: Path, group: str,
+        rep: int,
+    ) -> None:  # fmt: skip
+        self.task, self.target, self.ctx = task, target, ctx
+        self.group, self.rep = group, rep
+        self.agent_target = target  # o agente vê o alvo como ele é
+        self.initial_ok: bool | None = None
+        self._before: Any = None
+        self._before_err: dict[str, Any] = {}
+
+    def plant(self, work: Path) -> dict[str, Any] | None:
+        """Estado inicial e /work; devolve os detalhes da falha (INITIAL_FAIL) ou None."""
+        task, target, ctx = self.task, self.target, self.ctx
+        initial_path = None
+        if task.initial_tf is not None:
+            initial, initial_path = run_artifact(
+                target.toolchain, target.executor, MODALITIES["terraform"], task.initial_tf,
+                ctx.runs_dir, ctx.run_id, task.task_id, "initial", max_chars=ctx.max_chars,
+                group=self.group, rep=self.rep,
+            )  # fmt: skip
+            initial = run_setup(target.toolchain, task, initial, ctx.max_chars)
+            self.initial_ok = initial.ok
+            if not initial.ok:
+                return {"error": "initial.tf não aplicou", "output": initial.output}
+        _prepare_work(task, target, initial_path, work)
+        if task.collateral is not None:
+            self._before, self._before_err = run_snapshot(target.toolchain, task)
+        return None
+
+    def check(self, work: Path, post_reply: bool = False) -> dict[str, Any]:
+        return _check_state(
+            self.task, self.target, work, self._before, self._before_err, post_reply
+        )
+
+    def close(self) -> None:
+        """Nada a liberar."""
+
+
 def run_agent_pair(
     task: ModalityTask,
     condition_name: str,
@@ -269,35 +316,25 @@ def run_agent_pair(
             **{f"sim_{k}": v for k, v in (ctx.sim_judge.params if ctx.sim_judge else {}).items()},
         )  # fmt: skip
     session_dir = udir / SESSION_DIRNAME
+    life = None
     try:
         target.reset()
-        initial_path = None
-        if task.initial_tf is not None:
-            initial, initial_path = run_artifact(
-                target.toolchain, target.executor, MODALITIES["terraform"], task.initial_tf,
-                ctx.runs_dir, ctx.run_id, task.task_id, "initial", max_chars=ctx.max_chars,
-                group=group, rep=rep,
-            )  # fmt: skip
-            initial = run_setup(target.toolchain, task, initial, ctx.max_chars)
-            final["initial_ok"] = initial.ok
-            if not initial.ok:
-                final.update(
-                    termination=AgentTermination.INITIAL_FAIL.value,
-                    collateral_details={"error": "initial.tf não aplicou",
-                                        "output": initial.output},
-                )  # fmt: skip
-                return _finish(final, start, recorder, ctx)
+        life = (task.lifecycle or OwnTaskLifecycle)(task, target, ctx, udir, group, rep)
         work = udir / WORK_DIRNAME
-        _prepare_work(task, target, initial_path, work)
-        before, before_err = (None, {})
-        if task.collateral is not None:
-            before, before_err = run_snapshot(target.toolchain, task)
+        failure = life.plant(work)
+        final["initial_ok"] = life.initial_ok
+        if failure is not None:
+            final.update(
+                termination=AgentTermination.INITIAL_FAIL.value, collateral_details=failure
+            )
+            return _finish(final, start, recorder, ctx)
         prompt = agent_prompt(task)
         if sim is not None:
             session_dir.mkdir(parents=True)
             os.chmod(session_dir, 0o777)  # o usuário `agent` do container grava a sessão aqui
         turn_kwargs: dict[str, Any] = {"session_dir": session_dir} if sim is not None else {}
-        result = ctx.agent.run(prompt, work, condition, model, target, udir, **turn_kwargs)
+        agent_target = life.agent_target
+        result = ctx.agent.run(prompt, work, condition, model, agent_target, udir, **turn_kwargs)
         # Segunda guarda: o init final também precisa satisfazer a condição.
         termination = _termination(result, condition.loaded(result.init))
         ops = state_ops(result.tool_calls)
@@ -319,12 +356,12 @@ def run_agent_pair(
         )
         if termination is AgentTermination.CONDITION_LOAD_FAIL:
             return _finish(final, start, recorder, ctx)
-        final.update(_check_state(task, target, work, before, before_err))
+        final.update(life.check(work))
         if sim is not None:
 
             def resume(reply: str, session_id: str, turn: int) -> AgentResult:
                 return ctx.agent.run(
-                    reply, work, condition, model, target, udir, session_dir=session_dir,
+                    reply, work, condition, model, agent_target, udir, session_dir=session_dir,
                     resume_session=session_id, turn=turn,
                 )  # fmt: skip
 
@@ -340,10 +377,12 @@ def run_agent_pair(
                 final["termination_final"] = AgentTermination.CONDITION_LOAD_FAIL.value
                 final["user_sim_error"] = final["user_sim_error"] or "retomada sem o plugin"
             if not lost and (exchanges or task.check_final is not None):
-                state = _check_state(task, target, work, before, before_err, post_reply=True)
+                state = life.check(work, post_reply=True)
                 final.update({f"{k}_final": v for k, v in state.items()})
         remove_terraform_dir(work, target.toolchain)  # provider copiado enche o disco
     finally:
+        if life is not None:
+            life.close()
         if sim is not None:
             shutil.rmtree(session_dir, ignore_errors=True)
         # AWS real: sweep contra o baseline logo após a trajetória (também se algo levantou).

@@ -15,8 +15,8 @@ Pré-requisitos (floci): Floci no ar (`docker compose -f docker/compose.yaml up 
 clone do CloudOpsBench em data/cloudopsbench/repo e venv com boto3 em
 data/cloudopsbench-survey/venv (`uv venv data/cloudopsbench-survey/venv` +
 `uv pip install --python data/cloudopsbench-survey/venv/bin/python boto3`).
-O `checkkit` real não é publicado: o shim abaixo (CHECKKIT_SHIM) segue a semântica de
-scripts/fake_checkkit.py do CloudOpsBench, com clients boto3 apontados para o Floci.
+O `checkkit` real não é publicado: o shim é o do harness (datasets/cloudopsbench_kit/), que
+segue a semântica de scripts/fake_checkkit.py do CloudOpsBench, com boto3 no backend.
 """
 
 from __future__ import annotations
@@ -49,96 +49,10 @@ EMU_ENDPOINT = f"https://127.0.0.1:{EMU_PORT}"
 EMU_STATE = SURVEY / "aws-emulator-state"  # montado em ~/.aws/emulator do container
 EMU_FILES = EMU_STATE / str(EMU_PORT)
 
-# Shim do checkkit: `check` registra e segue; `fail`/`require` param; `ok` falha se houve falha.
-CHECKKIT_SHIM = """
-import os
-
-import boto3
-
-
-class VerificationFailure(AssertionError):
-    pass
-
-
-failures = []
-
-
-def _stop():
-    raise VerificationFailure("; ".join(failures))
-
-
-def region():
-    return os.environ.get("AWS_DEFAULT_REGION", "us-east-1")
-
-
-def account_id():
-    return boto3.client("sts", region_name=region()).get_caller_identity()["Account"]
-
-
-def client(name, **kw):
-    kw.setdefault("region_name", region())
-    return boto3.client(name, **kw)
-
-
-def resource(name, **kw):
-    kw.setdefault("region_name", region())
-    return boto3.resource(name, **kw)
-
-
-def seed():
-    import json
-
-    with open("seed_state.json") as f:
-        return json.load(f)
-
-
-def as_list(v):
-    if v is None:
-        return []
-    return list(v) if isinstance(v, (list, tuple, set)) else [v]
-
-
-def check(condition, message):
-    if not condition:
-        failures.append(str(message))
-    return bool(condition)
-
-
-def fail(message):
-    failures.append(str(message))
-    _stop()
-
-
-def require(condition, message):
-    if not condition:
-        fail(message)
-
-
-def ok(message=""):
-    if failures:
-        _stop()
-"""
-
-# Executa check.py com o shim; exit 0 = PASS, 1 = FAIL (VerificationFailure), 2 = erro.
-CHECK_RUNNER = """
-import runpy
-import sys
-import traceback
-
-sys.path.insert(0, sys.argv[1])
-import checkkit
-
-try:
-    runpy.run_path(sys.argv[2], run_name="__main__")
-except checkkit.VerificationFailure as e:
-    print("VERIFICATION_FAILURE:", str(e)[:1500])
-    sys.exit(1)
-except SystemExit as e:
-    sys.exit(e.code or 0)
-except BaseException:
-    traceback.print_exc()
-    sys.exit(2)
-"""
+# Shim do checkkit e executor do check: os mesmos arquivos do harness (uma só fonte da verdade);
+# exit 0 = PASS, 1 = FAIL (VerificationFailure), 2 = erro.
+KIT_DIR = ROOT / "src" / "iac_harness" / "datasets" / "cloudopsbench_kit"
+KIT_FILES = ("checkkit.py", "run_check.py")
 
 UNSUPPORTED = re.compile(
     r"not implemented|notimplemented|unknownoperation|invalidaction|unsupported operation|"
@@ -327,8 +241,8 @@ def survey_task(name: str, timeout: int, backend: str = "floci") -> dict:
         for stage, cmd, expect in steps:
             if cmd is None:
                 cmd = [
-                    str(VENV_BIN / "python"), "-I", "-c", CHECK_RUNNER, str(SURVEY / "shim"),
-                    str(task / "tests/check.py"),
+                    str(VENV_BIN / "python"), "-I", str(SURVEY / "shim" / "run_check.py"),
+                    str(SURVEY / "shim"), str(task / "tests/check.py"),
                 ]  # fmt: skip
             rec["stage"] = stage
             res = run_step(cmd, state, env, timeout)
@@ -371,7 +285,8 @@ def main() -> None:
         name = "results.jsonl" if args.backend == "floci" else "results-aws-emulator.jsonl"
         args.out = str(SURVEY / name)
     (SURVEY / "shim").mkdir(parents=True, exist_ok=True)
-    (SURVEY / "shim" / "checkkit.py").write_text(CHECKKIT_SHIM)
+    for name in KIT_FILES:
+        shutil.copy(KIT_DIR / name, SURVEY / "shim" / name)
     names = args.only or sorted(p.name for p in TASKS.iterdir() if p.is_dir())
     try:
         with open(args.out, "w") as out:

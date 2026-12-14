@@ -77,3 +77,4 @@ como `<id>-modality-prevalidate`.
 |---|---|---|---|
 | `quickstart-floci.toml` | Quickstart do README: 1 tarefa (`mod-sqs-retention`) × `none`/v2 × Haiku × N=1 no Floci; derivada do `e3-pilot.toml` | nenhum | ativa |
 | `quickstart-aws-emulator.toml` | O mesmo quickstart no AWS Emulator (`[sandbox] kind = "aws-emulator"`) | nenhum registrado | ativa |
+| `cloudopsbench-smoke.toml` | Smoke do CloudOpsBench (fase 3): 3 tarefas (`delete-project-queues`, `repoint-checkout-database-endpoint`, `promote-lambda-live-alias`) × `none` × Haiku × N=1 no AWS Emulator; também o gate (`task-prevalidate`) | gate `20261214T004626-modality-prevalidate` | ativa |

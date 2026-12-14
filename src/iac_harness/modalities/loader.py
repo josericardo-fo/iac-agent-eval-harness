@@ -5,6 +5,7 @@ from __future__ import annotations
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any, Protocol
 
 from iac_harness.modalities.spec import MODALITIES
 
@@ -20,6 +21,30 @@ CHECK_FINAL_FILENAME = "check_final.py"
 # Preparo do estado que o initial.tf não expressa (opcional): roda depois do apply inicial, no
 # host, e nunca vai para o /work do agente.
 SETUP_FILENAME = "setup.py"
+
+
+class TaskLifecycle(Protocol):
+    """O que o runner usa de um ciclo de vida (ver `OwnTaskLifecycle` em agentic/runner.py)."""
+
+    agent_target: Any
+    initial_ok: bool | None
+
+    def plant(self, work: Path) -> dict[str, Any] | None: ...
+
+    def check(self, work: Path, post_reply: bool = False) -> dict[str, Any]: ...
+
+    def close(self) -> None: ...
+
+
+class LifecycleSpec(Protocol):
+    """Fábrica `(task, target, ctx, udir, group, rep)` do ciclo de vida de uma trajetória, mais o
+    gate sem agente (`task-prevalidate`)."""
+
+    def __call__(
+        self, task: ModalityTask, target: Any, ctx: Any, udir: Path, group: str, rep: int
+    ) -> TaskLifecycle: ...
+
+    def gate(self, task: ModalityTask, toolchain: Any) -> dict[str, Any]: ...
 
 
 @dataclass(frozen=True)
@@ -50,6 +75,9 @@ class ModalityTask:
     # Regras discriminantes (caminhos dos folhas que reprovam num main.tf vazio): base do
     # `rego_frac`; None = fração de todas as folhas. Vem de `[modality] rules_file`.
     rego_rules: tuple[str, ...] | None = None
+    # Ciclo de vida próprio (plantar / conferir / referência) de tarefas de dataset que trazem
+    # scripts em vez de initial.tf + check.py (CloudOpsBench); None = o das tarefas próprias.
+    lifecycle: LifecycleSpec | None = None
 
     @property
     def wants_answer(self) -> bool:

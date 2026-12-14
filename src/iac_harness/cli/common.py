@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from iac_harness.cli.provenance import _git_provenance
+from iac_harness.datasets import cloudopsbench
 from iac_harness.datasets.sources import TaskSource, task_source
 from iac_harness.executors.aws import RealAwsExecutor
 from iac_harness.executors.aws_emulator import AwsEmulatorExecutor
@@ -98,6 +99,8 @@ def _select_modality_run(
 ) -> tuple[list[Any], list[str]]:
     """Tarefas e modalidades: argumento da CLI > seção [modality] > todas."""
     mod_cfg = cfg.get("modality", {})
+    if mod_cfg.get("dataset") == cloudopsbench.DATASET:
+        cloudopsbench.CloudOpsBenchSource.check_backend(cfg.get("sandbox", {}).get("kind"))
     tasks = _load_cfg_tasks(cfg)
     wanted = tasks_arg or mod_cfg.get("tasks")
     if wanted:
