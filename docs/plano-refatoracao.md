@@ -158,6 +158,12 @@ As tasks do CloudOpsBench usam o layout Harbor (`instruction.md`, `task.toml`,
 
 ### Fase 4: separar framework, dataset e experimentos (reduzida)
 
+Concluída em 14/12/2026. Verificado: gate (663), ouro (10 idênticos, com as ressalvas da tabela
+de decisões), integração (9) e colateral (40), trial em cada backend
+(`runs/20261214T140302-quickstart-floci`, `runs/20261214T140630-quickstart-aws-emulator`: estado
+1/1 nas duas condições) e gate do CloudOpsBench nas 45 tasks (33 válidas; ver
+`experiments/d1-habitos-cloudopsbench/README.md`).
+
 - [x] `src/iac_harness/modalities/tasks/` → `tasks/` na raiz. `TASKS_DIR` passa a ser resolvido
   pela config (`[modality] tasks_dir`, já existe) com padrão `tasks/`; atualizar `pyproject.toml`
   (exclusão do ruff), `docs/design/tarefas.md`, `docs/design/datasets.md`, `docs/registro/casos-reais.md`, README.
@@ -262,3 +268,6 @@ tasks também pelo Harbor e comparar agentes.
 | 12/12/2026 | Experimentos antigos não migram para `experiments/`; integração do CloudOpsBench antes da reorganização | evita organizar o que pode ser descartado; a integração destrava a pesquisa |
 | 13/12/2026 | Fase 1: `_first_attempt` foi para o núcleo `metrics.py` (com `_block`), não para `index_runs.py`; o script importa de lá | o `_block` que o agente usa chama `_first_attempt`; copiar a função duplicaria a definição de 1ª tentativa |
 | 13/12/2026 | Fase 2: o executor cria o container do AWS Emulator a cada reset (sem serviço no compose); endpoint pelo IP do container, sem porta no host | o emulador não tem reset; o certificado dele só cobre localhost e o IP de bind, então `https://aws-emulator` não passaria na verificação TLS |
+| 14/12/2026 | Fase 4: pares das notas parciais saem do código para `[metrics] pairs`, com padrão "cada condição × baseline"; runs do Ambig-IaC usam `--metrics-config configs/e16-ambig-iac.toml` | manter o padrão antigo deixaria conhecimento do E16 no framework; só o bloco `partial_scores` desses runs muda sem a opção (nota no registro) |
+| 14/12/2026 | Fase 4: docs de `registro/` e `arquivo/` só mudam de pasta; caminhos antigos explicados no `docs/README.md` | texto datado não se reescreve; só links relativos foram corrigidos |
+| 14/12/2026 | Fase 4: configs dos experimentos antigos ficam em `configs/` | o registro cita esses caminhos; o mapa já está no `configs/README.md` |
