@@ -89,7 +89,9 @@ o backend AWS Emulator ou o formato CloudOpsBench: a cadeia sem agente
 - [x] `docs/iam/README.md` com as políticas (o mapa run → política foi descartado: inferido só
   pela data e de pouco valor com a triagem).
 - [x] `.claude/settings.local.json` no `.gitignore`.
-- [ ] Snapshot do ouro: documentar como recriá-lo em outra máquina (hoje só existe em `runs/golden/`).
+- [x] Snapshot do ouro: documentar como recriá-lo em outra máquina (hoje só existe em `runs/golden/`).
+  Feito na fase 6: receita no cabeçalho de `scripts/golden.sh` (com `GOLDEN_DIR` para conferir sem
+  sobrescrever); recaptura no `HEAD` conferida byte a byte em 14/12/2026.
 
 ### Fase 1: congelar o pipeline single-shot
 
@@ -212,10 +214,16 @@ de decisões), integração (9) e colateral (40), trial em cada backend
 
 ### Fase 6: modularizar o que sobrou
 
-- [ ] Métricas: com o single-shot fora, um módulo de estatística (`metrics.py`) e um do agente;
+- [x] Métricas: com o single-shot fora, um módulo de estatística (`metrics.py`) e um do agente;
   resolver os dois `_tokens` com semânticas diferentes (`metrics.py:88`, `agentic/runner.py:158`).
-- [ ] `cli/agent.py` (544 linhas): separar run/resume, judge, metrics.
-- [ ] Testes por componente, não por experimento.
+  Feito: estatística pura em `iac_harness/stats.py` (Wilson, McNemar, Holm, bootstrap, kappas);
+  `metrics.py` com leitura e agregação, reexportando; `_repair_tokens` e `_usage_tokens`.
+- [x] `cli/agent.py` (544 linhas): separar run/resume, judge, metrics.
+  Feito: `cli/agent_build.py` (montagem a partir da config), `cli/agent_run.py`,
+  `cli/agent_judge.py`; `cli/agent.py` fica com `agent-metrics` e reexporta.
+- [x] Testes por componente, não por experimento.
+  Conferido: os arquivos já são por componente; as menções a E-ids testam configs registradas.
+  `test_modalities.py` mantém o nome (10 `meta.toml` de tasks o citam).
 - [ ] Nomes (decisão 7.2): pacote, CLI em grupos (`run`, `judge`, `metrics`, `task prevalidate`)
   com os nomes antigos como alias por uma versão.
 

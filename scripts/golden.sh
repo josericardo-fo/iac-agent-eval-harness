@@ -4,15 +4,22 @@
 # e compara a saída com um snapshot. A refatoração não pode mudar nenhum byte.
 #
 # Uso:
-#   scripts/golden.sh capture   # grava o snapshot em runs/golden/ (faça na tag v1.0.0)
+#   scripts/golden.sh capture   # grava o snapshot em runs/golden/
 #   scripts/golden.sh check     # roda de novo e compara com o snapshot (diff; sai 1 se mudou)
+# GOLDEN_DIR=<dir> troca o diretório do snapshot (ex.: conferir uma recaptura sem sobrescrever).
 #
 # Local: depende dos runs em runs/ (fora do git). Run ausente é erro, não pulo silencioso.
+#
+# Recriar em outra máquina: copie para runs/ os runs citados em CASES e rode `capture` num commit
+# já conferido (o HEAD de uma branch com o ouro verde). Em 14/12/2026 a recaptura no HEAD
+# reproduziu o snapshot de runs/golden/ byte a byte. Na tag v1.0.0 a saída difere só no
+# cabeçalho do relatório de perguntas ("# E15:"), e o comando do caso E16 lá não aceita
+# --metrics-config.
 set -uo pipefail
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 cd "$REPO" || exit 1
-SNAPSHOT="$REPO/runs/golden"
+SNAPSHOT="${GOLDEN_DIR:-$REPO/runs/golden}"
 R=runs
 
 # nome do caso | comando (argumentos do iac-harness)
