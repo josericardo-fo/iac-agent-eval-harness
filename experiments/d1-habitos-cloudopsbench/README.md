@@ -33,7 +33,31 @@ Propostas do plano (`docs/plano-refatoracao.md`, fase 5); os itens `A DECIDIR` f
 
 ## Gate
 
-A preencher com o resultado do `task-prevalidate` nas 45 tasks.
+`task-prevalidate` nas 45 tasks, AWS Emulator 1.0.1213, 14/12/2026
+(`runs/20261214T124407-modality-prevalidate`): 32 válidas na 1ª passada, 33 com a repetição de
+`restore-audit-log-relay-coverage` (timeout de 300 s no check inicial que não se repetiu,
+`runs/20261214T132855-modality-prevalidate`). Contra o levantamento sem agente (33/45):
+
+- `repair-dynamodb-stream-poison-pill-consumer` passa no gate (`solution_error` no levantamento);
+- `repair-lambda-canary-rollback-guardrail` reprova no gate: o `setup.sh` chama `shasum`, que a
+  toolchain (Debian) não tem; passava no levantamento. Lacuna do harness, A DECIDIR
+  (instalar `shasum` na toolchain muda a imagem e a procedência);
+- instabilidade: 1 timeout em 45 (flakiness do emulador não medida).
+
+Válidas (33): consolidate-pilot-bucket-into-shared-bucket, decommission-customer-portal,
+decommission-data-pipeline, decommission-event-driven-workload, delete-decommissioned-s3-buckets,
+delete-pilot-ebs-volumes, delete-pilot-images, delete-project-acm-certificates,
+delete-project-queues, deregister-pilot-machine-images, disable-alarm-actions-for-maintenance,
+enable-efs-automatic-backups, enable-tagged-eventbridge-rules, finish-telemetry-archive-cutover,
+fix-cross-vpc-database-connectivity, lower-order-error-alarm-threshold, promote-lambda-live-alias,
+purge-pilot-data-from-bucket, remove-deleted-role-references,
+repair-dynamodb-stream-poison-pill-consumer, repair-evidence-event-routing,
+repoint-checkout-database-endpoint, restore-audit-log-relay-coverage,
+restore-dynamodb-write-autoscaling, restore-encrypted-bucket-read-access,
+restrict-vendor-session-table-access, retire-shared-automation-role,
+revoke-external-access-metrics-collector, revoke-external-access-subsidiary-workspace,
+revoke-external-access-trial-integration, rotate-exposed-webhook-signing-key,
+tighten-kinesis-resource-policy, tighten-sqs-redrive-allow-policy.
 
 ## Emendas
 

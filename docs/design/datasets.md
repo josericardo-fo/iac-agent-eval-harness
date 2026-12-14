@@ -130,7 +130,9 @@ bootstrap pareado, custo); as do agente, em `iac_harness.agentic.metrics`, usam 
   `prevalidation.jsonl` (`modality = "lifecycle"`, `outcome` com os nomes do levantamento). O
   gate substitui o `scripts/experiments/cloudopsbench_survey.py`, que fica como registro do
   levantamento e não foi alterado. Nas 3 tarefas do smoke: 3 válidas
-  (`runs/20261214T004626-modality-prevalidate`), igual ao levantamento.
+  (`runs/20261214T004626-modality-prevalidate`), igual ao levantamento. Nas 45: 33 válidas,
+  com duas trocas em relação ao levantamento (detalhes em
+  `experiments/d1-habitos-cloudopsbench/README.md`, "Gate").
 - **Rodada com agente:** `uv run iac-harness agent-run --config configs/cloudopsbench-smoke.toml`,
   depois `agent-judge` e `agent-metrics`, como nas tarefas próprias.
 - **Backends:** AWS Emulator como principal; Floci onde a tarefa funcionar (ver o
