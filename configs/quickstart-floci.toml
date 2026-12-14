@@ -1,7 +1,7 @@
 # Quickstart: um trial curto do agente real no Floci, sem número de experimento.
 # 1 tarefa (mod-sqs-retention: muda a retenção de uma fila SQS existente) × 2 condições
 # (`none` e o toolkit distribuído, `own-rules-v2` = plugin iac-cloud) × Haiku × N=1 = 2 trajetórias.
-# Rodar: `uv run iac-harness agent-run --config configs/quickstart-floci.toml`, depois
+# Rodar: `uv run iac-harness run start --config configs/quickstart-floci.toml`, depois
 # `agent-judge runs/<id>` e `agent-metrics runs/<id> --format table` (README, "Quickstart").
 # Derivada de configs/e3-pilot.toml; não é citada pelo registro metodológico.
 [run]

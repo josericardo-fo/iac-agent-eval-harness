@@ -11,8 +11,8 @@ Framework that evaluates a coding agent (Claude Code, headless, in a container) 
   1. `docker build -f docker/toolchain.Dockerfile -t iac-harness-toolchain:latest .`
   2. `docker build -f docker/agent.Dockerfile -t iac-harness-agent:latest .`
   3. `docker compose -f docker/compose.yaml --profile agent up -d --wait`
-  4. `uv run iac-harness agent-run --config configs/quickstart-floci.toml` (prints `runs/<id>`)
-  5. `uv run iac-harness agent-judge runs/<id>` then `uv run iac-harness agent-metrics runs/<id> --format table`
+  4. `uv run iac-harness run start --config configs/quickstart-floci.toml` (prints `runs/<id>`)
+  5. `uv run iac-harness judge final runs/<id>` then `uv run iac-harness metrics show runs/<id> --format table`
   6. `docker compose -f docker/compose.yaml --profile agent down`
 - AWS Emulator variant: build `docker build -f docker/aws-emulator.Dockerfile -t iac-harness-aws-emulator:1.0.1213 .`, then use `configs/quickstart-aws-emulator.toml` (details: `docs/design/componentes.md`).
 

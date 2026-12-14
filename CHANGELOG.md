@@ -30,6 +30,9 @@ The package version follows these tags (`pyproject.toml`). The `iac-cloud` plugi
 
 ### Changed
 
+- CLI grouped into `run`, `judge`, `metrics`, `task` and `demo` (e.g. `agent-run` becomes
+  `run start`, `agent-metrics` becomes `metrics show`). The old flat names stay as hidden aliases
+  that print a deprecation warning; they will be removed in the next version.
 - Package version aligned with the tags: `0.1.0` becomes `1.1.0.dev0`.
 - `cli.py` becomes the `cli/` package (`common`, `provenance`, `tables`, `agent`, `modality`,
   `demo`).

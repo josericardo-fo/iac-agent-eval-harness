@@ -224,8 +224,10 @@ de decisões), integração (9) e colateral (40), trial em cada backend
 - [x] Testes por componente, não por experimento.
   Conferido: os arquivos já são por componente; as menções a E-ids testam configs registradas.
   `test_modalities.py` mantém o nome (10 `meta.toml` de tasks o citam).
-- [ ] Nomes (decisão 7.2): pacote, CLI em grupos (`run`, `judge`, `metrics`, `task prevalidate`)
+- [x] Nomes (decisão 7.2): pacote, CLI em grupos (`run`, `judge`, `metrics`, `task prevalidate`)
   com os nomes antigos como alias por uma versão.
+  Feito: grupos `run`, `judge`, `metrics`, `task`, `demo`; aliases ocultos com aviso (argparse
+  3.12 não tem `deprecated=`); pacote e executável mantêm o nome (`iac_harness`, `iac-harness`).
 
 ### Fase 7: Harbor e segundo agente
 
@@ -258,7 +260,8 @@ tasks também pelo Harbor e comparar agentes.
 ## 7. Decisões
 
 1. ~~Destino do single-shot~~ *11/12/2026: congelado (sai do `HEAD`, fica na tag `v1.0.0`).*
-2. **Nomes**: pacote e CLI (`iac_harness`/`iac-harness`) e `agentic/`. Trava só a fase 6.
+2. ~~**Nomes**~~ *14/12/2026: CLI em grupos com aliases; pacote, executável e `agentic/`
+   mantêm o nome.*
 3. **Harbor**: rodar as tasks pelo harness, pelo Harbor ou pelos dois. Decidir depois do spike
    da fase 7.
 4. **Nome do repo do toolkit.** Trava só a fase 8.

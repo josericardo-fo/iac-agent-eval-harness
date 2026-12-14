@@ -5,7 +5,7 @@ está em uso. As configs antigas ficam aqui porque os documentos citam o caminho
 estão em `runs/` (fora do git). Os números de experimento (E1–E4, E10–E19) seguem o
 `docs/registro/registro-metodologico.md` (ver "Experimentos" no topo dele).
 
-**Seção `[metrics]`** (opcional, lida pelo `agent-metrics`): `baseline` é a condição de referência
+**Seção `[metrics]`** (opcional, lida pelo `metrics show`): `baseline` é a condição de referência
 das comparações (padrão `none`); `pairs` são os pares `[base, outra]` das notas parciais (padrão:
 cada condição × `baseline`). Run gravado antes dela: `agent-metrics --metrics-config <config>`
 (ex.: o E16, com `configs/e16-ambig-iac.toml`).
@@ -34,7 +34,7 @@ Desenho em `docs/arquivo/desenho-modalidades.md`. Tarefas e gates em `docs/regis
 
 Os comandos `modality-run`, `modality-replay` e `modality-metrics` e as configs desta fase (e as do
 E2 e do E4) saíram do código em 12/2026; estão na tag `v1.0.0`. O gate das tasks continua como
-`task-prevalidate` (o nome antigo `modality-prevalidate` é alias); os runs dele seguem gravados
+`task prevalidate` (os nomes antigos `task-prevalidate` e `modality-prevalidate` são alias); os runs dele seguem gravados
 como `<id>-modality-prevalidate`.
 
 | Config | Para quê | Runs | Status |
@@ -73,7 +73,7 @@ como `<id>-modality-prevalidate`.
 | E16 | `e16-ambig-iac.toml` | Ambig-IaC, 50 × `none`/v2/v3 × Sonnet × N=1; sorteio em `e16-selection.json`. O E17 usou a mesma base com `user-sim-lay-v2` (config não versionada; procedência no `run_config.json`) | `20261116T125901-e16-ambig-iac`; E17 `20261116T163028-e16-userv2-check` | histórica |
 | E16 | `e16-ceiling.toml` | Teto: `none` com o pedido completo | `20261116T150128-e16-ceiling` | histórica |
 | E19 | `e19-real-aws.toml` | Casos reais do E13 com a v3 na real (9 × `none`/v2/v3 × Sonnet × N=1 = 27); gate `20261118T122453-modality-prevalidate` | `20261118T165154-e19-real-aws` | histórica |
-| todos | `strata.toml` | Estratos das tarefas, lidos pelo `agent-metrics` | n/a | ativa |
+| todos | `strata.toml` | Estratos das tarefas, lidos pelo `metrics show` | n/a | ativa |
 
 
 ## Framework (sem número de experimento)
@@ -82,4 +82,4 @@ como `<id>-modality-prevalidate`.
 |---|---|---|---|
 | `quickstart-floci.toml` | Quickstart do README: 1 tarefa (`mod-sqs-retention`) × `none`/v2 × Haiku × N=1 no Floci; derivada do `e3-pilot.toml` | nenhum | ativa |
 | `quickstart-aws-emulator.toml` | O mesmo quickstart no AWS Emulator (`[sandbox] kind = "aws-emulator"`) | nenhum registrado | ativa |
-| `cloudopsbench-smoke.toml` | Smoke do CloudOpsBench (fase 3): 3 tarefas (`delete-project-queues`, `repoint-checkout-database-endpoint`, `promote-lambda-live-alias`) × `none` × Haiku × N=1 no AWS Emulator; também o gate (`task-prevalidate`) | gate `20261214T004626-modality-prevalidate` | ativa |
+| `cloudopsbench-smoke.toml` | Smoke do CloudOpsBench (fase 3): 3 tarefas (`delete-project-queues`, `repoint-checkout-database-endpoint`, `promote-lambda-live-alias`) × `none` × Haiku × N=1 no AWS Emulator; também o gate (`task prevalidate`) | gate `20261214T004626-modality-prevalidate` | ativa |

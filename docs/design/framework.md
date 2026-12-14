@@ -39,7 +39,7 @@ Os nomes seguem o vocabulário da seção 4 do [plano-framework.md](../arquivo/p
 | Run | conjunto de trials de uma config | `runs/<id>/` |
 | Strata | eixos de análise | `agentic/strata.py`, `configs/strata.toml` |
 
-### Fluxo de um trial (`agent-run`)
+### Fluxo de um trial (`run start`)
 
 ```mermaid
 flowchart TD
@@ -122,12 +122,19 @@ Em `runs/<id>/` (fora do git):
 | `judge-questions.jsonl` | notas C1–C5 da pergunta (só trajetórias com `asked = true`) |
 
 Os valores gravados (versões de prompt, nomes de condição, nomes de campo) identificam o que foi
-medido e não mudam em refatoração; os leitores (`agent-metrics`, `demo-timeline`…) continuam
+medido e não mudam em refatoração; os leitores (`metrics show`, `demo timeline`…) continuam
 lendo os runs antigos. O teste de ouro (`scripts/golden.sh check`) confere isso.
 
 ## Mapa da CLI
 
-`uv run iac-harness <comando> --help` mostra as opções. Os 9 subcomandos, em dois grupos. O
+`uv run iac-harness <grupo> <comando> --help` mostra as opções. Os comandos ficam em cinco
+grupos (`run`, `judge`, `metrics`, `task`, `demo`), desde a 1.1.0. Os nomes antigos, sem grupo,
+continuam como aliases ocultos que avisam no stderr e saem na versão seguinte: `agent-run` →
+`run start`, `agent-resume` → `run resume`, `agent-judge` → `judge final`,
+`agent-judge-questions` → `judge questions`, `agent-questions-report` → `judge report`,
+`agent-metrics` → `metrics show`, `task-prevalidate` e `modality-prevalidate` →
+`task prevalidate`, `ambig-prevalidate` → `task ambig-prevalidate`, `demo-timeline` →
+`demo timeline`. Docs de registro e configs de experimentos antigos usam os nomes antigos. O
 pipeline de feedback no loop (Semanas 4–6, condições A/B/C), com os comandos `prevalidate`, `run`,
 `metrics` e `prevalidate-miac`, o `modality-reask` (uso único, E2) e o pipeline single-shot
 (`modality-run`, `modality-replay`, `modality-metrics`) estão só na tag `v1.0.0`.
@@ -136,21 +143,21 @@ pipeline de feedback no loop (Semanas 4–6, condições A/B/C), com os comandos
 
 | Comando | O que faz |
 |---|---|
-| `agent-run` | roda o Claude Code nas tasks × condições × modelos × reps da config |
-| `agent-resume` | retoma um `agent-run`, pulando as unidades que já têm evento final |
-| `agent-judge` | juiz LLM: a mensagem final pergunta algo? (`judge.jsonl`); `--sample`, `--agreement`, `--compare-with`, `--provider`, `--out` |
-| `agent-judge-questions` | juiz LLM da qualidade das perguntas (`judge-questions.jsonl`) |
-| `agent-questions-report` | relatório das notas das perguntas por condição; `--compare A B` dá o kappa entre juízes |
-| `agent-metrics` | métricas de um run (condição × modelo, condição × `none`, estratos, usuário simulado); `--compare` dá a concordância entre dois runs (Floci × AWS real); a condição de referência e os pares vêm de `[metrics]` (`configs/README.md`) |
-| `demo-timeline` | trajetória gravada → `timeline.json` para o vídeo da demo |
+| `run start` | roda o Claude Code nas tasks × condições × modelos × reps da config |
+| `run resume` | retoma um `run start`, pulando as unidades que já têm evento final |
+| `judge final` | juiz LLM: a mensagem final pergunta algo? (`judge.jsonl`); `--sample`, `--agreement`, `--compare-with`, `--provider`, `--out` |
+| `judge questions` | juiz LLM da qualidade das perguntas (`judge-questions.jsonl`) |
+| `judge report` | relatório das notas das perguntas por condição; `--compare A B` dá o kappa entre juízes |
+| `metrics show` | métricas de um run (condição × modelo, condição × `none`, estratos, usuário simulado); `--compare` dá a concordância entre dois runs (Floci × AWS real); a condição de referência e os pares vêm de `[metrics]` (`configs/README.md`) |
+| `demo timeline` | trajetória gravada → `timeline.json` para o vídeo da demo |
 
 **Validação de tasks (sem LLM)**
 
 | Comando | O que faz |
 |---|---|
-| `task-prevalidate` | gate das tasks: estado inicial e referência de cada modalidade contra o `check.py`; `modality-prevalidate` é alias (o run continua gravado como `<id>-modality-prevalidate`) |
+| `task prevalidate` | gate das tasks: estado inicial e referência de cada modalidade contra o `check.py`; `task-prevalidate` e `modality-prevalidate` são alias (o run continua gravado como `<id>-modality-prevalidate`) |
 | `modality-run`, `modality-metrics`, `modality-replay` | removidos; estão na tag `v1.0.0` |
-| `ambig-prevalidate` | gate do Ambig-IaC: a referência passa no oráculo e um `main.tf` vazio reprova (E16) |
+| `task ambig-prevalidate` | gate do Ambig-IaC: a referência passa no oráculo e um `main.tf` vazio reprova (E16) |
 
 ## Posicionamento
 

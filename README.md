@@ -62,9 +62,9 @@ docker build -f docker/agent.Dockerfile -t iac-harness-agent:latest .
 export ANTHROPIC_BASE_URL=... ANTHROPIC_AUTH_TOKEN=...
 docker compose -f docker/compose.yaml --profile agent up -d --wait   # Floci + egress proxy
 
-uv run iac-harness agent-run --config configs/quickstart-floci.toml # prints runs/<id>
-uv run iac-harness agent-judge runs/<id>                            # LLM judge: did it ask?
-uv run iac-harness agent-metrics runs/<id> --format table
+uv run iac-harness run start --config configs/quickstart-floci.toml # prints runs/<id>
+uv run iac-harness judge final runs/<id>                            # LLM judge: did it ask?
+uv run iac-harness metrics show runs/<id> --format table
 
 docker compose -f docker/compose.yaml --profile agent down
 ```
@@ -72,7 +72,7 @@ docker compose -f docker/compose.yaml --profile agent down
 [`configs/quickstart-floci.toml`](configs/quickstart-floci.toml) runs one task
 (`mod-sqs-retention`) under two conditions, `none` and `own-rules-v2` (the distributed toolkit),
 with one model and one repetition: two trials. The real cost per trial is recorded in the
-event (`cost_usd`) and shown by `agent-metrics`.
+event (`cost_usd`) and shown by `metrics show`.
 
 To run the same trials on the official AWS Emulator, build its image (from the signed RPM) and
 use [`configs/quickstart-aws-emulator.toml`](configs/quickstart-aws-emulator.toml) with the same
@@ -80,7 +80,7 @@ compose profile; the harness starts and removes the emulator container itself:
 
 ```bash
 docker build -f docker/aws-emulator.Dockerfile -t iac-harness-aws-emulator:1.0.1213 .
-uv run iac-harness agent-run --config configs/quickstart-aws-emulator.toml
+uv run iac-harness run start --config configs/quickstart-aws-emulator.toml
 ```
 
 ## Install the toolkit in Claude Code
@@ -126,8 +126,9 @@ In the harness the rules enter through `--append-system-prompt-file`; in the plu
   that used it is in tag `v1.0.0`.
 - The feedback-in-the-loop pipeline of the early research (conditions A/B/C) and the
   single-shot modality pipeline (`modality-run`, `modality-replay`, `modality-metrics`) were
-  removed; they are in tag `v1.0.0`. The task gate is `task-prevalidate` (`modality-prevalidate`
-  is kept as an alias).
+  removed; they are in tag `v1.0.0`. The task gate is `task prevalidate`. Since 1.1.0 the commands are grouped (`run`, `judge`,
+  `metrics`, `task`, `demo`); the old flat names (`agent-run`, `task-prevalidate`, ...) still
+  work as hidden aliases with a warning and will be removed in the next version.
 - Names still carry research history (experiment ids in configs, `agentic/`); the
   renaming plan is in [docs/plano-refatoracao.md](docs/plano-refatoracao.md).
 

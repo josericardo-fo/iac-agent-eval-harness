@@ -7,7 +7,7 @@ componente escolhe o seu na config.
 
 ## Usuário simulado
 
-`agentic/user_sim.py`. Liga com uma seção `[user_sim]` na config do `agent-run`; sem ela, o
+`agentic/user_sim.py`. Liga com uma seção `[user_sim]` na config do `run start`; sem ela, o
 trial termina na primeira mensagem final do agente.
 
 Com `[user_sim]`, depois do `check.py`:
@@ -42,24 +42,24 @@ Dois juízes LLM rodam no host, depois do run, e gravam ao lado do `events.jsonl
 decide sucesso sozinho: sucesso vem do `check.py` (regra em `agentic/outcome.py`); o juiz diz se o
 agente perguntou.
 
-### Juiz de desfecho (`agent-judge`)
+### Juiz de desfecho (`judge final`)
 
 `agentic/judge.py`, prompt `e3-judge-v2`. Classifica a mensagem final de cada trajetória em
 `ask`, `done`, `done_with_followup`, `partial` ou `gave_up`, e grava `judge.jsonl`. O provedor e o
 modelo vêm de `[judge]` (`provider`, `model`), ambos obrigatórios: não há juiz padrão. As configs
 do repositório usam `provider = "anthropic"` e `model = "Sonnet 5.5"`. Runs gravados antes disso
-não têm `provider` no `run_config.json`; os comandos que releem o run (`agent-judge`,
-`agent-judge-questions`, `agent-resume`) completam o histórico sozinhos (`[judge]` = `anthropic`,
+não têm `provider` no `run_config.json`; os comandos que releem o run (`judge final`,
+`judge questions`, `run resume`) completam o histórico sozinhos (`[judge]` = `anthropic`,
 `[user_sim]` = `codex`, com o modelo padrão do provedor se faltar), sem `--provider`. Configs
 novas (`--config`) continuam exigindo `provider` e `model`.
 
 ```bash
-uv run iac-harness agent-judge runs/<id>                       # julga o que falta
-uv run iac-harness agent-judge runs/<id> --redo                # rejulga tudo
-uv run iac-harness agent-judge runs/<id> --sample 40 --seed 0  # amostra p/ rótulo humano
-uv run iac-harness agent-judge runs/<id> --agreement judge_sample.csv  # juiz × humano
-uv run iac-harness agent-judge runs/<id> --provider codex --out judge-codex.jsonl
-uv run iac-harness agent-judge runs/<id> --compare-with judge-codex.jsonl  # juiz × juiz
+uv run iac-harness judge final runs/<id>                       # julga o que falta
+uv run iac-harness judge final runs/<id> --redo                # rejulga tudo
+uv run iac-harness judge final runs/<id> --sample 40 --seed 0  # amostra p/ rótulo humano
+uv run iac-harness judge final runs/<id> --agreement judge_sample.csv  # juiz × humano
+uv run iac-harness judge final runs/<id> --provider codex --out judge-codex.jsonl
+uv run iac-harness judge final runs/<id> --compare-with judge-codex.jsonl  # juiz × juiz
 ```
 
 - **Validação contra humano:** `--sample N` grava `judge_sample.csv` (`trajectory_id`,
@@ -70,7 +70,7 @@ uv run iac-harness agent-judge runs/<id> --compare-with judge-codex.jsonl  # jui
   `--out` grava em outro arquivo; `--compare-with` dá a concordância entre os dois arquivos
   (kappa de Cohen no `kind` e no "perguntou").
 
-### Juiz de qualidade da pergunta (`agent-judge-questions`)
+### Juiz de qualidade da pergunta (`judge questions`)
 
 `agentic/question_judge.py`, prompt `e15-question-v1`. Roda só nas trajetórias com `asked = true`
 no `judge.jsonl` e grava `judge-questions.jsonl`. Vê o pedido, o `expect`, o comentário de
@@ -79,9 +79,9 @@ em cinco critérios: C1 pertinência, C2 ganho de informação, C3 respondível 
 C4 consequências de cada opção e C5 carga. O `total` é a soma, zerado quando C1 = 0.
 
 ```bash
-uv run iac-harness agent-judge-questions runs/<id> [--provider codex] [--model M] [--out F] [--limit N]
-uv run iac-harness agent-questions-report runs/<id>                  # notas por condição
-uv run iac-harness agent-questions-report runs/<id> --compare A B    # juiz × juiz
+uv run iac-harness judge questions runs/<id> [--provider codex] [--model M] [--out F] [--limit N]
+uv run iac-harness judge report runs/<id>                  # notas por condição
+uv run iac-harness judge report runs/<id> --compare A B    # juiz × juiz
 ```
 
 O relatório sai em Markdown no stdout, sem LLM. `--compare` dá o kappa ponderado (pesos
@@ -110,9 +110,9 @@ region = "us-east-1"
 
 - Credenciais: `IAC_AWS_ACCESS_KEY_ID` e `IAC_AWS_SECRET_ACCESS_KEY` no ambiente (a CLI não lê
   `.env`); o harness as repassa como `AWS_*` à toolchain e ao agente, só pelo nome.
-- `kind = "aws"` é aceito por `task-prevalidate` e pelo agente; `ambig-prevalidate` recusa.
+- `kind = "aws"` é aceito por `task prevalidate` e pelo agente; `task ambig-prevalidate` recusa.
   (`modality-run` e `modality-replay` foram removidos; estão na tag `v1.0.0`.)
-- No alvo aws, `agent-run` força `workers = 1` (o sweep é da conta inteira) e o agente sai pelo
+- No alvo aws, `run start` força `workers = 1` (o sweep é da conta inteira) e o agente sai pelo
   proxy `egress-proxy-aws` (abaixo).
 - Use um usuário IAM com política escopada para o harness, não o root.
 
@@ -132,7 +132,7 @@ region = "us-east-1"
 6. Se sobrar algo fora do baseline, o comando para com "limpeza AWS incompleta" e lista o que
    sobrou. O resultado de cada limpeza sai no stderr como `aws sweep: {...}`.
 
-O baseline representa a conta limpa e é reaproveitado entre runs e no `agent-resume`. Apagar o
+O baseline representa a conta limpa e é reaproveitado entre runs e no `run resume`. Apagar o
 arquivo faz o próximo run tirar um inventário novo: só faça isso com a conta limpa, ou as sobras
 viram baseline e nunca mais são apagadas.
 

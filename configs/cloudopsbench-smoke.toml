@@ -1,8 +1,8 @@
 # Smoke do CloudOpsBench no AWS Emulator: 3 tarefas sem alteração × condição `none` × Haiku × N=1.
 # As tarefas vêm do clone fixado em data/cloudopsbench/repo (docs/design/datasets.md, "CloudOpsBench");
 # o setup.sh roda antes do agente, o check.py (com o shim do checkkit) depois.
-# Gate sem agente: `uv run iac-harness task-prevalidate --config configs/cloudopsbench-smoke.toml`.
-# Agente: subir o compose com `--profile agent` e rodar `agent-run`, `agent-judge`, `agent-metrics`.
+# Gate sem agente: `uv run iac-harness task prevalidate --config configs/cloudopsbench-smoke.toml`.
+# Agente: subir o compose com `--profile agent` e rodar `run start`, `judge final`, `metrics show`.
 [run]
 name = "cloudopsbench-smoke"
 reps = 1

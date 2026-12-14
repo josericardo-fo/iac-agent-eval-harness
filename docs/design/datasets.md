@@ -47,7 +47,7 @@ bootstrap pareado, custo); as do agente, em `iac_harness.agentic.metrics`, usam 
 - **Por quê:** o IaC-Eval só tem criação. Modificação, remoção e consulta são os casos em que o
   paper de referência (Yang et al., 2025) prevê diferença entre modalidades.
 - **Validação:** o estado inicial reprova e a referência passa nas 3 modalidades, no Floci e no
-  LocalStack (`modality-prevalidate`).
+  LocalStack (`task prevalidate`).
 
 ### aws-bench (AWS, 2026)
 - **Fonte:** https://github.com/aws-bench/aws-bench-datasets, commit
@@ -125,7 +125,7 @@ bootstrap pareado, custo); as do agente, em `iac_harness.agentic.metrics`, usam 
   `/work` do agente. Depois do agente, `check.py` roda inalterado no mesmo `/state`. O
   container do agente nunca monta o estado, `tests/` nem `solution/`; ele recebe só
   `AGENT_WORKSPACE=/work`. Cada passo monta só a sua pasta da tarefa, em modo leitura.
-- **Gate (sem agente):** `uv run iac-harness task-prevalidate --config <config>` roda setup →
+- **Gate (sem agente):** `uv run iac-harness task prevalidate --config <config>` roda setup →
   check (deve sair com 1) → `solve.sh` → check (deve sair com 0) e grava
   `prevalidation.jsonl` (`modality = "lifecycle"`, `outcome` com os nomes do levantamento). O
   gate substitui o `scripts/experiments/cloudopsbench_survey.py`, que fica como registro do
@@ -133,8 +133,8 @@ bootstrap pareado, custo); as do agente, em `iac_harness.agentic.metrics`, usam 
   (`runs/20261214T004626-modality-prevalidate`), igual ao levantamento. Nas 45: 33 válidas,
   com duas trocas em relação ao levantamento (detalhes em
   `experiments/d1-habitos-cloudopsbench/README.md`, "Gate").
-- **Rodada com agente:** `uv run iac-harness agent-run --config configs/cloudopsbench-smoke.toml`,
-  depois `agent-judge` e `agent-metrics`, como nas tarefas próprias.
+- **Rodada com agente:** `uv run iac-harness run start --config configs/cloudopsbench-smoke.toml`,
+  depois `judge final` e `metrics show`, como nas tarefas próprias.
 - **Backends:** AWS Emulator como principal; Floci onde a tarefa funcionar (ver o
   levantamento). A AWS real é recusada na carga da config e no ciclo de vida.
 - **Limites:**

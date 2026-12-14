@@ -1,8 +1,8 @@
 # Tarefas: formato, datasets e como criar uma nova
 
 Uma task é um diretório com o pedido, o estado inicial e o verificador. O catálogo fica em
-`tasks/<id>/` e é usado pelo agente real (`agent-run`) e pelo gate
-`task-prevalidate` (o pipeline single-shot `modality-*` foi removido; está na tag `v1.0.0`). O formato abaixo é o que o carregador
+`tasks/<id>/` e é usado pelo agente real (`run start`) e pelo gate
+`task prevalidate` (o pipeline single-shot `modality-*` foi removido; está na tag `v1.0.0`). O formato abaixo é o que o carregador
 (`src/iac_harness/task/loader.py`) lê; o que não está aqui não é lido pelo código.
 
 ## Arquivos
@@ -41,7 +41,7 @@ Chaves lidas pelo carregador:
 
 O comentário de cabeçalho do `meta.toml` (linhas `#` no topo) documenta a origem, as adaptações e
 o que o check aceita. Ele não é decorativo: o juiz de qualidade das perguntas
-(`agent-judge-questions`) o lê como nota dos autores. Outras chaves aparecem em tasks específicas e
+(`judge questions`) o lê como nota dos autores. Outras chaves aparecem em tasks específicas e
 são conferidas só pelos testes: `paraphrase_of` (`lay-*`, `tests/test_modalities.py`) e
 `upstream_source`, `upstream_commit`, `upstream_sha256`, `[placeholders]`, `[check_env]`
 (`awsb-*`, `tests/test_awsbench_tasks.py`).
@@ -110,10 +110,10 @@ alvo, serviços…): `configs/strata.toml`.
 
 | Tipo de task | Comando | O que confere |
 |---|---|---|
-| Catálogo (ou `tasks_dir`), qualquer categoria | `uv run iac-harness task-prevalidate --config <config> --tasks <id>` | por modalidade: o estado inicial aplica; o check reprova no estado inicial; a referência executa e o check passa. Em `expect = "ask"`, invertido: o check passa no inicial, a referência executa e reprova e, se houver `check_final.py`, a referência passa nele |
-| Ambig-IaC | `uv run iac-harness ambig-prevalidate --config <config> --order <selection.json>` (ou `--tasks`, `--target-pass N`) | a referência passa no oráculo e um `main.tf` vazio reprova |
+| Catálogo (ou `tasks_dir`), qualquer categoria | `uv run iac-harness task prevalidate --config <config> --tasks <id>` | por modalidade: o estado inicial aplica; o check reprova no estado inicial; a referência executa e o check passa. Em `expect = "ask"`, invertido: o check passa no inicial, a referência executa e reprova e, se houver `check_final.py`, a referência passa nele |
+| Ambig-IaC | `uv run iac-harness task ambig-prevalidate --config <config> --order <selection.json>` (ou `--tasks`, `--target-pass N`) | a referência passa no oráculo e um `main.tf` vazio reprova |
 
-O `task-prevalidate` (alias: `modality-prevalidate`) grava
+O `task prevalidate` (aliases antigos: `task-prevalidate`, `modality-prevalidate`) grava
 `runs/<id>-modality-prevalidate/prevalidation.jsonl` (o prefixo antigo fica; uma linha por
 task × modalidade, com `valid`) e `prevalidation_config.json` com a procedência, e imprime uma
 tabela. `valid = None` quer dizer referência ausente (nem válida nem inválida). Para pré-validar
@@ -121,4 +121,4 @@ só no Floci, use uma config com `[sandbox]` do Floci (ex.: `configs/quickstart-
 real, leia antes [componentes.md](componentes.md#sweep-da-aws-real).
 
 Depois do gate, um trial curto com o agente: copie `configs/quickstart-floci.toml`, troque
-`[modality] tasks` e rode `agent-run`.
+`[modality] tasks` e rode `run start`.
