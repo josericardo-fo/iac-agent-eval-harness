@@ -4,8 +4,8 @@
 ficha. Instâncias de dataset **não são alteradas**. Adaptações (ex.: corte do bloco `## Intent`,
 ajuste de referência) ficam registradas no `meta.toml` da tarefa e aqui.
 
-Métricas: o A/B/C usa `iac_harness.metrics`; as modalidades usam `iac_harness.modalities.metrics`
-com as mesmas funções e nomes (Wilson, McNemar exato + Holm, bootstrap pareado, custo).
+Métricas: o núcleo estatístico fica em `iac_harness.metrics` (Wilson, McNemar exato + Holm,
+bootstrap pareado, custo); as do agente, em `iac_harness.agentic.metrics`, usam esse núcleo.
 
 ## Em uso
 
