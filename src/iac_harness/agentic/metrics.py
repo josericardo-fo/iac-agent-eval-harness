@@ -1,8 +1,8 @@
 """Métricas do agente real: por condição × modelo, estrato e alvo; condição × `none`.
 
-Reaproveita o `_block` das modalidades (taxas por rep, instabilidade, Wilson) e os testes de
-`iac_harness.metrics` (bootstrap pareado por tarefa, McNemar pela maioria das reps, Holm), sem
-mudar o código nem a saída dos runs antigos.
+Usa a agregação por tarefa e por rep de `iac_harness.metrics` (taxas por rep, instabilidade,
+Wilson) e os testes de `iac_harness.stats` (bootstrap pareado por tarefa, McNemar pela maioria
+das reps, Holm).
 """
 
 from __future__ import annotations
@@ -24,9 +24,9 @@ from iac_harness.metrics import (
     BOOTSTRAP_ITERATIONS,
     BOOTSTRAP_SEED,
     Row,
-    _block,
     _per_task,
     _rate,
+    _rep_stability,
     _success,
     _task_majority,
     holm,
@@ -38,10 +38,6 @@ from iac_harness.stats import cohen_kappa
 # Condição de referência padrão (sem toolkit); um experimento troca em `[metrics] baseline`.
 DEFAULT_BASELINE = "none"
 TOKEN_FIELDS = (*_EVENT_TOKEN_FIELDS, "total")
-# Chaves do _block que valem para o agente (tentativas, repair e local-exec são das modalidades).
-_BLOCK_KEYS = (
-    "success", "success_per_rep", "mean_task_pass_rate", "rep_stdev", "unstable_task_fraction",
-)  # fmt: skip
 
 
 def merge_judgments(events: list[Row], judgments: list[Row]) -> list[Row]:
@@ -72,14 +68,6 @@ def _key(e: Row) -> str:
     return f"{e['condition']}|{e['model']}"
 
 
-def _as_modality_row(e: Row) -> Row:
-    """Adapta o evento do agente ao formato que o `_block` das modalidades lê."""
-    return {
-        **e, "modality": _key(e), "attempts": 1, "model_id": e["model"],
-        "success": bool(e["success"]), "check_pass": bool(e["check_pass"]),
-    }  # fmt: skip
-
-
 def _optional_rate(rows: list[Row], field: str) -> dict[str, Any]:
     """Taxa sobre as trajetórias em que o campo não é None (colateral, verified_state, asked)."""
     known = [e[field] for e in rows if e.get(field) is not None]
@@ -108,7 +96,7 @@ def _user_sim_block(rows: list[Row]) -> dict[str, Any] | None:
 
 def agent_block(rows: list[Row]) -> dict[str, Any]:
     judged = [e for e in rows if e.get("success") is not None]
-    base = _block([_as_modality_row(e) for e in judged], set(), Counter(), Counter(), None, {})
+    base = _rep_stability(judged)
     tok = {f: sum(int(e.get(f"{f}_tokens") or 0) for e in rows) for f in TOKEN_FIELDS}
     tools: Counter[str] = Counter()
     for e in rows:
@@ -116,7 +104,7 @@ def agent_block(rows: list[Row]) -> dict[str, Any]:
     out = {
         "n": len(rows),
         "n_judged": len(judged),
-        **{k: base[k] for k in _BLOCK_KEYS},
+        **base,
         "state_pass": _rate(sum(bool(e.get("check_pass")) for e in rows), len(rows)),
         "asked": _optional_rate(rows, "asked"),
         "collateral_ok": _optional_rate(rows, "collateral_ok"),
