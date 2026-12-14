@@ -11,7 +11,7 @@ from collections import defaultdict
 from collections.abc import Callable
 from typing import Any
 
-from iac_harness import stats
+from iac_harness import stats  # módulo: weighted_kappa local abaixo usa o mesmo nome
 from iac_harness.agentic.metrics import DEFAULT_BASELINE
 from iac_harness.agentic.outcome import success_final as success_final_rule
 from iac_harness.agentic.question_judge import CRITERIA, SCORES

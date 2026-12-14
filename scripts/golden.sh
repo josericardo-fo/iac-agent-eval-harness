@@ -52,6 +52,12 @@ run_cases() {
 
 case "${1:-}" in
   capture)
+    # Só substitui o snapshot padrão; um GOLDEN_DIR com conteúdo é recusado, para nunca apagar um
+    # caminho arbitrário.
+    if [ "$SNAPSHOT" != "$REPO/runs/golden" ] && [ -n "$(ls -A "$SNAPSHOT" 2>/dev/null)" ]; then
+      echo "GOLDEN_DIR $SNAPSHOT não está vazio; use um diretório novo" >&2
+      exit 2
+    fi
     rm -rf "$SNAPSHOT"
     run_cases "$SNAPSHOT" || exit 1
     git rev-parse HEAD >"$SNAPSHOT/COMMIT"
