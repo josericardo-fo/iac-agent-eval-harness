@@ -166,9 +166,11 @@ As tasks do CloudOpsBench usam o layout Harbor (`instruction.md`, `task.toml`,
 - [x] Código restante de `modalities/` → `iac_harness/task/` (modelo, carga, checks, execução,
   validação). `agentic/` mantém o nome até a decisão 7.2. As `selection*.json` foram junto para
   `configs/` (só os scripts de sorteio as escrevem; nada em `src/` as lê).
-- [ ] `experiments/_template/` e `experiments/d1-habitos-cloudopsbench/`. Os experimentos
+- [x] `experiments/_template/` e `experiments/d1-habitos-cloudopsbench/`. Os experimentos
   antigos não ganham pasta: suas configs vão para `docs/arquivo/configs/` (ou ficam só na tag),
   com o mapeamento no `configs/README.md` e nota no registro.
+  Feito: as configs antigas ficam em `configs/` (o registro cita esses caminhos; o mapa já está
+  no `configs/README.md`). A D1 nasce como rascunho, com os campos científicos `A DECIDIR`.
 - [x] Tirar conhecimento de experimento do framework:
   `BASELINE_CONDITION`/`PARTIAL_PAIRS` (`agentic/metrics.py:34,381`) viram config
   (`[metrics] baseline`, `pairs`); rótulos `e13`/`E15` em `agentic/question_metrics.py`; caminhos
@@ -188,7 +190,7 @@ As tasks do CloudOpsBench usam o layout Harbor (`instruction.md`, `task.toml`,
   Feito: os docs de `registro/` e `arquivo/` só mudaram de pasta (texto datado; links
   relativos corrigidos); o `docs/README.md` traz o mapa dos caminhos antigos.
 - [x] `AGENTS.md`: atualizar "Where things live".
-- [ ] Skill de projeto `new-experiment` (`.claude/skills/`): cria `experiments/<id>` a partir
+- [x] Skill de projeto `new-experiment` (`.claude/skills/`): cria `experiments/<id>` a partir
   do `_template`, com hipótese e critério escritos antes de rodar.
 
 ### Fase 5: experimento D1

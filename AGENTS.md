@@ -20,7 +20,8 @@ Framework that evaluates a coding agent (Claude Code, headless, in a container) 
 
 - `src/iac_harness/`: the framework package (`agentic/`, `executors/`, `task/`, `verifiers/`, `cli/`, `llm/`); it never names an experiment (`tests/test_framework_boundary.py`).
 - `tasks/`: own task catalog, one folder per task (third-party datasets are read from `data/`).
-- `configs/`: experiment TOML configs; `configs/README.md` maps config to run.
+- `experiments/`: one folder per new experiment (pre-registration + config); create with the `/new-experiment` skill.
+- `configs/`: reusable templates and the configs of past experiments (E1 to E19); `configs/README.md` maps config to run.
 - `docker/`: agent and toolchain Dockerfiles, compose file, egress proxy.
 - `docs/`: `design/` (living), `registro/` (dated record, not rewritten), `arquivo/` (closed plans); index in `docs/README.md` (Portuguese).
 - `analysis/`: run index (`index_runs.py`) and experiment table.

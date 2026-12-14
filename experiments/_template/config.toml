@@ -1,0 +1,40 @@
+# <id>: <título>. Pré-registro em experiments/<id>/README.md.
+[run]
+name = "<id>"
+reps = 1
+runs_dir = "runs"
+
+[modality]
+# Tasks próprias (tasks/) por padrão; dataset de terceiros com `dataset = "..."`.
+tasks = []
+
+[agentic]
+agent = "claude-code"
+image = "iac-harness-agent:latest"
+conditions = ["none"]
+models = ["Haiku 5.5"]
+max_turns = 60
+timeout_s = 1200
+workers = 1
+
+[judge]
+provider = "anthropic"
+model = "Sonnet 5.5"
+
+[metrics]
+baseline = "none"
+# pairs = [["none", "<condição>"]]   # padrão: cada condição × baseline
+
+[feedback]
+max_chars = 2000
+
+[sandbox]
+kind = "aws-emulator"
+image = "iac-harness-aws-emulator:1.0.1213"
+container = "iac-harness-aws-emulator-1"
+region = "us-east-1"
+
+[toolchain]
+mode = "docker"
+image = "iac-harness-toolchain:latest"
+timeout_s = 300

@@ -1,0 +1,41 @@
+# D1: toolkit de hábitos no CloudOpsBench. Rascunho: só vale depois do pré-registro (README.md).
+[run]
+name = "d1-habitos-cloudopsbench"
+reps = 1
+runs_dir = "runs"
+
+[modality]
+dataset = "cloudopsbench"
+cloudopsbench_dir = "data/cloudopsbench/repo"
+cloudopsbench_commit = "1264a5fcaec5547ed1dbaa498046d606de805b46"
+# tasks = []   # as que passam no gate (README.md, "Gate"); sem a chave, roda as 45
+
+[agentic]
+agent = "claude-code"
+image = "iac-harness-agent:latest"
+conditions = ["none"]   # + o toolkit de hábitos, quando existir
+models = ["Haiku 5.5"]
+max_turns = 60
+timeout_s = 1200
+workers = 1
+
+[judge]
+provider = "anthropic"
+model = "Sonnet 5.5"
+
+[metrics]
+baseline = "none"
+
+[feedback]
+max_chars = 2000
+
+[sandbox]
+kind = "aws-emulator"
+image = "iac-harness-aws-emulator:1.0.1213"
+container = "iac-harness-aws-emulator-1"
+region = "us-east-1"
+
+[toolchain]
+mode = "docker"
+image = "iac-harness-toolchain:latest"
+timeout_s = 300
