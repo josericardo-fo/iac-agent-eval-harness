@@ -6,7 +6,7 @@ import json
 import pytest
 
 from iac_harness.cli import agent as cli_agent
-from iac_harness.cli import main
+from iac_harness.cli import agent_build, agent_judge, main
 from test_agentic_metrics import _final
 
 
@@ -43,8 +43,8 @@ def test_agent_judge_passes_mutation_summary(tmp_path, monkeypatch):
         _final("mod-sqs-retention", "none", 3, True, final_text="ok", verified_state=False),
     ]
     _write_run(tmp_path / "r", events)
-    monkeypatch.setattr(cli_agent, "LlmJudge", FakeJudge)
-    monkeypatch.setattr(cli_agent, "build_text_model", lambda section: None)
+    monkeypatch.setattr(agent_build, "LlmJudge", FakeJudge)
+    monkeypatch.setattr(agent_build, "build_text_model", lambda section: None)
     assert main(["agent-judge", str(tmp_path / "r")]) == 0
     assert FakeJudge.last.calls == [True, False, True]
 
@@ -53,7 +53,7 @@ def test_agent_judge_sample_writes_csv(tmp_path, monkeypatch):
     events = [_final(f"t{i}", "none", 1, True, final_text=f"m{i}") for i in range(5)]
     _write_run(tmp_path / "r", events, _verdicts(events))
     monkeypatch.setattr(
-        cli_agent, "LlmJudge", lambda **kw: pytest.fail("--sample não chama o juiz")
+        agent_build, "LlmJudge", lambda **kw: pytest.fail("--sample não chama o juiz")
     )
     assert main(["agent-judge", str(tmp_path / "r"), "--sample", "3", "--seed", "1"]) == 0
     with (tmp_path / "r" / "judge_sample.csv").open(newline="") as fh:
@@ -131,8 +131,8 @@ def test_build_user_sim_uses_section_and_max_replies(monkeypatch):
         seen.append(section)
         return FakeText("x")
 
-    monkeypatch.setattr(cli_agent, "build_text_model", fake_factory)
-    monkeypatch.setattr(cli_agent, "_build_judge", lambda section, model=None: FakeJudge())
+    monkeypatch.setattr(agent_build, "build_text_model", fake_factory)
+    monkeypatch.setattr(agent_build, "_build_judge", lambda section, model=None: FakeJudge())
     user_sim = {"provider": "codex", "model": "m", "max_replies": 2}
     sim, judge = cli_agent._build_user_sim(_cfg(user_sim=user_sim, judge={"model": "J"}))
     assert sim.max_replies == 2 and isinstance(judge, FakeJudge)
@@ -172,7 +172,7 @@ def test_build_judge_cli_provider_switch_uses_that_provider_default():
 def test_build_user_sim_rejects_zero_replies(monkeypatch):
     from test_agentic_judge import FakeText
 
-    monkeypatch.setattr(cli_agent, "build_text_model", lambda s: FakeText("x"))
+    monkeypatch.setattr(agent_build, "build_text_model", lambda s: FakeText("x"))
     with pytest.raises(SystemExit):
         cli_agent._build_user_sim(_cfg(user_sim={"max_replies": 0}))
 
@@ -203,8 +203,8 @@ def test_agent_judge_out_leaves_primary_untouched(tmp_path, monkeypatch):
     run = tmp_path / "r"
     _write_run(run, events, _verdicts(events, "ask"))
     before = (run / "judge.jsonl").read_bytes()
-    monkeypatch.setattr(cli_agent, "LlmJudge", FakeJudge)
-    monkeypatch.setattr(cli_agent, "build_text_model", lambda section: None)
+    monkeypatch.setattr(agent_build, "LlmJudge", FakeJudge)
+    monkeypatch.setattr(agent_build, "build_text_model", lambda section: None)
     assert main(["agent-judge", str(run), "--out", "judge_luna.jsonl"]) == 0
     assert (run / "judge.jsonl").read_bytes() == before
     assert len((run / "judge_luna.jsonl").read_text().splitlines()) == 3
@@ -215,8 +215,8 @@ def test_agent_judge_out_resumes_and_redo(tmp_path, monkeypatch):
     run = tmp_path / "r"
     _write_run(run, events)
     _jsonl(run / "alt.jsonl", _verdicts(events[:2]))
-    monkeypatch.setattr(cli_agent, "LlmJudge", FakeJudge)
-    monkeypatch.setattr(cli_agent, "build_text_model", lambda section: None)
+    monkeypatch.setattr(agent_build, "LlmJudge", FakeJudge)
+    monkeypatch.setattr(agent_build, "build_text_model", lambda section: None)
     assert main(["agent-judge", str(run), "--out", "alt.jsonl"]) == 0
     assert FakeJudge.last.calls == [True]  # só a terceira trajetória
     assert main(["agent-judge", str(run), "--out", "alt.jsonl", "--redo"]) == 0
@@ -232,7 +232,7 @@ def test_agent_judge_provider_codex_ignores_config_model(tmp_path, monkeypatch):
         json.dumps({"config": {"judge": {"provider": "anthropic", "model": "claude-x"}}})
     )
     built = []
-    monkeypatch.setattr(cli_agent, "LlmJudge", lambda llm: built.append(llm) or FakeJudge())
+    monkeypatch.setattr(agent_build, "LlmJudge", lambda llm: built.append(llm) or FakeJudge())
     assert main(["agent-judge", str(run), "--provider", "codex", "--reasoning-effort", "low",
                  "--out", "o.jsonl"]) == 0  # fmt: skip
     assert isinstance(built[0], CodexText)
@@ -334,7 +334,7 @@ def test_recorded_run_config_keeps_explicit_values():
 
 def test_old_run_builds_judge_questions_judge_and_user_sim(monkeypatch):
     built = []
-    monkeypatch.setattr(cli_agent, "build_text_model", lambda s: built.append(s) or object())
+    monkeypatch.setattr(agent_build, "build_text_model", lambda s: built.append(s) or object())
     cfg = cli_agent._recorded_run_config(OLD_RUN_CONFIG)
     cli_agent._build_judge(cfg["judge"])  # agent-judge
     cli_agent._text_model(cli_agent._judge_section(cfg["judge"]), "judge")  # judge-questions
@@ -348,9 +348,9 @@ def test_agent_judge_cli_reads_old_run_without_provider(tmp_path, monkeypatch):
     (run_dir / "run_config.json").write_text(json.dumps({"config": {"judge": {"model": "M"}}}))
     seen = {}
     monkeypatch.setattr(
-        cli_agent, "_build_judge", lambda section, *a, **k: seen.update(section) or FakeJudge()
+        agent_judge, "_build_judge", lambda section, *a, **k: seen.update(section) or FakeJudge()
     )
-    monkeypatch.setattr(cli_agent, "_load_cfg_tasks", lambda cfg: [])
+    monkeypatch.setattr(agent_judge, "_load_cfg_tasks", lambda cfg: [])
     assert main(["agent-judge", str(run_dir)]) == 0
     assert seen == {"provider": "anthropic", "model": "M"}
 
